@@ -324,7 +324,14 @@ def match_release(files: list[FileInfo], release: Release) -> Match | str:
     for f, t, s in pairs:
         title = release.titles[t]
         gap = gaps[t] or 0.0
-        if release.tight and (gaps[t] is None or gap > LAST_SONG_MAX_GAP):
+        if release.tight and gaps[t] is None:
+            if not files[f].length:
+                return tr("Datei ohne Länge: {1}", files[f].label)
+            # The database has no length for this live track: its own title and no file
+            # left over have to do.
+            if s < THRESHOLD or len(files) != len(release.titles):
+                return tr("Keine Länge in der Quelle: {1}", title)
+        if release.tight and gap > LAST_SONG_MAX_GAP:
             return tr("Länge weicht {1} s ab: {2}", round(gap), title)
         if t != pardoned and s >= THRESHOLD and gap > (LIMIT_EXACT if s >= SAME_BUT_NOTES else LIMIT_SIMILAR):
             return tr("Länge weicht {1} s ab: {2}", round(gap), title)

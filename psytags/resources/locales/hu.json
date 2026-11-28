@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "A fájlok módosítási dátuma maradjon érintetlen",
   "Length": "Hossz",
   "Length differs by {1} s: {2}": "A hossz {1} mp-cel eltér: {2}",
+  "No length in the source: {1}": "Nincs hossz a forrásban: {1}",
+  "File without a length: {1}": "Fájl hossz nélkül: {1}",
   "Libraries": "Könyvtárak",
   "Load cover from {1}": "Borító betöltése innen: {1}",
   "Load models": "Modellek betöltése",

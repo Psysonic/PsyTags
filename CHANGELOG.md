@@ -16,6 +16,10 @@ Every version has its own section. The section of the version in `psytags/__init
 - The Windows installer can be built signed: with `/DSign` and a sign tool named `certum`, Inno Setup signs PsyTags.exe, the setup and the uninstaller. Builds without it, as in CI, stay unsigned.
 - A local package build takes the Last.fm key from `psytags/lastfm.key` of the checkout when `PSYTAGS_LASTFM_KEY` is not set; the file is ignored by git.
 
+### Fixed
+
+- A live edition without track lengths in the database was always left open, with "Length differs by 0 s". It is now taken when every title fits and no file is left over; otherwise the summary says "No length in the source", or "File without a length" when the file has none.
+
 ## [1.0.2] - 2026-11-19
 
 ### Added

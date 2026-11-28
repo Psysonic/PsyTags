@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "不改动文件的修改日期",
   "Length": "时长",
   "Length differs by {1} s: {2}": "时长相差 {1} 秒：{2}",
+  "No length in the source: {1}": "来源中没有时长：{1}",
+  "File without a length: {1}": "文件没有时长：{1}",
   "Libraries": "库",
   "Load cover from {1}": "从 {1} 加载封面",
   "Load models": "加载模型",

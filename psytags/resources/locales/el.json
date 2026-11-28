@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "Χωρίς αλλαγή στην ημερομηνία τροποποίησης των αρχείων",
   "Length": "Διάρκεια",
   "Length differs by {1} s: {2}": "Η διάρκεια διαφέρει κατά {1} δ: {2}",
+  "No length in the source: {1}": "Χωρίς διάρκεια στην πηγή: {1}",
+  "File without a length: {1}": "Αρχείο χωρίς διάρκεια: {1}",
   "Libraries": "Βιβλιοθήκες",
   "Load cover from {1}": "Φόρτωση εξωφύλλου από {1}",
   "Load models": "Φόρτωση μοντέλων",

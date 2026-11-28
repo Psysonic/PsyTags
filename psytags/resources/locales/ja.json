@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "ファイルの更新日時を変更しない",
   "Length": "長さ",
   "Length differs by {1} s: {2}": "長さが {1} 秒異なります: {2}",
+  "No length in the source: {1}": "ソースに長さがありません: {1}",
+  "File without a length: {1}": "長さのないファイル: {1}",
   "Libraries": "ライブラリ",
   "Load cover from {1}": "{1} からカバーを読み込む",
   "Load models": "モデルを読み込む",

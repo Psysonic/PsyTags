@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "Не змінювати дату зміни файлів",
   "Length": "Тривалість",
   "Length differs by {1} s: {2}": "Тривалість відрізняється на {1} с: {2}",
+  "No length in the source: {1}": "Немає тривалості в джерелі: {1}",
+  "File without a length: {1}": "Файл без тривалості: {1}",
   "Libraries": "Бібліотеки",
   "Load cover from {1}": "Завантажити обкладинку з {1}",
   "Load models": "Завантажити моделі",

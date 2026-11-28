@@ -37,6 +37,7 @@ Hat Discogs ein Album getaggt, bietet die Zeile **MusicBrainz erneut versuchen**
 | Titel passt nicht: „A“ statt „B“ | Ein Titel Ihrer Datei findet keinen Track im Release. | Prüfen, ob es wirklich dasselbe Album ist, dann von Hand wählen. |
 | 12 Tracks / 10 Dateien | Das Release hat eine andere Trackzahl als der Ordner. | Oft fehlen Songs. Von Hand zuordnen oder das Album offen lassen. |
 | Länge weicht 45 s ab: Titel | Ein Song ist deutlich länger oder kürzer. | Kann eine andere Version sein. Von Hand prüfen. |
+| Keine Länge in der Quelle: Titel | Eine Live-Ausgabe, deren Albumtag nicht „Live“ sagt, hat in der Datenbank keine Länge, und es liegen mehr Dateien im Ordner als Tracks. Ohne Längen übernimmt PsyTags eine solche Ausgabe nur, wenn jeder Titel passt und keine Datei übrig bleibt. | Von Hand prüfen und mit „Bearbeiten“ übernehmen. |
 | Titel nicht eindeutig: Titel | Ein Titel kommt doppelt vor und die Längen helfen nicht. | Von Hand zuordnen. |
 | Mehrere Ausgaben mit verschiedenen Tracklisten | Mehrere Editionen passen gleich gut. | Die gewünschte Edition von Hand wählen. |
 | Keine passende Ausgabe gefunden | Die Datenbank kennt das Album nicht. | Album-Tag prüfen, Discogs versuchen, sonst von Hand taggen. |

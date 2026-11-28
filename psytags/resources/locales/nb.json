@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "Ikke rør endringsdatoen til filene",
   "Length": "Lengde",
   "Length differs by {1} s: {2}": "Lengden avviker med {1} s: {2}",
+  "No length in the source: {1}": "Ingen lengde i kilden: {1}",
+  "File without a length: {1}": "Fil uten lengde: {1}",
   "Libraries": "Biblioteker",
   "Load cover from {1}": "Last omslag fra {1}",
   "Load models": "Last modeller",

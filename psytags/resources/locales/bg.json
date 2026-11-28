@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "Без промяна на датата на промяна на файловете",
   "Length": "Продължителност",
   "Length differs by {1} s: {2}": "Продължителността се различава с {1} с: {2}",
+  "No length in the source: {1}": "Няма продължителност в източника: {1}",
+  "File without a length: {1}": "Файл без продължителност: {1}",
   "Libraries": "Библиотеки",
   "Load cover from {1}": "Зареждане на обложка от {1}",
   "Load models": "Зареждане на модели",

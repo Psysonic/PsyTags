@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "Nu modifica data de modificare a fișierelor",
   "Length": "Durată",
   "Length differs by {1} s: {2}": "Durata diferă cu {1} s: {2}",
+  "No length in the source: {1}": "Nicio durată în sursă: {1}",
+  "File without a length: {1}": "Fișier fără durată: {1}",
   "Libraries": "Biblioteci",
   "Load cover from {1}": "Încarcă coperta de la {1}",
   "Load models": "Încarcă modelele",

@@ -37,6 +37,7 @@ If Discogs tagged an album, its row offers **Try MusicBrainz again**. It opens t
 | Title does not match: "A" instead of "B" | A title in your files finds no track in the release. | Check that it really is the same album, then choose by hand. |
 | 12 tracks / 10 files | The release has a different number of tracks than the folder. | Songs are often missing. Assign by hand or leave the album open. |
 | Length differs by 45 s: title | A song is clearly longer or shorter. | May be another version. Check by hand. |
+| No length in the source: title | A live edition whose album tag does not say "Live" has no length in the database, and the folder has more files than tracks. Without lengths, PsyTags takes such an edition only when every title fits and no file is left over. | Check by hand and take it with "Edit". |
 | Title is ambiguous: title | A title occurs twice and the lengths do not help. | Assign by hand. |
 | Several editions with different track lists | Several editions fit equally well. | Choose the edition you want by hand. |
 | No matching edition found | The database does not know the album. | Check the album tag, try Discogs, otherwise tag by hand. |
