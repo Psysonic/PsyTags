@@ -4,7 +4,7 @@
 # On Windows and macOS the package brings its own ffmpeg: the one in PSYTAGS_FFMPEG, otherwise the
 # one in the PATH. On Linux it does so only if PSYTAGS_FFMPEG is set, as for the AppImage.
 # Next to its bin folder the build expects the LICENSE of that ffmpeg.
-# The macOS icon is drawn from psytags.svg; PyInstaller needs Pillow to turn it into .icns.
+# The macOS icon is psytags.png (1024 px); PyInstaller needs Pillow to turn it into .icns.
 # The Last.fm key goes into the package as psytags/lastfm.key (see websources/lastfm.py): from
 # PSYTAGS_LASTFM_KEY if set (CI), else from psytags/lastfm.key of the checkout (local builds).
 import os
@@ -36,19 +36,8 @@ def ffmpeg_files():
 
 
 def mac_icon():
-    """A 1024 px PNG of the app icon; PyInstaller converts it."""
-    from PySide6.QtCore import Qt
-    from PySide6.QtGui import QGuiApplication, QImage, QPainter
-    from PySide6.QtSvg import QSvgRenderer
-    app = QGuiApplication.instance() or QGuiApplication([])  # noqa: F841
-    image = QImage(1024, 1024, QImage.Format.Format_ARGB32)
-    image.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(image)
-    QSvgRenderer(os.path.join(root, "packaging", "psytags.svg")).render(painter)
-    painter.end()
-    path = os.path.join(workpath, "psytags-1024.png")
-    image.save(path)
-    return path
+    """The 1024 px PNG of the app icon; PyInstaller converts it."""
+    return os.path.join(root, "packaging", "psytags.png")
 
 
 def lastfm_key_files():
