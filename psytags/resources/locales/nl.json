@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "Wijzigingsdatum van bestanden niet aanraken",
   "Length": "Lengte",
   "Length differs by {1} s: {2}": "Lengte wijkt {1} s af: {2}",
+  "No length in the source: {1}": "Geen lengte in de bron: {1}",
+  "File without a length: {1}": "Bestand zonder lengte: {1}",
   "Libraries": "Bibliotheken",
   "Load cover from {1}": "Hoes laden van {1}",
   "Load models": "Modellen laden",

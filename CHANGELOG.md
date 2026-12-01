@@ -4,11 +4,18 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Added
+
+- A NOTICE.md asks forks and redistributions to keep the copyright and credit the original project (GPLv3 section 7(b)); the README points to it.
+
+### Fixed
+
+- A live edition without track lengths in the database was always left open, with "Length differs by 0 s". It is now taken when every title fits and no file is left over; otherwise the summary says "No length in the source", or "File without a length" when the file has none.
+
 ## [1.0.3] - 2026-11-24
 
 ### Added
 
-- A NOTICE.md asks forks and redistributions to keep the copyright and credit the original project (GPLv3 section 7(b)); the README points to it.
 - The track check of a tag source has the buttons "By length" and "By title": files whose names do not fit their sound can be matched to the tracks by playing time, and back.
 
 ### Changed

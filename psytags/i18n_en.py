@@ -252,6 +252,8 @@ EN_MORE: dict[str, str] = {
     "Titel passt nicht: „{1}“ statt „{2}“": "Title does not match: \"{1}\" instead of \"{2}\"",
     "Letzter Track fehlt: {1}": "Last track missing: {1}",
 "Länge weicht {1} s ab: {2}": "Length differs by {1} s: {2}",
+"Keine Länge in der Quelle: {1}": "No length in the source: {1}",
+"Datei ohne Länge: {1}": "File without a length: {1}",
     "Keine passende Ausgabe gefunden": "No matching edition found",
     "Mehrere Ausgaben mit verschiedenen Tracklisten": "Several editions with different track lists",
     "Titel nicht eindeutig: {1}": "Title is ambiguous: {1}", "Wird abgebrochen ...": "Canceling ...",

@@ -97,6 +97,17 @@ class MatchReleaseTests(unittest.TestCase):
         self.assertIsInstance(match_release([F("Song", 200.0)], R(["Song"], [None])), Match)
         self.assertIsInstance(match_release([F("Song", 0.0)], R(["Song"], [100.0])), Match)
 
+    def test_a_live_release_without_lengths_goes_by_the_titles(self):
+        titles = ["Alpha", "Beta", "Gamma", "Delta"]
+        live = Release("album", titles, [None] * 4, "2001", False, True)
+        self.assertIsInstance(match_release([F(t) for t in titles], live), Match)
+        with_bonus = [F(t) for t in titles] + [F("Bonus")]
+        self.assertEqual(match_release(with_bonus, live), "Keine Länge in der Quelle: Alpha")
+        known = Release("album", ["Song"], [200.0], "2001", False, True)
+        self.assertEqual(match_release([F("Song", 0.0)], known), "Datei ohne Länge: Song")
+        far = Release("album", ["Song"], [100.0], "2001", False, True)
+        self.assertEqual(match_release([F("Song", 200.0)], far), "Länge weicht 100 s ab: Song")
+
     def test_same_title_twice_goes_by_length(self):
         files = [file_info("short", "Intro", "a.mp3", "", 60.0), file_info("long", "Intro", "b.mp3", "", 120.0)]
         m = match_release(list(reversed(files)), R(["Intro", "Intro"], [121.0, 59.0]))
@@ -1234,8 +1245,9 @@ class OpenAlbumCaseTests(unittest.TestCase):
         self.assertIsInstance(match_release(files, tight), Match)
         tight.lengths[1] = 210.0
         self.assertIsInstance(match_release(files, tight), str)
-        tight.lengths[1] = None
-        self.assertIsInstance(match_release(files, tight), str)
+        tight.lengths[1] = None          # no length in the database: the title and no leftover file decide
+        self.assertIsInstance(match_release(files, tight), Match)
+        self.assertIsInstance(match_release(files + [F("Bonus")], tight), str)
 
     def test_equal_titles_with_equal_lengths_keep_the_file_order(self):
         # Archetype, Dawning: "Hands of Time" twice, both 4:30

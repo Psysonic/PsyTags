@@ -215,6 +215,8 @@
   "Leave the modification date of files alone": "Non toccare la data di modifica dei file",
   "Length": "Durata",
   "Length differs by {1} s: {2}": "La durata differisce di {1} s: {2}",
+  "No length in the source: {1}": "Nessuna durata nella fonte: {1}",
+  "File without a length: {1}": "File senza durata: {1}",
   "Libraries": "Librerie",
   "Load cover from {1}": "Carica copertina da {1}",
   "Load models": "Carica modelli",
