@@ -4,6 +4,10 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Changed
+
+- The README links all four other Psy Suite apps and shows the wordmark as its heading, like the other apps.
+
 ### Added
 
 - New app icon.
