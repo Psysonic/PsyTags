@@ -21,8 +21,8 @@ chmod +x "$work/appimagetool"
 app="$work/PsyTags.AppDir"
 mkdir "$app"
 cp -a dist/PsyTags "$app/PsyTags"
-cp packaging/psytags.svg "$app/psytags.svg"
-ln -s psytags.svg "$app/.DirIcon"
+cp packaging/psytags.png "$app/psytags.png"
+ln -s psytags.png "$app/.DirIcon"
 sed -e 's/^Exec=.*/Exec=PsyTags %F/' -e '/^MimeType=/d' psytags.desktop > "$app/psytags.desktop"
 cat > "$app/AppRun" <<'EOF'
 #!/bin/sh

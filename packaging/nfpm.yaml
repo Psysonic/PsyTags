@@ -26,8 +26,14 @@ contents:
     type: symlink
   - src: psytags.desktop
     dst: /usr/share/applications/psytags.desktop
-  - src: packaging/psytags.svg
-    dst: /usr/share/icons/hicolor/scalable/apps/psytags.svg
+  - src: psytags/resources/icon-16.png
+    dst: /usr/share/icons/hicolor/16x16/apps/psytags.png
+  - src: psytags/resources/icon-32.png
+    dst: /usr/share/icons/hicolor/32x32/apps/psytags.png
+  - src: psytags/resources/icon-64.png
+    dst: /usr/share/icons/hicolor/64x64/apps/psytags.png
+  - src: psytags/resources/icon-256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/psytags.png
 
 # Fontconfig and FreeType come from the system (see psytags.spec), Qt needs the rest.
 overrides:
