@@ -202,17 +202,24 @@ class DialogTests(unittest.TestCase):
         for side in (16, 32, 64, 256):
             self.assertIn(QSize(side, side), sizes)
 
-    def test_logo_takes_the_color_of_the_theme(self):
+    def test_logo_takes_the_gradient_of_the_theme(self):
         from PySide6.QtGui import QColor
         from psytags.ui import icons, theme
         self.addCleanup(theme.use, "mocha")
+
+        def distance(a, b):
+            return abs(a.red() - b.red()) + abs(a.green() - b.green()) + abs(a.blue() - b.blue())
+
         for name in ("mocha", "latte"):
             theme.use(name)
             image = icons.logo_pixmap(32).toImage()
             self.assertEqual(image.height(), 32)
-            solid = {image.pixelColor(x, y).name() for x in range(image.width()) for y in range(image.height())
-                     if image.pixelColor(x, y).alpha() == 255}
-            self.assertEqual(solid, {QColor(theme.ACCENT).name()})
+            solid = [(x, y) for x in range(image.width()) for y in range(image.height())
+                     if image.pixelColor(x, y).alpha() == 255]
+            first = image.pixelColor(*min(solid, key=lambda p: p[0] + p[1]))
+            last = image.pixelColor(*max(solid, key=lambda p: p[0] + p[1]))
+            self.assertLess(distance(first, QColor(theme.ACCENT)), 60)
+            self.assertLess(distance(last, QColor(theme.ACCENT_2)), 60)
 
     def test_moods_step_only_analyzes_the_selection(self):
         from psytags.ui.mainwindow import MainWindow

@@ -7,6 +7,7 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Added
 
 - New app icon.
+- New wordmark in the top bar and the README, in the accent gradient.
 - A NOTICE.md asks forks and redistributions to keep the copyright and credit the original project (GPLv3 section 7(b)); the README points to it.
 
 ### Fixed
