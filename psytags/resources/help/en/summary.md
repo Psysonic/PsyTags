@@ -5,14 +5,14 @@
 
 The summary opens by itself at the end of a run. The **Summary** button at the top brings it back at any time while the program is running. It always shows the last run.
 
-Everything that still needs work comes first: open albums, then albums from Discogs, then albums with a missing cover or missing genres. Finished albums follow below.
+Everything that still needs work comes first: open albums, then albums with files left over, then albums from Discogs, then albums with a missing cover or missing genres. Finished albums follow below.
 
 ## What the columns mean
 
 | Column | Meaning |
 |---|---|
 | Album | Artist and album |
-| Result | **Done** or **Open**; **Done · Discogs** on yellow when Discogs stepped in |
+| Result | **Done** or **Open**; **Check · 2 left over** on yellow while files without a track are still in the album; **Done · Discogs** on yellow when Discogs stepped in |
 | Cover, Genres | ☒ worked, ☐ failed, – did not run. The tooltip gives the reason. |
 | Details | The chosen release and notes such as "From Discogs" or "Last track missing"; for open albums, the reason |
 
@@ -28,7 +28,7 @@ If Discogs tagged an album, its row offers **Try MusicBrainz again**. It opens t
 
 **Missing cover or genres:** the **Retry** button asks again. For a cover, you can pick from the results when no match is certain. The summary notices a cover you set some other way the next time it opens.
 
-**Files without a track:** at the bottom are files the release has no track for, such as bonus tracks. Tick what should go and press **Move to recycle bin**. Up to three files in the folder of a finished album that found no match join them, such as a bonus track with another album tag: they belong to that album and do not stay unnoticed beside the renamed folder.
+**Files without a track:** when the release has no track for a file, such as a bonus track or a duplicate, the album is not done yet: it is listed as **Check** on top, with the files below it, already ticked. **Tick all** ticks or unticks every file of the album. Untick what should stay and press **Move to recycle bin**; then the album is done. Up to three files in the folder of a finished album that found no match join them, such as a bonus track with another album tag: they belong to that album and do not stay unnoticed beside the renamed folder.
 
 ## Why an album stays open
 

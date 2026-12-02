@@ -22,7 +22,7 @@ def _window(rows):
     win.model.rows = rows
     win._fill_gaps.return_value = None
     win._run_albums.side_effect = lambda *a: MainWindow._run_albums(win, *a)
-    win._auto_one.side_effect = lambda src, tracks: SimpleNamespace(ok=True, tracks=tracks)
+    win._auto_one.side_effect = lambda src, tracks: SimpleNamespace(ok=True, tracks=tracks, leftovers=[])
     return win
 
 
