@@ -68,12 +68,22 @@ For each album in the list, in this order:
 | Step | Result |
 |---|---|
 | Moods | Each song is analyzed and the MOOD field is written. |
-| MusicBrainz | The matching release is looked up and the tags are written. If it stays open, Discogs and then Beatport are asked, as far as they are set up. |
+| MusicBrainz | The matching release is looked up and the tags are written. If it stays open, Discogs is asked when a token is entered. |
 | Numbers | Track and disc numbers are written. |
 | Cover | The enabled cover sources are asked in order. |
 | Genres | Genres are fetched from Last.fm. |
 
 An album is only tagged when the match is certain. A release must have a file for every track, matched by title. Otherwise the album stays unchanged apart from its moods, and the summary lists it as open.
+
+## MCP server
+
+PsyTags can be used by an assistant or agent that speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP). It can look at your albums, find mistakes in the tags and try out what the automatic run would do, without changing a file. With live control it also works in the open PsyTags window: it opens folders, starts the same steps as the buttons, corrects tags and tags albums from a chosen MusicBrainz edition, while you watch every step. Every change can be undone, and **Disconnect** in the window ends it.
+
+```
+psytags-cli mcp --read <folder> [--live]
+```
+
+Setup, all tools and example workflows: [docs/mcp.md](docs/mcp.md).
 
 ## Moods
 
@@ -86,7 +96,6 @@ The analysis uses two models of about 20 MB, downloaded on first use. No audio l
 | MusicBrainz | Tags | None |
 | Cover Art Archive | Covers | None |
 | Discogs | Second source for albums MusicBrainz leaves open, text only | Free personal token |
-| Beatport | Third source for open albums, with BPM and key; covers | Own API access, granted by Beatport only on request |
 | Last.fm | Genres | None, the release packages bring a key. Builds from source need their own (Last.fm Pro) |
 
 More cover sources can be added as plugins. The help describes the format.

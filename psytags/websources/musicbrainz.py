@@ -88,6 +88,14 @@ def _encode(value: str) -> str:
     return "+".join(urllib.parse.quote(w, safe="-_.~", encoding="utf-8", errors="replace") for w in words)
 
 
+def _loose(value: str) -> str:
+    """Like _encode, with "~" (a letter or two may differ) behind every word of four letters
+    or more; shorter words would match too much."""
+    words = unicodedata.normalize("NFC", value.strip()).split()
+    return "+".join(urllib.parse.quote(w, safe="-_.~", encoding="utf-8", errors="replace") + ("~" if len(w) >= 4 else "")
+                    for w in words)
+
+
 def _text(value) -> str:
     return "" if value is None else str(value)
 
@@ -224,7 +232,13 @@ class Source:
     def search(self, values: list[str]) -> list[dict[str, str]]:
         album, artist = (list(values) + ["", ""])[:2]
         url = f"{API}?fmt=json&limit=50&query=release:{_encode(album)}%20AND%20artist:%28{_encode(artist)}%29"
-        return [_row(r) for r in _get(url).get("releases") or []]
+        found = _get(url).get("releases") or []
+        if not found and (album.strip() or artist.strip()):
+            # The search compares whole words: "Revelation" never finds "Revelations", and a typo
+            # finds nothing. Once more with a letter or two of leeway; the album check stays as strict.
+            url = f"{API}?fmt=json&limit=50&query=release:%28{_loose(album)}%29%20AND%20artist:%28{_loose(artist)}%29"
+            found = _get(url).get("releases") or []
+        return [_row(r) for r in found]
 
     def album(self, row: dict[str, str]) -> Album:
         return _parse_album(_get(API + row.get("_url", "") + _INC))

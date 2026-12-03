@@ -368,6 +368,17 @@ def i_batch_summary(p):
         p.drawLine(QPointF(3, y + 1.5), QPointF(5.4, y - 1.6))
 
 
+def i_live(p):
+    """A dot sending waves to both sides: PsyTags is controlled remotely."""
+    p.setPen(_pen(BLUE, 1.4))
+    p.setBrush(BLUE)
+    p.drawEllipse(QRectF(6.5, 6.5, 3, 3))
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    for r in (4.5, 7):
+        p.drawArc(QRectF(8 - r, 8 - r, 2 * r, 2 * r), -45 * 16, 90 * 16)
+        p.drawArc(QRectF(8 - r, 8 - r, 2 * r, 2 * r), 135 * 16, 90 * 16)
+
+
 def i_options(p):
     p.setPen(_pen(INK, 1.6))
     p.drawLine(QPointF(3, 13), QPointF(9.5, 6.5))
@@ -391,7 +402,7 @@ PAINTED = {
     "export": i_export, "playlist": i_playlist, "playlist-sel": i_playlist_sel,
     "numbering": i_numbering, "freedb": i_freedb, "web": i_web, "options": i_options,
     "play": i_play, "genres": i_genres, "moods": i_moods, "auto-album": i_auto_album,
-    "auto-all": i_auto_all, "batch-summary": i_batch_summary,
+    "auto-all": i_auto_all, "batch-summary": i_batch_summary, "live": i_live,
 }
 
 

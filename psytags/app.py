@@ -105,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     app.setOrganizationName(config.APP)
     app.setDesktopFileName("psytags")
     opts = config.Options.load()
+    config.settings().remove("beatport")               # the source is gone: no sign-in or token stays behind
     set_language(config.ui_language(opts))
     apply_theme(app, opts.theme)
     f = QFont(app.font())
@@ -123,6 +124,12 @@ def main(argv: list[str] | None = None) -> int:
     w.show()
     MainWindow.current = w
     w._ipc_server = _start_server(lambda: MainWindow.current)
+    from .ui.remote import RemoteControl
+    remote = RemoteControl(lambda: MainWindow.current, app)
+    if remote.start():
+        w.remote = remote
+        remote.active_changed.connect(lambda on: MainWindow.current.topbar.set_live(on))
+        app.aboutToQuit.connect(remote.stop)
     # Close (and save) properly on SIGTERM/SIGINT, e.g. at logout. Python only runs
     # signal handlers between bytecodes, so wake the interpreter periodically.
     import signal

@@ -3,14 +3,13 @@ from __future__ import annotations
 
 import sys
 
-from PySide6.QtCore import Qt
-from PySide6.QtCore import QSize
+from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QIcon, QKeySequence
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
                                QToolButton, QVBoxLayout, QWidget)
 
 from ..i18n import tr
-from .icons import logo_pixmap
+from .icons import icon, logo_pixmap
 
 STEP_LEVELS = 3         # full, without the shortcuts, numbers only
 HEADER_LEVELS = 2       # text, icons only
@@ -37,6 +36,15 @@ def _label(text: str, name: str) -> QLabel:
     label.setObjectName(name)
     label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
     return label
+
+
+def _mark(button: QWidget, on: bool) -> None:
+    try:
+        button.setProperty("remote", on)
+        button.style().unpolish(button)
+        button.style().polish(button)
+    except RuntimeError:                         # the window was replaced meanwhile
+        pass
 
 
 class ActionButton(QPushButton):
@@ -212,6 +220,8 @@ class TopBar(QWidget):
         self.search.setClearButtonEnabled(True)
         self.search.setMinimumWidth(SEARCH_MIN_WIDTH)
         row.addWidget(self.search, 1)
+        self.live_chip = self._live_chip(w)
+        row.addWidget(self.live_chip)
         add(w.act_undo, tr("Rückgängig"))
         add(w.act_save, tr("Speichern"))
         add(w.act_batch_summary, tr("Übersicht"), "SummaryButton")
@@ -223,6 +233,39 @@ class TopBar(QWidget):
         menu.setMenu(w.app_menu)
         row.addWidget(menu)
         return bar
+
+    def _live_chip(self, w) -> QWidget:
+        """Shown while a program controls the window (ui/remote.py), with the way to end it."""
+        chip = _styled(QFrame(), "LiveChip")
+        chip.setToolTip(tr("Ein Programm auf diesem Rechner steuert PsyTags. Jeder Schritt lässt sich mit "
+                           "Rückgängig zurücknehmen."))
+        chip.setAccessibleName(tr("Ferngesteuert"))
+        row = QHBoxLayout(chip)
+        row.setContentsMargins(10, 2, 3, 2)
+        row.setSpacing(6)
+        mark = QLabel()
+        mark.setPixmap(icon("live").pixmap(14, 14))
+        row.addWidget(mark)
+        row.addWidget(_label(tr("Ferngesteuert"), "LiveChipText"))
+        self.live_stop = QPushButton(tr("Trennen"))
+        self.live_stop.setObjectName("LiveChipButton")
+        self.live_stop.setAccessibleName(tr("Fernsteuerung trennen"))
+        self.live_stop.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.live_stop.clicked.connect(w.end_remote_control)
+        row.addWidget(self.live_stop)
+        chip.hide()
+        return chip
+
+    def set_live(self, on: bool) -> None:
+        self.live_chip.setVisible(on)
+        self._fit(self.width())
+
+    def flash(self, action: QAction) -> None:
+        """Mark the buttons of ``action`` for a moment, so the user sees what was started."""
+        buttons = [b for b in self.findChildren(ActionButton) if b.action_ is action]
+        for b in buttons:
+            _mark(b, True)
+        QTimer.singleShot(1500, lambda: [_mark(b, False) for b in buttons])
 
     def _steps(self, w) -> QWidget:
         bar = _styled(QWidget(), "StepBar")

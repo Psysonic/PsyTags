@@ -138,6 +138,16 @@ QListWidget#SchemeChips::item { background: $BUTTON; border-radius: 10px; paddin
 QListWidget#SchemeChips::item:hover { background: $HOVER; }
 QWidget#PanelHost { background: $CHROME; }
 QFrame#StepDivider { background: $BORDER; }
+QFrame#LiveChip { background: $SELECTION; border: 1px solid $ACCENT; border-radius: 15px; }
+QLabel#LiveChipText { color: $ACCENT; background: transparent; font-weight: 600; }
+QPushButton#LiveChipButton {
+    background: $ACCENT; color: $ACCENT_TEXT; border: none; border-radius: 11px;
+    min-height: 22px; min-width: 0; padding: 0 10px; font-weight: 600;
+}
+QPushButton#LiveChipButton:hover { background: $ACCENT_HOVER; }
+QPushButton#HeaderButton[remote="true"], QPushButton#SummaryButton[remote="true"],
+QPushButton#Primary[remote="true"], QPushButton#Step[remote="true"],
+QPushButton#StepChoice[remote="true"] { border: 2px solid $WARNING; }
 QMenu { background: $CHROME; color: $TEXT; border: 1px solid $BORDER; padding: 4px; }
 QMenu::item { padding: 5px 22px; border-radius: 4px; }
 QMenu::item:selected { background: $SELECTION; color: $TEXT; }

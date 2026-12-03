@@ -102,6 +102,8 @@ jobs:
           $p = Start-Process $setup.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/CURRENTUSER","/NORESTART","/TASKS=","/DIR=`"$dir`"" -Wait -PassThru
           if ($p.ExitCode) { throw "Installation: $($p.ExitCode)" }
           if (-not (Test-Path "$dir\PsyTags.exe")) { throw "PsyTags.exe fehlt" }
+          & "$dir\psytags-cli.exe" mcp --help
+          if ($LASTEXITCODE) { throw "psytags-cli.exe startet nicht: $LASTEXITCODE" }
           $u = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
           if ($u.ExitCode) { throw "Deinstallation: $($u.ExitCode)" }
       - uses: actions/upload-artifact@v7

@@ -4,6 +4,21 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Added
+
+- `psytags-cli mcp --read <folder>`: a read-only MCP server that lists albums, reads tags, finds issues and shows what the automatic run would do, without changing a file.
+- `psytags-cli mcp --live`: work in the open window, with a chip in the header and Disconnect; every step can be undone.
+- MCP tools to find out why an album is not found: ask MusicBrainz alone, search it with other words, read one edition, change tags, tag an album from a chosen edition, stop a running step.
+
+### Removed
+
+- Beatport as a tag and cover source. A stored Beatport sign-in is deleted from the settings at the next start.
+
+### Fixed
+
+- MusicBrainz finds an album whose tags differ by a letter or two, such as "Revelation" for "Revelations" or a typo in the band name: a search without any hit asks once more with some leeway. Before, the automatic run left such albums to Discogs.
+- "Alle Alben automatisch" also adds moods to albums that were tagged before, by hand or in an earlier run.
+
 ## [1.0.4] - 2026-12-03
 
 ### Changed

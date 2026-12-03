@@ -47,7 +47,7 @@ TOPICS = (("Zuerst", (("start", "Bitte zuerst lesen"), ("workflow", "So läuft e
           ("Die Schritte", (("moods", "Moods"), ("sources", "MusicBrainz und Discogs"), ("numbers", "Nummern"),
                             ("covers", "Cover"), ("genres", "Genres"), ("rename", "Umbenennen"))),
           ("Im Alltag", (("editing", "Tags von Hand ändern"), ("settings", "Optionen"))),
-          ("Erweitern", (("plugins", "Cover-Plugins"),)),
+          ("Erweitern", (("plugins", "Cover-Plugins"), ("mcp", "Fernsteuerung (MCP)"))),
           ("Wenn es hakt", (("trouble", "Fehlersuche"), (SHORTCUTS_TOPIC, "Tastaturkürzel"))))
 
 
