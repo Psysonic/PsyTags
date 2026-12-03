@@ -452,6 +452,7 @@ EN_MORE: dict[str, str] = {
     "Einen API-Zugang vergibt Beatport nur auf Antrag.": "Beatport grants API access only on request.",
     # live control (ui/remote.py)
     "Ferngesteuert": "Remote control",
+    "Fernsteuerung (MCP)": "Remote control (MCP)",
     "Ferngesteuert: {1}": "Remote control: {1}",
     "Trennen": "Disconnect",
     "Fernsteuerung trennen": "End remote control",

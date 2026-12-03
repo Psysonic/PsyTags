@@ -497,5 +497,6 @@
   "Disconnect": "Αποσύνδεση",
   "End remote control": "Τέλος απομακρυσμένου ελέγχου",
   "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Ένα πρόγραμμα σε αυτόν τον υπολογιστή ελέγχει το PsyTags. Κάθε βήμα αναιρείται με την Αναίρεση.",
-  "Remote control ended. It works again after PsyTags restarts.": "Ο απομακρυσμένος έλεγχος τερματίστηκε. Λειτουργεί ξανά μετά από επανεκκίνηση του PsyTags."
+  "Remote control ended. It works again after PsyTags restarts.": "Ο απομακρυσμένος έλεγχος τερματίστηκε. Λειτουργεί ξανά μετά από επανεκκίνηση του PsyTags.",
+  "Remote control (MCP)": "Απομακρυσμένος έλεγχος (MCP)"
 }

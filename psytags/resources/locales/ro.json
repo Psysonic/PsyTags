@@ -497,5 +497,6 @@
   "Disconnect": "Deconectează",
   "End remote control": "Oprește controlul de la distanță",
   "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Un program de pe acest computer controlează PsyTags. Fiecare pas poate fi anulat cu Anulează.",
-  "Remote control ended. It works again after PsyTags restarts.": "Controlul de la distanță s-a oprit. Funcționează din nou după repornirea PsyTags."
+  "Remote control ended. It works again after PsyTags restarts.": "Controlul de la distanță s-a oprit. Funcționează din nou după repornirea PsyTags.",
+  "Remote control (MCP)": "Control de la distanță (MCP)"
 }

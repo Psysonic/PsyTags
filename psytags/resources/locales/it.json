@@ -497,5 +497,6 @@
   "Disconnect": "Disconnetti",
   "End remote control": "Termina il controllo remoto",
   "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Un programma su questo computer controlla PsyTags. Ogni passo si può annullare con Annulla.",
-  "Remote control ended. It works again after PsyTags restarts.": "Controllo remoto terminato. Funziona di nuovo dopo il riavvio di PsyTags."
+  "Remote control ended. It works again after PsyTags restarts.": "Controllo remoto terminato. Funziona di nuovo dopo il riavvio di PsyTags.",
+  "Remote control (MCP)": "Controllo remoto (MCP)"
 }

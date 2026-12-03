@@ -77,11 +77,69 @@ An album is only tagged when the match is certain. A release must have a file fo
 
 ## MCP server
 
-`psytags-cli mcp --read <folder>` starts a read-only [Model Context Protocol](https://modelcontextprotocol.io) server on stdin/stdout. It lists albums, reads their tags, finds issues such as a date instead of a year, and shows what the automatic run would do with each album. It never changes a file and only reads the folders given with `--read`.
+PsyTags can be used by another program on your computer that speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP). That program can look at your albums, find mistakes in the tags and try out what the automatic run would do. With live control it also works in the open PsyTags window, and you watch every step.
 
-With `--live` it also works in the open PsyTags window: it opens folders, selects albums and starts the same steps as the buttons, so you watch every step. A chip in the header shows the connection, and "Disconnect" ends it. Every change can be undone, and windows such as the rename preview wait for you.
+> Try live control on copies of a few albums first. It writes to your files just like a click on the button would.
 
-`psytags-cli` lies next to the app: in the installation folder on Windows, in `PsyTags.app/Contents/MacOS` on macOS, and in the path with the .deb and .rpm packages.
+### Setting it up
+
+The MCP program starts `psytags-cli`, which lies next to the app:
+
+| System | Path |
+|---|---|
+| Windows | `%LOCALAPPDATA%\Programs\PsyTags\psytags-cli.exe` (installed for all users: `C:\Program Files\PsyTags\psytags-cli.exe`) |
+| macOS | `/Applications/PsyTags.app/Contents/MacOS/psytags-cli` |
+| Linux (.deb, .rpm) | `/usr/bin/psytags-cli` |
+
+```
+psytags-cli mcp --read <folder> [--read <another folder>] [--live]
+```
+
+Many MCP programs take the setting as JSON:
+
+```json
+{
+  "mcpServers": {
+    "psytags": {
+      "command": "C:\\Users\\Name\\AppData\\Local\\Programs\\PsyTags\\psytags-cli.exe",
+      "args": ["mcp", "--read", "C:\\Users\\Name\\Music", "--live"]
+    }
+  }
+}
+```
+
+Give `--read` for every folder the program may see; everything outside is refused. Without `--live` the server only reads and PsyTags does not need to be running.
+
+### Reading
+
+| Tool | What it does |
+|---|---|
+| `allowed_folders` | The allowed folders. |
+| `list_albums` | The albums of a folder with title, number of files and whether every file has a MusicBrainz album ID. |
+| `read_tags` | All fields, length, bitrate, format and covers of single files. |
+| `find_issues` | Mistakes found without the internet: a date instead of a year, no cover, no genres, no album ID, missing or doubled track numbers, unreadable files. |
+| `check_album` | What the automatic run would do with an album: the edition it would take, the new titles and numbers per file, what would be left over, or why the album would stay open. |
+| `check_folder` | The same for every album of a folder, with the counts of the summary: done, to check, open. |
+
+The read-only tools change no file, not even its modification date. `check_album` and `check_folder` ask MusicBrainz, which answers once a second, and the other sources you have set up.
+
+### Live control
+
+With `--live` and PsyTags running, these tools are added:
+
+| Tool | What it does |
+|---|---|
+| `live_status` | Open folder, number of files and selected files, whether PsyTags is busy, the status message, the next undo step and the result of the last automatic run. |
+| `live_files` | The files of the list with album, title, track number and selection. |
+| `live_open` | Opens a folder like **Open folder**, or adds it like **Add folder**. |
+| `live_select` | Selects an album, single files or everything. |
+| `live_run` | Starts a step like a click on its button: All albums automatically, MusicBrainz, Numbers, Cover, Genres, Moods and Rename, for the selection or for all, plus Undo, Redo and the summary. |
+
+- While a program is connected, a **Remote control** chip shows next to **Undo**. **Disconnect** ends the connection until PsyTags starts again.
+- The button of a started step lights up for a moment, and the status line names the step.
+- You answer the windows that open, such as the rename preview or the summary. While one is open, no new step starts.
+- **Undo** takes back every change.
+- Only programs on this computer and under your user account get in, with a key PsyTags creates at every start. One program at a time, nothing over the network.
 
 ## Moods
 

@@ -497,5 +497,6 @@
   "Disconnect": "Прекъсни",
   "End remote control": "Край на дистанционното управление",
   "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Програма на този компютър управлява PsyTags. Всяка стъпка може да се върне с „Отмяна“.",
-  "Remote control ended. It works again after PsyTags restarts.": "Дистанционното управление приключи. То работи отново след рестарт на PsyTags."
+  "Remote control ended. It works again after PsyTags restarts.": "Дистанционното управление приключи. То работи отново след рестарт на PsyTags.",
+  "Remote control (MCP)": "Дистанционно управление (MCP)"
 }

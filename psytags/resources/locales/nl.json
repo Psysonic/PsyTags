@@ -497,5 +497,6 @@
   "Disconnect": "Verbreken",
   "End remote control": "Bediening op afstand beëindigen",
   "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Een programma op deze computer bedient PsyTags. Elke stap kan met Ongedaan maken worden teruggedraaid.",
-  "Remote control ended. It works again after PsyTags restarts.": "Bediening op afstand beëindigd. Ze werkt weer nadat PsyTags opnieuw is gestart."
+  "Remote control ended. It works again after PsyTags restarts.": "Bediening op afstand beëindigd. Ze werkt weer nadat PsyTags opnieuw is gestart.",
+  "Remote control (MCP)": "Bediening op afstand (MCP)"
 }

@@ -497,5 +497,6 @@
   "Disconnect": "切断",
   "End remote control": "リモート操作を終了",
   "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "このコンピューター上のプログラムが PsyTags を操作しています。どの手順も「元に戻す」で取り消せます。",
-  "Remote control ended. It works again after PsyTags restarts.": "リモート操作を終了しました。PsyTags を再起動すると再び使えます。"
+  "Remote control ended. It works again after PsyTags restarts.": "リモート操作を終了しました。PsyTags を再起動すると再び使えます。",
+  "Remote control (MCP)": "リモート操作 (MCP)"
 }

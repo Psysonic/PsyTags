@@ -497,5 +497,6 @@
   "Disconnect": "断开",
   "End remote control": "结束远程控制",
   "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "此电脑上的一个程序正在控制 PsyTags。每一步都可以用“撤销”还原。",
-  "Remote control ended. It works again after PsyTags restarts.": "远程控制已结束。重新启动 PsyTags 后才能再次使用。"
+  "Remote control ended. It works again after PsyTags restarts.": "远程控制已结束。重新启动 PsyTags 后才能再次使用。",
+  "Remote control (MCP)": "远程控制（MCP）"
 }
