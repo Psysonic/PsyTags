@@ -9,6 +9,10 @@ Every version has its own section. The section of the version in `psytags/__init
 - `psytags-cli mcp --read <folder>`: a read-only MCP server that lists albums, reads tags, finds issues and shows what the automatic run would do, without changing a file.
 - `psytags-cli mcp --live`: work in the open window, with a chip in the header and Disconnect; every step can be undone.
 
+### Fixed
+
+- MusicBrainz finds an album whose tags differ by a letter or two, such as "Revelation" for "Revelations" or a typo in the band name: a search without any hit asks once more with some leeway. Before, the automatic run left such albums to a second source.
+
 ## [1.0.4] - 2026-12-03
 
 ### Changed

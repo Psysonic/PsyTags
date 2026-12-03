@@ -67,9 +67,21 @@ class SearchTest(unittest.TestCase):
 
     def test_builds_the_release_query(self):
         _rows, fetch = self._search(["Foo Bär", "Ann B"], {"releases": []})
-        self.assertEqual(fetch.call_args[0][0],
+        self.assertEqual(fetch.call_args_list[0][0][0],
                          "https://musicbrainz.org/ws/2/release/?fmt=json&limit=50"
                          "&query=release:Foo+B%C3%A4r%20AND%20artist:%28Ann+B%29")
+
+    def test_no_hit_asks_again_with_loose_words(self):
+        # The search knows no word forms: "Revelation" never finds "Revelations", a typo finds nothing.
+        _rows, fetch = self._search(["Revelation of Doom", "Vadder"], {"releases": []})
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(fetch.call_args_list[1][0][0],
+                         "https://musicbrainz.org/ws/2/release/?fmt=json&limit=50"
+                         "&query=release:%28Revelation~+of+Doom~%29%20AND%20artist:%28Vadder~%29")
+
+    def test_a_hit_needs_no_second_question(self):
+        _rows, fetch = self._search(["A", "B"], {"releases": [{"id": "r", "title": "A"}]})
+        self.assertEqual(fetch.call_count, 1)
 
     def test_one_row_per_release_with_the_columns_of_the_list(self):
         rows, _ = self._search(["A", "B"], {"releases": [{
