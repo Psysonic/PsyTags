@@ -75,6 +75,12 @@ For each album in the list, in this order:
 
 An album is only tagged when the match is certain. A release must have a file for every track, matched by title. Otherwise the album stays unchanged apart from its moods, and the summary lists it as open.
 
+## MCP server
+
+`psytags-cli mcp --read <folder>` starts a read-only [Model Context Protocol](https://modelcontextprotocol.io) server on stdin/stdout. It lists albums, reads their tags, finds issues such as a date instead of a year, and shows what the automatic run would do with each album. It never changes a file and only reads the folders given with `--read`.
+
+`psytags-cli` lies next to the app: in the installation folder on Windows, in `PsyTags.app/Contents/MacOS` on macOS, and in the path with the .deb and .rpm packages.
+
 ## Moods
 
 The analysis uses two models of about 20 MB, downloaded on first use. No audio leaves your computer. The result is written to MOOD and no later step overwrites it. Options lets you choose between few, normal and many moods per song.
