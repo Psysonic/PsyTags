@@ -252,6 +252,8 @@ EN_MORE: dict[str, str] = {
     "Titel passt nicht: „{1}“ statt „{2}“": "Title does not match: \"{1}\" instead of \"{2}\"",
     "Letzter Track fehlt: {1}": "Last track missing: {1}",
 "Länge weicht {1} s ab: {2}": "Length differs by {1} s: {2}",
+"Keine Länge in der Quelle: {1}": "No length in the source: {1}",
+"Datei ohne Länge: {1}": "File without a length: {1}",
     "Keine passende Ausgabe gefunden": "No matching edition found",
     "Mehrere Ausgaben mit verschiedenen Tracklisten": "Several editions with different track lists",
     "Titel nicht eindeutig: {1}": "Title is ambiguous: {1}", "Wird abgebrochen ...": "Canceling ...",
@@ -279,7 +281,12 @@ EN_MORE: dict[str, str] = {
     "Noch kein automatischer Lauf in dieser Sitzung.": "No automatic run in this session yet.",
     "Ergebnis des automatischen Laufs": "Result of the automatic run", "{1} erledigt, {2} offen": "{1} done, {2} open",
     "Ergebnis": "Result", "Details": "Details", "Erledigt": "Done", "Offen": "Open", "Manuell bearbeiten": "Edit manually",
-    "Dateien ohne Track (zum Löschen anhaken):": "Files without a track (tick to delete):", "In den Papierkorb": "Move to recycle bin",
+    "In den Papierkorb": "Move to recycle bin",
+    "{1} erledigt, {2} zu prüfen, {3} offen": "{1} done, {2} to check, {3} open",
+    "{1} Alben ({2} Dateien) in {3}: {4} erledigt, {5} zu prüfen, {6} offen": "{1} albums ({2} files) in {3}: {4} done, {5} to check, {6} open",
+    "Prüfen · {1} übrig": "Check · {1} left over",
+    "Alle anhaken": "Tick all",
+    "In den Papierkorb ({1})": "Move to recycle bin ({1})",
 
     # default column names and Tag Panel labels (config.DEFAULT_COLUMNS / DEFAULT_PANEL);
     # names the user typed himself have no entry and stay as they are

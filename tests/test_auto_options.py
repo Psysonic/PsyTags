@@ -197,7 +197,7 @@ class StatisticsTests(unittest.TestCase):
         win = _window(auto_moods=False)
         win.model.rows = [SimpleNamespace(folder="f", get=lambda name: ["A"])]
         win._auto_done, win._mood_done = {}, set()
-        win._auto_one.return_value = SimpleNamespace(ok=True, tracks=win.model.rows)
+        win._auto_one.return_value = SimpleNamespace(ok=True, tracks=win.model.rows, leftovers=[])
         with mock.patch.object(mainwindow, "_StayingProgress") as progress:
             progress.return_value.stop.is_set.return_value = False
             MainWindow.auto_all_albums(win)

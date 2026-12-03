@@ -5,14 +5,14 @@
 
 Die Übersicht öffnet sich am Ende des Laufs von selbst. Mit dem Knopf **Übersicht** oben holen Sie sie jederzeit zurück, solange das Programm läuft. Sie zeigt immer den letzten Lauf.
 
-Alles, was noch Arbeit braucht, steht oben: zuerst offene Alben, dann Alben von Discogs, dann Alben mit fehlendem Cover oder fehlenden Genres. Fertige Alben folgen darunter.
+Alles, was noch Arbeit braucht, steht oben: zuerst offene Alben, dann Alben mit übrigen Dateien, dann Alben von Discogs, dann Alben mit fehlendem Cover oder fehlenden Genres. Fertige Alben folgen darunter.
 
 ## Was die Spalten bedeuten
 
 | Spalte | Bedeutung |
 |---|---|
 | Album | Künstler und Album |
-| Ergebnis | **Erledigt** oder **Offen**; **Erledigt · Discogs**, gelb hinterlegt, wenn Discogs eingesprungen ist |
+| Ergebnis | **Erledigt** oder **Offen**; **Prüfen · 2 übrig**, gelb hinterlegt, wenn noch Dateien ohne Track im Album liegen; **Erledigt · Discogs**, gelb hinterlegt, wenn Discogs eingesprungen ist |
 | Cover, Genres | ☒ hat geklappt, ☐ hat nicht geklappt, – ist nicht gelaufen. Der Tooltip nennt den Grund. |
 | Details | Das gewählte Release und Hinweise, etwa „Von Discogs“ oder „Letzter Track fehlt“, bei offenen Alben der Grund |
 
@@ -28,7 +28,7 @@ Hat Discogs ein Album getaggt, bietet die Zeile **MusicBrainz erneut versuchen**
 
 **Cover oder Genres fehlen:** Der Knopf **Nachholen** fragt noch einmal nach. Beim Cover können Sie dabei aus der Trefferliste wählen, wenn kein Treffer sicher ist. Ein Cover, das Sie auf anderem Weg gesetzt haben, erkennt die Übersicht beim nächsten Öffnen.
 
-**Dateien ohne Track:** Unten stehen Dateien, zu denen das Release keinen Track hat, etwa Bonus-Tracks. Haken Sie an, was weg soll, und drücken Sie **In den Papierkorb**. Dazu kommen bis zu drei Dateien im Ordner eines erledigten Albums, die keinen Treffer bekamen, etwa ein Bonus-Track mit anderem Album-Tag: Sie gehören zu diesem Album und bleiben nicht unbemerkt neben dem umbenannten Ordner stehen.
+**Dateien ohne Track:** Hat das Release zu einer Datei keinen Track, etwa bei einem Bonus-Track oder einer doppelten Datei, gilt das Album noch nicht als erledigt: Es steht als **Prüfen** oben, die Dateien hängen darunter und sind schon angehakt. **Alle anhaken** hakt alle Dateien des Albums an oder ab. Nehmen Sie den Haken bei allem heraus, was bleiben soll, und drücken Sie **In den Papierkorb**; danach ist das Album erledigt. Dazu kommen bis zu drei Dateien im Ordner eines erledigten Albums, die keinen Treffer bekamen, etwa ein Bonus-Track mit anderem Album-Tag: Sie gehören zu diesem Album und bleiben nicht unbemerkt neben dem umbenannten Ordner stehen.
 
 ## Warum ein Album offen bleibt
 
@@ -37,6 +37,7 @@ Hat Discogs ein Album getaggt, bietet die Zeile **MusicBrainz erneut versuchen**
 | Titel passt nicht: „A“ statt „B“ | Ein Titel Ihrer Datei findet keinen Track im Release. | Prüfen, ob es wirklich dasselbe Album ist, dann von Hand wählen. |
 | 12 Tracks / 10 Dateien | Das Release hat eine andere Trackzahl als der Ordner. | Oft fehlen Songs. Von Hand zuordnen oder das Album offen lassen. |
 | Länge weicht 45 s ab: Titel | Ein Song ist deutlich länger oder kürzer. | Kann eine andere Version sein. Von Hand prüfen. |
+| Keine Länge in der Quelle: Titel | Eine Live-Ausgabe, deren Albumtag nicht „Live“ sagt, hat in der Datenbank keine Länge, und es liegen mehr Dateien im Ordner als Tracks. Ohne Längen übernimmt PsyTags eine solche Ausgabe nur, wenn jeder Titel passt und keine Datei übrig bleibt. | Von Hand prüfen und mit „Bearbeiten“ übernehmen. |
 | Titel nicht eindeutig: Titel | Ein Titel kommt doppelt vor und die Längen helfen nicht. | Von Hand zuordnen. |
 | Mehrere Ausgaben mit verschiedenen Tracklisten | Mehrere Editionen passen gleich gut. | Die gewünschte Edition von Hand wählen. |
 | Keine passende Ausgabe gefunden | Die Datenbank kennt das Album nicht. | Album-Tag prüfen, Discogs versuchen, sonst von Hand taggen. |

@@ -33,12 +33,15 @@ class ActionTests(unittest.TestCase):
         no_cover.cover = "Kein Cover gefunden"
         no_genres = _entry("MusicBrainz")
         no_genres.genres = "Last.fm: keine Genres"
-        rows = [done, no_cover, _entry("Discogs"), no_genres, _entry("MusicBrainz", ok=False)]
+        left_over = _entry("MusicBrainz")
+        left_over.leftovers = ["file"]
+        rows = [done, no_cover, _entry("Discogs"), no_genres, left_over, _entry("MusicBrainz", ok=False)]
         order = sorted(rows, key=ts.summary_rank)
         self.assertFalse(order[0].ok)
-        self.assertEqual(order[1].source, "Discogs")
-        self.assertEqual(set(map(id, order[2:4])), {id(no_cover), id(no_genres)})
-        self.assertIs(order[4], done)
+        self.assertIs(order[1], left_over)
+        self.assertEqual(order[2].source, "Discogs")
+        self.assertEqual(set(map(id, order[3:5])), {id(no_cover), id(no_genres)})
+        self.assertIs(order[5], done)
 
 
 class DialogTests(unittest.TestCase):

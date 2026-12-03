@@ -10,8 +10,9 @@ import os
 from functools import lru_cache
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import (QColor, QGuiApplication, QIcon, QImage, QPainter, QPainterPath, QPen,
-                           QPixmap, QPolygonF)
+from PySide6.QtGui import (QColor, QGuiApplication, QIcon, QImage, QLinearGradient, QPainter,
+                           QPainterPath, QPen, QPixmap, QPolygonF)
+from PySide6.QtSvg import QSvgRenderer
 
 from . import theme
 
@@ -445,14 +446,23 @@ def _app_icon() -> QIcon:
 
 
 def logo_pixmap(height: int) -> QPixmap:
-    """The PsyTags lettering in the accent color of the current theme, sharp on any display."""
+    """The PsyTags wordmark in the accent gradient of the current theme, sharp on any display."""
     screen = QGuiApplication.primaryScreen()
     ratio = screen.devicePixelRatio() if screen is not None else 1.0
-    image = QImage(_resource("logo.png")).scaledToHeight(round(height * ratio), Qt.TransformationMode.SmoothTransformation)
-    image = image.convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
+    renderer = QSvgRenderer(_resource("wordmark.svg"))
+    box = renderer.viewBoxF()
+    h = max(1, round(height * ratio))
+    w = max(1, round(h * box.width() / box.height()))
+    image = QImage(w, h, QImage.Format.Format_ARGB32_Premultiplied)
+    image.fill(Qt.GlobalColor.transparent)
     painter = QPainter(image)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    renderer.render(painter, QRectF(0, 0, w, h))
     painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
-    painter.fillRect(image.rect(), QColor(theme.ACCENT))
+    gradient = QLinearGradient(0, 0, w, h)
+    gradient.setColorAt(0.0, QColor(theme.ACCENT))
+    gradient.setColorAt(1.0, QColor(theme.ACCENT_2))
+    painter.fillRect(image.rect(), gradient)
     painter.end()
     pixmap = QPixmap.fromImage(image)
     pixmap.setDevicePixelRatio(ratio)
