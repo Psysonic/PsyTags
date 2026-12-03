@@ -774,7 +774,20 @@ class FollowUpTests(unittest.TestCase):
         with mock.patch.object(mw, "_StayingProgress") as dlg:
             dlg.return_value.stop.is_set.return_value = False
             mw.MainWindow.auto_all_albums(win)
-        win.analyze_moods.assert_called_once_with([])
+        win.analyze_moods.assert_not_called()
+        win._run_albums.assert_called_once()
+
+    def test_an_album_tagged_by_hand_still_gets_its_moods(self):
+        self._app()
+        from unittest import mock
+        from psytags.ui import mainwindow as mw
+        t = _track("a.mp3", "One")
+        win = mock.MagicMock(_auto_done={id(t): t}, _mood_done={})
+        win.model.rows = [t]
+        win.analyze_moods.return_value = True
+        mw.MainWindow.auto_all_albums(win)
+        win.analyze_moods.assert_called_once_with([t])
+        win._run_albums.assert_not_called()         # the tags stay as they are
 
 
 class SummaryOutcomeTests(unittest.TestCase):

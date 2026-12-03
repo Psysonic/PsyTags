@@ -303,6 +303,7 @@ class MainWindow(QMainWindow):
         self.last_action = None
         self._loader_thread = None
         self._panel_tracks: list[Track] = []
+        self.remote = None                         # live control (ui/remote.py), set by app.main
 
         self.setWindowTitle("PsyTags")
         self.setWindowIcon(icon("app"))
@@ -1243,9 +1244,8 @@ class MainWindow(QMainWindow):
         selected = bool(self.view.selected_tracks())
         a = m.addAction("MusicBrainz …", lambda _=False: self.run_source())
         a.setEnabled(selected)
-        from ..websources import beatport, discogs
-        for source, missing in ((discogs.from_settings(), tr("Discogs (kein Token eingetragen)")),
-                                (beatport.from_settings(), tr("Beatport (nicht angemeldet)"))):
+        from ..websources import discogs
+        for source, missing in ((discogs.from_settings(), tr("Discogs (kein Token eingetragen)")),):
             if source is None:
                 m.addAction(missing).setEnabled(False)
             else:
@@ -1572,8 +1572,8 @@ class MainWindow(QMainWindow):
 
     def _tag_fallback(self) -> list:
         """The sources for albums MusicBrainz leaves open, in order; only those set up."""
-        from ..websources import beatport, discogs
-        return [s for s in (discogs.from_settings(), beatport.from_settings()) if s is not None]
+        from ..websources import discogs
+        return [s for s in (discogs.from_settings(),) if s is not None]
 
     def _import_match(self, src, match, interactive: bool) -> tuple[str | None, str | None]:
         """Write a certain match; returns the outcome of the cover and genre steps."""
@@ -1718,12 +1718,17 @@ class MainWindow(QMainWindow):
         """Tag every album in the list that is certain; the others stay untouched and are
         listed at the end. No dialog interrupts the run."""
         from ..websources import albumauto
-        todo = [g for g in albumauto.group_albums(list(self.model.rows)) if id(g[0]) not in self._auto_done]
-        if not todo:
+        albums = albumauto.group_albums(list(self.model.rows))
+        todo = [g for g in albums if id(g[0]) not in self._auto_done]
+        # Moods for every album still without them, also one tagged by hand or from the summary.
+        moods = [t for g in albums for t in g if id(t) not in self._mood_done] if self.opts.auto_moods else []
+        if not todo and not moods:
             self.message(tr("Alle Alben dieser Liste sind schon erledigt."), 6000)
             return
         started = time.monotonic()
-        if self.opts.auto_moods and not self.analyze_moods([t for g in todo for t in g if id(t) not in self._mood_done]):
+        if moods and not self.analyze_moods(moods):
+            return
+        if not todo:
             return
         self._run_albums(todo, tr("Alle Alben automatisch"), started)
 
@@ -2041,6 +2046,8 @@ class MainWindow(QMainWindow):
         new.view.apply_widths()
         new.search.setText(self.search.text())
         new._ipc_server = getattr(self, "_ipc_server", None)
+        new.remote = self.remote
+        new.topbar.set_live(bool(self.remote and self.remote.active))
         selected = self.view.selected_tracks()
         row = self.view.currentIndex().row()
         focus = self.model.rows[row] if 0 <= row < len(self.model.rows) else None
@@ -2058,6 +2065,11 @@ class MainWindow(QMainWindow):
         self.hide()
         self.deleteLater()
         return new
+
+    def end_remote_control(self) -> None:
+        if self.remote is not None:
+            self.remote.disconnect_by_user()
+        self.message(tr("Fernsteuerung beendet. Sie geht erst nach einem Neustart von PsyTags wieder."), 8000)
 
     def about(self):
         from .dialogs.about import AboutDialog

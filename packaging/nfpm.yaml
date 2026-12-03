@@ -24,6 +24,9 @@ contents:
   - src: /opt/psytags/PsyTags
     dst: /usr/bin/psytags
     type: symlink
+  - src: /opt/psytags/psytags-cli
+    dst: /usr/bin/psytags-cli
+    type: symlink
   - src: psytags.desktop
     dst: /usr/share/applications/psytags.desktop
   - src: psytags/resources/icon-16.png

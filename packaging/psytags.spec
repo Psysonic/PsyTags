@@ -1,5 +1,5 @@
-# PyInstaller spec: builds dist/PsyTags/PsyTags.exe (one folder, no console window), on macOS
-# also dist/PsyTags.app.
+# PyInstaller spec: builds dist/PsyTags/PsyTags.exe (one folder, no console window) and beside it
+# psytags-cli.exe (console, for the MCP server), on macOS also dist/PsyTags.app.
 # Run from the repository root:  pyinstaller packaging/psytags.spec
 # On Windows and macOS the package brings its own ffmpeg: the one in PSYTAGS_FFMPEG, otherwise the
 # one in the PATH. On Linux it does so only if PSYTAGS_FFMPEG is set, as for the AppImage.
@@ -58,6 +58,8 @@ def lastfm_key_files():
     return [(path, "psytags")]
 
 
+EXCLUDES = ["tkinter", "PySide6.QtQml", "PySide6.QtQuick",
+            "PySide6.QtWebEngineCore", "PySide6.QtMultimedia", "PySide6.Qt3DCore"]
 root = os.path.abspath(".")
 ffmpeg_binaries, ffmpeg_datas = ffmpeg_files()
 a = Analysis(
@@ -67,8 +69,7 @@ a = Analysis(
     + ffmpeg_datas + lastfm_key_files(),
     binaries=collect_dynamic_libs("onnxruntime") + ffmpeg_binaries,
     hiddenimports=["mutagen._constants", "psytags.moodanalysis", "onnxruntime"],
-    excludes=["tkinter", "PySide6.QtQml", "PySide6.QtQuick",
-              "PySide6.QtWebEngineCore", "PySide6.QtMultimedia", "PySide6.Qt3DCore"],
+    excludes=EXCLUDES,
 )
 # Fontconfig reads the configuration of the running system; one from the build machine
 # rejects newer files ("invalid attribute 'xsi:nil'"). FreeType goes with it. Every desktop
@@ -80,7 +81,19 @@ if sys.platform.startswith("linux"):
 icon = mac_icon() if MAC else os.path.join(root, "packaging", "psytags.ico")
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="PsyTags", console=False, icon=icon)
-coll = COLLECT(exe, a.binaries, a.datas, name="PsyTags")
+# The command line (psytags-cli mcp): a console program, since the app has no stdin/stdout.
+cli = Analysis(
+    [os.path.join(root, "packaging", "psytags_cli_main.py")],
+    pathex=[root],
+    datas=[(os.path.join(root, "psytags", "resources"), os.path.join("psytags", "resources"))]
+    + lastfm_key_files(),
+    hiddenimports=["mutagen._constants"],
+    excludes=EXCLUDES,
+)
+if sys.platform.startswith("linux"):
+    cli.binaries = [b for b in cli.binaries if not os.path.basename(b[0]).startswith(SYSTEM_LIBS)]
+cli_exe = EXE(PYZ(cli.pure), cli.scripts, [], exclude_binaries=True, name="psytags-cli", console=True, icon=icon)
+coll = COLLECT(exe, cli_exe, a.binaries, a.datas, cli.binaries, cli.datas, name="PsyTags")
 if MAC:
     app = BUNDLE(
         coll,
