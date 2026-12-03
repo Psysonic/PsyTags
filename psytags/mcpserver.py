@@ -158,7 +158,8 @@ def _live_tools(mcp: MCPServer, live, allowed) -> None:
     def live_open(folder: str, add: bool = False) -> dict[str, Any]:
         """Open a folder in the window like "Ordner öffnen"; add=True adds it to the list like
         "Ordner hinzufügen". Loading runs on; live_status says when it is done."""
-        return call("load", paths=[allowed(folder)], add=add)
+        allowed(folder)                          # checked; the window shows the path as given
+        return call("load", paths=[os.path.abspath(folder)], add=add)
 
     @mcp.tool(annotations=LIVE_LOOK)
     def live_select(folder: str = "", paths: list[str] | None = None, everything: bool = False) -> dict[str, Any]:

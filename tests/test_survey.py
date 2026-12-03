@@ -202,7 +202,7 @@ class ServerTests(unittest.TestCase):
 
     def test_free_search_and_one_release(self):
         found = Album({"ALBUM": ["Revelations"], "ALBUMARTIST": ["Band"], "TITLE": ["One", "Two"],
-                       "TRACK": ["1", "2"]}, {"TITLE", "TRACK"}, 2, ["3:44", "3:50"])
+                       "TRACK": ["1", "2"]}, {"TITLE", "TRACK"}, 2, ["224000", "3:50"])
         src = SimpleNamespace(name="MusicBrainz", search=lambda values: [{"_url": "rel-1", "Album": values[0],
                                                                           "Score": "100", "Tracks": "2"}],
                               album=lambda row: found)
@@ -217,6 +217,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(release.structured_content["fields"]["ALBUM"], "Revelations")
         self.assertEqual(release.structured_content["tracks"][1], {"disc": "", "track": "2", "title": "Two",
                                                                    "artist": "", "length": "3:50"})
+        self.assertEqual(release.structured_content["tracks"][0]["length"], "3:44")      # milliseconds from MusicBrainz
 
 
 class StdioTests(unittest.TestCase):

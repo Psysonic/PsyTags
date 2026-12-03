@@ -1718,12 +1718,17 @@ class MainWindow(QMainWindow):
         """Tag every album in the list that is certain; the others stay untouched and are
         listed at the end. No dialog interrupts the run."""
         from ..websources import albumauto
-        todo = [g for g in albumauto.group_albums(list(self.model.rows)) if id(g[0]) not in self._auto_done]
-        if not todo:
+        albums = albumauto.group_albums(list(self.model.rows))
+        todo = [g for g in albums if id(g[0]) not in self._auto_done]
+        # Moods for every album still without them, also one tagged by hand or from the summary.
+        moods = [t for g in albums for t in g if id(t) not in self._mood_done] if self.opts.auto_moods else []
+        if not todo and not moods:
             self.message(tr("Alle Alben dieser Liste sind schon erledigt."), 6000)
             return
         started = time.monotonic()
-        if self.opts.auto_moods and not self.analyze_moods([t for g in todo for t in g if id(t) not in self._mood_done]):
+        if moods and not self.analyze_moods(moods):
+            return
+        if not todo:
             return
         self._run_albums(todo, tr("Alle Alben automatisch"), started)
 

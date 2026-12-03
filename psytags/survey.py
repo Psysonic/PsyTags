@@ -218,12 +218,22 @@ def search_musicbrainz(album: str, artist: str, src=None) -> dict:
                                              for r in rows]}
 
 
+def _length(value: str) -> str:
+    """A track length as minutes and seconds ("3:28"); empty when the source does not know it."""
+    from .websources import albummatch
+    secs = albummatch.seconds(value or "")
+    if not secs:
+        return ""
+    whole = int(round(secs))
+    return f"{whole // 60}:{whole % 60:02d}"
+
+
 def release_record(album, release_id: str) -> dict:
     """One release: the values for the whole album and every track with its length."""
     common = {k: v[0] for k, v in album.fields.items() if k not in album.per_track and v}
     tracks = [{"disc": album.value("DISCNUMBER", i), "track": album.value("TRACK", i),
                "title": album.value("TITLE", i), "artist": album.value("ARTIST", i),
-               "length": album.lengths[i] if i < len(album.lengths) else ""} for i in range(album.tracks)]
+               "length": _length(album.lengths[i] if i < len(album.lengths) else "")} for i in range(album.tracks)]
     return {"release_id": release_id, "fields": common, "track_count": album.tracks, "tracks": tracks}
 
 
