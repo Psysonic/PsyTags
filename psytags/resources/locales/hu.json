@@ -491,5 +491,11 @@
   "{1}: unknown field {2}": "{1}: ismeretlen mező: {2}",
   "{1}: {2} ({3}) chosen automatically, {4} files": "{1}: {2} ({3}) automatikusan kiválasztva, {4} fájl",
   "{1}: {2} must be a list of pairs [pattern, replacement]": "{1}: a(z) {2} [minta, csere] párok listája kell legyen",
-  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "A „Csak az év” 2026-ot ír, a „Teljes dátum” 2026-10-11-et. Ez az évre és az eredeti évre vonatkozik. Később módosíthatja a beállításokban."
+  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "A „Csak az év” 2026-ot ír, a „Teljes dátum” 2026-10-11-et. Ez az évre és az eredeti évre vonatkozik. Később módosíthatja a beállításokban.",
+  "Remote control": "Távvezérlés",
+  "Remote control: {1}": "Távvezérlés: {1}",
+  "Disconnect": "Leválasztás",
+  "End remote control": "Távvezérlés befejezése",
+  "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Egy program ezen a számítógépen vezérli a PsyTagst. Minden lépés visszavonható a Visszavonás gombbal.",
+  "Remote control ended. It works again after PsyTags restarts.": "A távvezérlés véget ért. A PsyTags újraindítása után működik újra."
 }

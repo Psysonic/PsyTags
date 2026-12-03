@@ -491,5 +491,11 @@
   "{1}: unknown field {2}": "{1}: onbekend veld {2}",
   "{1}: {2} ({3}) chosen automatically, {4} files": "{1}: {2} ({3}) automatisch gekozen, {4} bestanden",
   "{1}: {2} must be a list of pairs [pattern, replacement]": "{1}: {2} moet een lijst van paren [patroon, vervanging] zijn",
-  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "‘Alleen het jaar’ schrijft 2026, ‘Volledige datum’ 2026-10-11. Dit geldt voor jaar en oorspronkelijk jaar. Je kunt het later in de opties wijzigen."
+  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "‘Alleen het jaar’ schrijft 2026, ‘Volledige datum’ 2026-10-11. Dit geldt voor jaar en oorspronkelijk jaar. Je kunt het later in de opties wijzigen.",
+  "Remote control": "Op afstand bediend",
+  "Remote control: {1}": "Op afstand bediend: {1}",
+  "Disconnect": "Verbreken",
+  "End remote control": "Bediening op afstand beëindigen",
+  "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Een programma op deze computer bedient PsyTags. Elke stap kan met Ongedaan maken worden teruggedraaid.",
+  "Remote control ended. It works again after PsyTags restarts.": "Bediening op afstand beëindigd. Ze werkt weer nadat PsyTags opnieuw is gestart."
 }

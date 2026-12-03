@@ -491,5 +491,11 @@
   "{1}: unknown field {2}": "{1}: άγνωστο πεδίο {2}",
   "{1}: {2} ({3}) chosen automatically, {4} files": "{1}: {2} ({3}) επιλέχθηκε αυτόματα, {4} αρχεία",
   "{1}: {2} must be a list of pairs [pattern, replacement]": "{1}: το {2} πρέπει να είναι λίστα ζευγών [μοτίβο, αντικατάσταση]",
-  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "Το «Μόνο το έτος» γράφει 2026, η «Πλήρης ημερομηνία» 2026-10-11. Ισχύει για το έτος και το αρχικό έτος. Μπορείτε να το αλλάξετε αργότερα στις ρυθμίσεις."
+  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "Το «Μόνο το έτος» γράφει 2026, η «Πλήρης ημερομηνία» 2026-10-11. Ισχύει για το έτος και το αρχικό έτος. Μπορείτε να το αλλάξετε αργότερα στις ρυθμίσεις.",
+  "Remote control": "Απομακρυσμένος έλεγχος",
+  "Remote control: {1}": "Απομακρυσμένος έλεγχος: {1}",
+  "Disconnect": "Αποσύνδεση",
+  "End remote control": "Τέλος απομακρυσμένου ελέγχου",
+  "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Ένα πρόγραμμα σε αυτόν τον υπολογιστή ελέγχει το PsyTags. Κάθε βήμα αναιρείται με την Αναίρεση.",
+  "Remote control ended. It works again after PsyTags restarts.": "Ο απομακρυσμένος έλεγχος τερματίστηκε. Λειτουργεί ξανά μετά από επανεκκίνηση του PsyTags."
 }

@@ -491,5 +491,11 @@
   "{1}: unknown field {2}": "{1}: campo sconosciuto {2}",
   "{1}: {2} ({3}) chosen automatically, {4} files": "{1}: {2} ({3}) scelto automaticamente, {4} file",
   "{1}: {2} must be a list of pairs [pattern, replacement]": "{1}: {2} deve essere un elenco di coppie [modello, sostituzione]",
-  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "«Solo l'anno» scrive 2026, «Data completa» 2026-10-11. Vale per l'anno e l'anno originale. Puoi cambiarlo più tardi nelle opzioni."
+  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "«Solo l'anno» scrive 2026, «Data completa» 2026-10-11. Vale per l'anno e l'anno originale. Puoi cambiarlo più tardi nelle opzioni.",
+  "Remote control": "Controllo remoto",
+  "Remote control: {1}": "Controllo remoto: {1}",
+  "Disconnect": "Disconnetti",
+  "End remote control": "Termina il controllo remoto",
+  "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Un programma su questo computer controlla PsyTags. Ogni passo si può annullare con Annulla.",
+  "Remote control ended. It works again after PsyTags restarts.": "Controllo remoto terminato. Funziona di nuovo dopo il riavvio di PsyTags."
 }

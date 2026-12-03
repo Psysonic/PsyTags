@@ -7,6 +7,7 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Added
 
 - `psytags-cli mcp --read <folder>`: a read-only MCP server that lists albums, reads tags, finds issues and shows what the automatic run would do, without changing a file.
+- `psytags-cli mcp --live`: work in the open window, with a chip in the header and Disconnect; every step can be undone.
 
 ## [1.0.4] - 2026-12-03
 

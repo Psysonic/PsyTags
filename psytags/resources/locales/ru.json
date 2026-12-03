@@ -491,5 +491,11 @@
   "{1}: unknown field {2}": "{1}: неизвестное поле {2}",
   "{1}: {2} ({3}) chosen automatically, {4} files": "{1}: {2} ({3}) выбрано автоматически, файлов: {4}",
   "{1}: {2} must be a list of pairs [pattern, replacement]": "{1}: {2} должен быть списком пар [шаблон, замена]",
-  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "«Только год» записывает 2026, «Полная дата» — 2026-10-11. Это касается года и исходного года. Позже это можно изменить в параметрах."
+  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "«Только год» записывает 2026, «Полная дата» — 2026-10-11. Это касается года и исходного года. Позже это можно изменить в параметрах.",
+  "Remote control": "Удалённое управление",
+  "Remote control: {1}": "Удалённое управление: {1}",
+  "Disconnect": "Отключить",
+  "End remote control": "Завершить удалённое управление",
+  "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Программа на этом компьютере управляет PsyTags. Каждый шаг можно вернуть кнопкой «Отменить».",
+  "Remote control ended. It works again after PsyTags restarts.": "Удалённое управление завершено. Оно снова заработает после перезапуска PsyTags."
 }

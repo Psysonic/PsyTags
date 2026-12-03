@@ -67,7 +67,8 @@ class FoldingTests(unittest.TestCase):
         QApplication.processEvents()
         bar = self.bar.header_bar
         heights = {w.height() for w in bar.findChildren(QPushButton) + bar.findChildren(QLineEdit)
-                   + [b for b in bar.findChildren(QToolButton) if b.objectName() == "MenuButton"]}
+                   + [b for b in bar.findChildren(QToolButton) if b.objectName() == "MenuButton"]
+                   if w.parent() is not self.bar.live_chip}     # the chip's button sits inside it
         self.assertEqual(len(heights), 1, heights)
 
     def test_the_bars_do_not_hold_the_window_wide(self):

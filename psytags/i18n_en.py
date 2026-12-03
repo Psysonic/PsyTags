@@ -450,4 +450,13 @@ EN_MORE: dict[str, str] = {
     "Weitere Quelle für offene Alben und Cover, mit eigenem API-Zugang":
         "Further source for open albums and covers, with your own API access",
     "Einen API-Zugang vergibt Beatport nur auf Antrag.": "Beatport grants API access only on request.",
+    # live control (ui/remote.py)
+    "Ferngesteuert": "Remote control",
+    "Ferngesteuert: {1}": "Remote control: {1}",
+    "Trennen": "Disconnect",
+    "Fernsteuerung trennen": "End remote control",
+    "Ein Programm auf diesem Rechner steuert PsyTags. Jeder Schritt lässt sich mit Rückgängig zurücknehmen.":
+        "A program on this computer controls PsyTags. Every step can be taken back with Undo.",
+    "Fernsteuerung beendet. Sie geht erst nach einem Neustart von PsyTags wieder.":
+        "Remote control ended. It works again after PsyTags restarts.",
 }

@@ -491,5 +491,11 @@
   "{1}: unknown field {2}": "{1}: 不明なフィールド {2}",
   "{1}: {2} ({3}) chosen automatically, {4} files": "{1}: {2} ({3}) を自動選択、{4} ファイル",
   "{1}: {2} must be a list of pairs [pattern, replacement]": "{1}: {2} は [パターン, 置換] の組のリストでなければなりません",
-  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "「年のみ」は 2026、「完全な日付」は 2026-10-11 と書き込みます。年とオリジナルの年に適用されます。後でオプションで変更できます。"
+  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "「年のみ」は 2026、「完全な日付」は 2026-10-11 と書き込みます。年とオリジナルの年に適用されます。後でオプションで変更できます。",
+  "Remote control": "リモート操作中",
+  "Remote control: {1}": "リモート操作: {1}",
+  "Disconnect": "切断",
+  "End remote control": "リモート操作を終了",
+  "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "このコンピューター上のプログラムが PsyTags を操作しています。どの手順も「元に戻す」で取り消せます。",
+  "Remote control ended. It works again after PsyTags restarts.": "リモート操作を終了しました。PsyTags を再起動すると再び使えます。"
 }

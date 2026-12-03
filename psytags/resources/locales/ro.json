@@ -491,5 +491,11 @@
   "{1}: unknown field {2}": "{1}: câmp necunoscut {2}",
   "{1}: {2} ({3}) chosen automatically, {4} files": "{1}: {2} ({3}) ales automat, {4} fișiere",
   "{1}: {2} must be a list of pairs [pattern, replacement]": "{1}: {2} trebuie să fie o listă de perechi [model, înlocuire]",
-  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "„Doar anul” scrie 2026, „Data completă” 2026-10-11. Se aplică anului și anului original. Puteți schimba mai târziu în opțiuni."
+  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "„Doar anul” scrie 2026, „Data completă” 2026-10-11. Se aplică anului și anului original. Puteți schimba mai târziu în opțiuni.",
+  "Remote control": "Control de la distanță",
+  "Remote control: {1}": "Control de la distanță: {1}",
+  "Disconnect": "Deconectează",
+  "End remote control": "Oprește controlul de la distanță",
+  "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "Un program de pe acest computer controlează PsyTags. Fiecare pas poate fi anulat cu Anulează.",
+  "Remote control ended. It works again after PsyTags restarts.": "Controlul de la distanță s-a oprit. Funcționează din nou după repornirea PsyTags."
 }

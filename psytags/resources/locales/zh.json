@@ -491,5 +491,11 @@
   "{1}: unknown field {2}": "{1}：未知字段 {2}",
   "{1}: {2} ({3}) chosen automatically, {4} files": "{1}：已自动选择 {2}({3}),{4} 个文件",
   "{1}: {2} must be a list of pairs [pattern, replacement]": "{1}:{2} 必须是 [模式， 替换] 对的列表",
-  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "“仅年份”写入 2026,“完整日期”写入 2026-10-11。这适用于年份和原始年份。你可以稍后在选项中更改。"
+  "“Year only” writes 2026, “Full date” 2026-10-11. This applies to year and original year. You can change it later in the options.": "“仅年份”写入 2026,“完整日期”写入 2026-10-11。这适用于年份和原始年份。你可以稍后在选项中更改。",
+  "Remote control": "远程控制",
+  "Remote control: {1}": "远程控制：{1}",
+  "Disconnect": "断开",
+  "End remote control": "结束远程控制",
+  "A program on this computer controls PsyTags. Every step can be taken back with Undo.": "此电脑上的一个程序正在控制 PsyTags。每一步都可以用“撤销”还原。",
+  "Remote control ended. It works again after PsyTags restarts.": "远程控制已结束。重新启动 PsyTags 后才能再次使用。"
 }

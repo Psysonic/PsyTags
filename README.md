@@ -79,6 +79,8 @@ An album is only tagged when the match is certain. A release must have a file fo
 
 `psytags-cli mcp --read <folder>` starts a read-only [Model Context Protocol](https://modelcontextprotocol.io) server on stdin/stdout. It lists albums, reads their tags, finds issues such as a date instead of a year, and shows what the automatic run would do with each album. It never changes a file and only reads the folders given with `--read`.
 
+With `--live` it also works in the open PsyTags window: it opens folders, selects albums and starts the same steps as the buttons, so you watch every step. A chip in the header shows the connection, and "Disconnect" ends it. Every change can be undone, and windows such as the rename preview wait for you.
+
 `psytags-cli` lies next to the app: in the installation folder on Windows, in `PsyTags.app/Contents/MacOS` on macOS, and in the path with the .deb and .rpm packages.
 
 ## Moods

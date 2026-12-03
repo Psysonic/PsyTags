@@ -167,13 +167,16 @@ def _probe_one(src, fallbacks, tracks: list[Track], prefer_digital: bool) -> alb
     return entry
 
 
-def _entry_record(e: albumauto.BatchEntry) -> dict:
+def entry_record(e: albumauto.BatchEntry) -> dict:
     state = "check" if albumauto.needs_check(e) else "done" if e.ok else "open"
     rec = {**album_summary(e.tracks), "result": state, ("release" if e.ok else "reason"): e.detail}
     if e.ok:
         rec["source"] = e.source
     if e.leftovers:
         rec["files_without_track"] = [t.filename for t in e.leftovers]
+    for step in ("cover", "genres"):                 # a run of the app: why that step failed
+        if getattr(e, step, None):
+            rec[f"{step}_failed"] = getattr(e, step)
     match = getattr(e, "match", None)
     if match is not None:
         album = match.release.key
@@ -188,7 +191,7 @@ def probe(albums: list[list[Track]], prefer_digital: bool = True, sources=None) 
     src, fallbacks = sources or default_sources()
     entries = albumauto.attach_strays([_probe_one(src, fallbacks, a, prefer_digital) for a in albums])
     done, check, still_open = albumauto.run_counts(entries)
-    return {"done": done, "to_check": check, "open": still_open, "albums": [_entry_record(e) for e in entries]}
+    return {"done": done, "to_check": check, "open": still_open, "albums": [entry_record(e) for e in entries]}
 
 
 def albums_in(folder: str, albums: list[list[Track]]) -> list[list[Track]]:

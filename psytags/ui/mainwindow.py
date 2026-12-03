@@ -303,6 +303,7 @@ class MainWindow(QMainWindow):
         self.last_action = None
         self._loader_thread = None
         self._panel_tracks: list[Track] = []
+        self.remote = None                         # live control (ui/remote.py), set by app.main
 
         self.setWindowTitle("PsyTags")
         self.setWindowIcon(icon("app"))
@@ -2041,6 +2042,8 @@ class MainWindow(QMainWindow):
         new.view.apply_widths()
         new.search.setText(self.search.text())
         new._ipc_server = getattr(self, "_ipc_server", None)
+        new.remote = self.remote
+        new.topbar.set_live(bool(self.remote and self.remote.active))
         selected = self.view.selected_tracks()
         row = self.view.currentIndex().row()
         focus = self.model.rows[row] if 0 <= row < len(self.model.rows) else None
@@ -2058,6 +2061,11 @@ class MainWindow(QMainWindow):
         self.hide()
         self.deleteLater()
         return new
+
+    def end_remote_control(self) -> None:
+        if self.remote is not None:
+            self.remote.disconnect_by_user()
+        self.message(tr("Fernsteuerung beendet. Sie geht erst nach einem Neustart von PsyTags wieder."), 8000)
 
     def about(self):
         from .dialogs.about import AboutDialog
