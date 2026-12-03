@@ -552,11 +552,13 @@ def summary_rank(entry) -> int:
     from the second source, cover or genres missing), the finished albums below."""
     if not entry.ok:
         return 0
-    if from_second_source(entry):
+    if entry.leftovers:
         return 1
-    if entry.cover or entry.genres:
+    if from_second_source(entry):
         return 2
-    return 3
+    if entry.cover or entry.genres:
+        return 3
+    return 4
 
 
 def summary_action(entry, column: int | None) -> str:
@@ -591,6 +593,10 @@ class _EvenRows(QStyledItemDelegate):
         return size
 
 
+_LEFTOVER = Qt.ItemDataRole.UserRole + 1     # a file row under an album: its track, or _ALL
+_ALL = "all"
+
+
 class BatchSummaryDialog(QDialog):
     """Result of "all albums automatically": open albums and files without a track."""
 
@@ -600,11 +606,12 @@ class BatchSummaryDialog(QDialog):
         self.trash = trash                 # callable(tracks) -> tracks still on disk
         self.chosen = None
         self.action = ""
-        done = sum(1 for e in entries if e.ok)
+        self._ticking = False
         self.setWindowTitle(tr("Ergebnis des automatischen Laufs"))
         self.resize(900, 600)
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel(tr("{1} erledigt, {2} offen", done, len(entries) - done)))
+        self.counts = QLabel()
+        lay.addWidget(self.counts)
         self.table = QTreeWidget()
         self.table.setRootIsDecorated(False)
         self.table.setItemDelegate(_EvenRows(self.table))
@@ -613,13 +620,9 @@ class BatchSummaryDialog(QDialog):
             self.table.header().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
         self.table.header().setStretchLastSection(True)
         for e in sorted(entries, key=summary_rank):
-            result = tr("Erledigt · {1}", e.source) if from_second_source(e) else tr("Erledigt") if e.ok else tr("Offen")
-            it = QTreeWidgetItem([e.title, result, "", "", e.detail])
+            it = QTreeWidgetItem([e.title, "", "", "", e.detail])
             it.setData(0, Qt.ItemDataRole.UserRole, e)
-            if from_second_source(e):          # stands out: done, but not from MusicBrainz
-                it.setForeground(1, QBrush(QColor(theme.WARNING)))
-                for column in range(5):
-                    it.setBackground(column, QBrush(QColor(theme.WARNING_BACKGROUND)))
+            self._show_result(it, e)
             for column, value in ((2, e.cover), (3, e.genres)):
                 mark, color = outcome_mark(value)
                 it.setText(column, mark)
@@ -630,29 +633,81 @@ class BatchSummaryDialog(QDialog):
                     it.setToolTip(column, value)
             self.table.addTopLevelItem(it)
             self._add_buttons(it, e)
+            self._add_leftovers(it, e)
         self.table.itemDoubleClicked.connect(lambda _it, column: self._open(column))
-        lay.addWidget(self.table, 2)
-        lay.addWidget(QLabel(tr("Dateien ohne Track (zum Löschen anhaken):")))
-        self.left = QListWidget()
-        for e in entries:
-            for t in e.leftovers:
-                it = QListWidgetItem(f"{e.title}: {t.filename}")
-                it.setData(Qt.ItemDataRole.UserRole, t)
-                it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                it.setCheckState(Qt.CheckState.Unchecked)
-                self.left.addItem(it)
-        lay.addWidget(self.left, 1)
+        self.table.itemChanged.connect(self._tick)
+        lay.addWidget(self.table, 1)
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
         bb.button(QDialogButtonBox.StandardButton.Close).setText(tr("Schließen"))
-        trash_btn = bb.addButton(tr("In den Papierkorb"), QDialogButtonBox.ButtonRole.ActionRole)
-        trash_btn.setEnabled(self.left.count() > 0)
-        trash_btn.clicked.connect(self._trash_checked)
+        self.trash_btn = bb.addButton(tr("In den Papierkorb"), QDialogButtonBox.ButtonRole.ActionRole)
+        self.trash_btn.setAutoDefault(False)
+        self.trash_btn.clicked.connect(self._trash_checked)
         help_btn = bb.addButton(tr("Hilfe zur Übersicht"), QDialogButtonBox.ButtonRole.HelpRole)
         help_btn.setAutoDefault(False)
         help_btn.clicked.connect(self._open_help)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
+        self._update()
         remember(self, "ts_batch_summary2")
+
+    def _show_result(self, item, entry) -> None:
+        """Result column and highlight: an album with files left over is not done yet."""
+        check = albumauto.needs_check(entry)
+        if check:
+            item.setText(1, tr("Prüfen · {1} übrig", len(entry.leftovers)))
+        elif from_second_source(entry):
+            item.setText(1, tr("Erledigt · {1}", entry.source))
+        else:
+            item.setText(1, tr("Erledigt") if entry.ok else tr("Offen"))
+        marked = check or from_second_source(entry)     # stands out: work left, or not from MusicBrainz
+        warning = QBrush(QColor(theme.WARNING)) if marked else None
+        background = QBrush(QColor(theme.WARNING_BACKGROUND)) if marked else None
+        item.setData(1, Qt.ItemDataRole.ForegroundRole, warning)
+        item.setData(4, Qt.ItemDataRole.ForegroundRole, warning if check else None)
+        for column in range(5):
+            item.setData(column, Qt.ItemDataRole.BackgroundRole, background)
+
+    def _add_leftovers(self, item, entry) -> None:
+        """The files without a track hang under their album, ticked, with one box for all of them."""
+        if not entry.leftovers:
+            return
+        rows = [(tr("Alle anhaken"), _ALL)] + [(t.filename, t) for t in entry.leftovers]
+        for text, data in rows:
+            child = QTreeWidgetItem([text])
+            child.setData(0, _LEFTOVER, data)
+            child.setFlags(child.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            child.setCheckState(0, Qt.CheckState.Checked)
+            item.addChild(child)
+            child.setFirstColumnSpanned(True)
+        item.setExpanded(True)
+
+    def _tick(self, item, column: int) -> None:
+        if self._ticking or column != 0 or item.parent() is None:
+            return
+        self._ticking = True
+        parent = item.parent()
+        every, files = parent.child(0), [parent.child(i) for i in range(1, parent.childCount())]
+        if item is every:
+            state = every.checkState(0)
+            if state == Qt.CheckState.PartiallyChecked:
+                state = Qt.CheckState.Checked
+            for f in files:
+                f.setCheckState(0, state)
+            every.setCheckState(0, state)
+        else:
+            ticked = sum(1 for f in files if f.checkState(0) == Qt.CheckState.Checked)
+            every.setCheckState(0, Qt.CheckState.Checked if ticked == len(files) else
+                                Qt.CheckState.Unchecked if not ticked else Qt.CheckState.PartiallyChecked)
+        self._ticking = False
+        self._update()
+
+    def _update(self) -> None:
+        done, check, still_open = albumauto.run_counts(self.entries)
+        self.counts.setText(tr("{1} erledigt, {2} zu prüfen, {3} offen", done, check, still_open) if check
+                            else tr("{1} erledigt, {2} offen", done, still_open))
+        ticked = len(self._checked())
+        self.trash_btn.setText(tr("In den Papierkorb ({1})", ticked) if ticked else tr("In den Papierkorb"))
+        self.trash_btn.setEnabled(ticked > 0)
 
     def _open_help(self) -> None:
         from .. import help as uihelp
@@ -693,16 +748,31 @@ class BatchSummaryDialog(QDialog):
             self.accept()
 
     def _checked(self) -> list:
-        return [self.left.item(i) for i in range(self.left.count())
-                if self.left.item(i).checkState() == Qt.CheckState.Checked]
+        """The ticked file rows under the albums."""
+        rows = []
+        for i in range(self.table.topLevelItemCount()):
+            album = self.table.topLevelItem(i)
+            rows += [album.child(n) for n in range(1, album.childCount())
+                     if album.child(n).checkState(0) == Qt.CheckState.Checked]
+        return rows
 
     def _trash_checked(self):
-        items = self._checked()
-        kept = self.trash([it.data(Qt.ItemDataRole.UserRole) for it in items])
+        rows = self._checked()
+        kept = self.trash([row.data(0, _LEFTOVER) for row in rows])
         kept_ids = {id(t) for t in kept}
-        for it in items:
-            t = it.data(Qt.ItemDataRole.UserRole)
+        self._ticking = True
+        for row in rows:
+            t = row.data(0, _LEFTOVER)
             if id(t) not in kept_ids:
                 for e in self.entries:
                     e.leftovers[:] = [x for x in e.leftovers if x is not t]
-                self.left.takeItem(self.left.row(it))
+                row.parent().removeChild(row)
+        for i in range(self.table.topLevelItemCount()):
+            album = self.table.topLevelItem(i)
+            entry = album.data(0, Qt.ItemDataRole.UserRole)
+            if album.childCount() and not entry.leftovers:
+                album.takeChildren()                # only "tick all" was left
+            if entry.ok:
+                self._show_result(album, entry)
+        self._ticking = False
+        self._update()

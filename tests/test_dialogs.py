@@ -29,9 +29,71 @@ class SummaryButtonTests(unittest.TestCase):
         shutil.rmtree(cls.dir, ignore_errors=True)
 
     @staticmethod
-    def _entry(ok=True, cover="", genres=""):
+    def _entry(ok=True, cover="", genres="", leftovers=()):
         from psytags.websources import albumauto
-        return albumauto.BatchEntry("A", [], ok, "A (2001)", [], cover, genres)
+        return albumauto.BatchEntry("A", [], ok, "A (2001)", list(leftovers), cover, genres)
+
+    @staticmethod
+    def _files(*names):
+        return [SimpleNamespace(filename=n) for n in names]
+
+    def test_an_album_with_files_left_over_is_not_done(self):
+        from PySide6.QtWidgets import QLabel
+        d = self._dialog(self._entry(), self._entry(leftovers=self._files("01 a.flac", "02 b.flac")))
+        album = d.table.topLevelItem(0)
+        self.assertEqual(album.text(1), "Prüfen · 2 übrig")
+        self.assertEqual([album.child(i).text(0) for i in range(3)], ["Alle anhaken", "01 a.flac", "02 b.flac"])
+        self.assertTrue(all(album.child(i).checkState(0) == Qt.CheckState.Checked for i in range(3)))
+        self.assertTrue(album.isExpanded())
+        self.assertEqual(d.table.topLevelItem(1).text(1), "Erledigt")
+        self.assertIn("1 erledigt, 1 zu prüfen, 0 offen", [l.text() for l in d.findChildren(QLabel)])
+        self.assertEqual(d.trash_btn.text(), "In den Papierkorb (2)")
+
+    def test_tick_all_ticks_every_file_of_the_album(self):
+        d = self._dialog(self._entry(leftovers=self._files("01 a.flac", "02 b.flac")))
+        album = d.table.topLevelItem(0)
+        every, first = album.child(0), album.child(1)
+        every.setCheckState(0, Qt.CheckState.Unchecked)
+        self.assertEqual(first.checkState(0), Qt.CheckState.Unchecked)
+        self.assertFalse(d.trash_btn.isEnabled())
+        first.setCheckState(0, Qt.CheckState.Checked)
+        self.assertEqual(every.checkState(0), Qt.CheckState.PartiallyChecked)
+        self.assertEqual(d.trash_btn.text(), "In den Papierkorb (1)")
+        every.setCheckState(0, Qt.CheckState.Checked)
+        self.assertEqual(album.child(2).checkState(0), Qt.CheckState.Checked)
+
+    def test_an_album_is_done_once_its_files_are_in_the_recycle_bin(self):
+        from PySide6.QtWidgets import QLabel
+        from psytags.ui.dialogs.tagsources import BatchSummaryDialog
+        e = self._entry(leftovers=self._files("01 a.flac", "02 b.flac"))
+        d = BatchSummaryDialog([e], lambda tracks: [])        # nothing stays on disk
+        self.addCleanup(d.deleteLater)
+        d.trash_btn.click()
+        album = d.table.topLevelItem(0)
+        self.assertEqual(e.leftovers, [])
+        self.assertEqual(album.childCount(), 0)
+        self.assertEqual(album.text(1), "Erledigt")
+        self.assertIsNone(album.data(1, Qt.ItemDataRole.BackgroundRole))
+        self.assertIn("1 erledigt, 0 offen", [l.text() for l in d.findChildren(QLabel)])
+        self.assertFalse(d.trash_btn.isEnabled())
+
+    def test_a_file_that_stays_keeps_the_album_to_check(self):
+        from psytags.ui.dialogs.tagsources import BatchSummaryDialog
+        files = self._files("01 a.flac", "02 b.flac")
+        e = self._entry(leftovers=files)
+        d = BatchSummaryDialog([e], lambda tracks: [files[1]])  # the second one could not be moved
+        self.addCleanup(d.deleteLater)
+        d.trash_btn.click()
+        album = d.table.topLevelItem(0)
+        self.assertEqual(album.text(1), "Prüfen · 1 übrig")
+        self.assertEqual([album.child(i).text(0) for i in range(album.childCount())], ["Alle anhaken", "02 b.flac"])
+
+    def test_the_run_statistics_count_albums_to_check(self):
+        from psytags.ui.mainwindow import run_statistics
+        text = run_statistics([self._entry(), self._entry(leftovers=self._files("x.flac")),
+                               self._entry(ok=False)], 5)
+        self.assertIn("1 erledigt, 1 zu prüfen, 1 offen", text)
+        self.assertIn("1 erledigt, 0 offen", run_statistics([self._entry()], 5))
 
     def _dialog(self, *entries):
         from psytags.ui.dialogs.tagsources import BatchSummaryDialog

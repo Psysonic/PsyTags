@@ -507,3 +507,15 @@ class BatchEntry:
     cover_seen: list | None = None     # the front covers when the cover step failed
     genres_seen: list | None = None    # the genres when the genre step failed
     source: str = ""                   # the tag source that tagged the album
+
+
+def needs_check(entry) -> bool:
+    """Tagged, but files without a track are still in the album: not done until they are dealt with."""
+    return entry.ok and bool(entry.leftovers)
+
+
+def run_counts(entries) -> tuple[int, int, int]:
+    """(done, to check, open) albums of a run."""
+    check = sum(1 for e in entries if needs_check(e))
+    done = sum(1 for e in entries if e.ok) - check
+    return done, check, len(entries) - done - check

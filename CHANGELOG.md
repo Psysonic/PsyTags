@@ -16,6 +16,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- An album with files left over after tagging, such as duplicates or bonus tracks, is no longer shown as done in the summary of the automatic run. It is listed on top as "Check · 2 left over", with its files right below it, already ticked, and "Tick all" for the whole album; once they are in the recycle bin the album counts as done. The small list at the bottom is gone.
 - A live edition without track lengths in the database was always left open, with "Length differs by 0 s". It is now taken when every title fits and no file is left over; otherwise the summary says "No length in the source", or "File without a length" when the file has none.
 
 ## [1.0.3] - 2026-11-24

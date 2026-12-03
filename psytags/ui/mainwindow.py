@@ -76,10 +76,14 @@ def duration_text(seconds: float) -> str:
 
 
 def run_statistics(entries: list, seconds: float) -> str:
-    done = sum(1 for e in entries if e.ok)
+    from ..websources import albumauto
+    done, check, still_open = albumauto.run_counts(entries)
     files = sum(len(e.tracks) for e in entries)
+    if check:
+        return tr("{1} Alben ({2} Dateien) in {3}: {4} erledigt, {5} zu prüfen, {6} offen",
+                  len(entries), files, duration_text(seconds), done, check, still_open)
     return tr("{1} Alben ({2} Dateien) in {3}: {4} erledigt, {5} offen",
-              len(entries), files, duration_text(seconds), done, len(entries) - done)
+              len(entries), files, duration_text(seconds), done, still_open)
 
 
 def _genres_of(tracks) -> list:
