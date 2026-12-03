@@ -17,6 +17,7 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Fixed
 
 - MusicBrainz finds an album whose tags differ by a letter or two, such as "Revelation" for "Revelations" or a typo in the band name: a search without any hit asks once more with some leeway. Before, the automatic run left such albums to Discogs.
+- "Alle Alben automatisch" also adds moods to albums that were tagged before, by hand or in an earlier run.
 
 ## [1.0.4] - 2026-12-03
 
