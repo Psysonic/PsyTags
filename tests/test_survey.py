@@ -157,7 +157,8 @@ class ServerTests(unittest.TestCase):
                 return (await c.list_tools()).tools
         tools = anyio.run(go)
         self.assertEqual({t.name for t in tools}, {"allowed_folders", "list_albums", "read_tags", "find_issues",
-                                                   "check_album", "check_folder"})
+                                                   "check_album", "check_folder", "search_musicbrainz",
+                                                   "musicbrainz_release"})
         self.assertTrue(all(t.annotations.read_only_hint for t in tools))
 
     def test_a_folder_outside_is_refused(self):
@@ -179,6 +180,43 @@ class ServerTests(unittest.TestCase):
              mock.patch.object(albumauto, "find_with_fallback", return_value=(src, albumauto.AutoResult(_match(here)))):
             result = self.call("check_album", {"folder": os.path.join(self.root, "A")})
         self.assertEqual(len(result.structured_content["albums"]), 1)
+
+
+    def test_musicbrainz_alone_leaves_out_the_second_sources(self):
+        here = album(os.path.join(self.root, "A"))
+        seen = []
+
+        def find(src, fallbacks, tracks, prefer):
+            seen.append(fallbacks)
+            return src, albumauto.AutoResult(None, "No release fits")
+        server = mcpserver.build(survey.Roots([self.root]),
+                                 sources=(SimpleNamespace(name="MusicBrainz"), [SimpleNamespace(name="Discogs")]))
+        with mock.patch.object(survey, "load_albums", return_value=[here]), \
+             mock.patch.object(albumauto, "find_with_fallback", side_effect=find):
+            async def go(source):
+                async with Client(server) as c:
+                    return await c.call_tool("check_album", {"folder": os.path.join(self.root, "A"), "source": source})
+            anyio.run(go, "musicbrainz")
+            anyio.run(go, "all")
+        self.assertEqual([len(f) for f in seen], [0, 1])
+
+    def test_free_search_and_one_release(self):
+        found = Album({"ALBUM": ["Revelations"], "ALBUMARTIST": ["Band"], "TITLE": ["One", "Two"],
+                       "TRACK": ["1", "2"]}, {"TITLE", "TRACK"}, 2, ["3:44", "3:50"])
+        src = SimpleNamespace(name="MusicBrainz", search=lambda values: [{"_url": "rel-1", "Album": values[0],
+                                                                          "Score": "100", "Tracks": "2"}],
+                              album=lambda row: found)
+        server = mcpserver.build(survey.Roots([self.root]), sources=(src, []))
+
+        async def go():
+            async with Client(server) as c:
+                return (await c.call_tool("search_musicbrainz", {"album": "Revelation", "artist": "Band"}),
+                        await c.call_tool("musicbrainz_release", {"release_id": "rel-1"}))
+        hits, release = anyio.run(go)
+        self.assertEqual(hits.structured_content["releases"][0]["release_id"], "rel-1")
+        self.assertEqual(release.structured_content["fields"]["ALBUM"], "Revelations")
+        self.assertEqual(release.structured_content["tracks"][1], {"disc": "", "track": "2", "title": "Two",
+                                                                   "artist": "", "length": "3:50"})
 
 
 class StdioTests(unittest.TestCase):

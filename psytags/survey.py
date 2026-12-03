@@ -198,3 +198,36 @@ def albums_in(folder: str, albums: list[list[Track]]) -> list[list[Track]]:
     """The albums whose own folder is ``folder`` (its disc folders included)."""
     key = os.path.normcase(os.path.realpath(folder))
     return [a for a in albums if os.path.normcase(os.path.realpath(album_root(a[0].folder))) == key]
+
+
+# ---------------------------------------------------------------------------
+# MusicBrainz by hand
+
+_ROW_KEYS = {"Score": "score", "Album": "album", "Artist": "artist", "Tracks": "tracks", "Year": "date",
+             "Country": "country", "Format": "format", "Publisher": "label", "CatNo": "catalog_number",
+             "Type": "type"}
+
+
+def search_musicbrainz(album: str, artist: str, src=None) -> dict:
+    """The releases MusicBrainz finds for free search words, as the app's hit list shows them."""
+    from .websources import musicbrainz
+    src = src or musicbrainz.Source()
+    rows = src.search([album, artist])
+    return {"count": len(rows), "releases": [{"release_id": r.get("_url", ""),
+                                              **{out: r.get(key, "") for key, out in _ROW_KEYS.items()}}
+                                             for r in rows]}
+
+
+def release_record(album, release_id: str) -> dict:
+    """One release: the values for the whole album and every track with its length."""
+    common = {k: v[0] for k, v in album.fields.items() if k not in album.per_track and v}
+    tracks = [{"disc": album.value("DISCNUMBER", i), "track": album.value("TRACK", i),
+               "title": album.value("TITLE", i), "artist": album.value("ARTIST", i),
+               "length": album.lengths[i] if i < len(album.lengths) else ""} for i in range(album.tracks)]
+    return {"release_id": release_id, "fields": common, "track_count": album.tracks, "tracks": tracks}
+
+
+def musicbrainz_release(release_id: str, src=None) -> dict:
+    from .websources import musicbrainz
+    src = src or musicbrainz.Source()
+    return release_record(src.album({"_url": release_id}), release_id)

@@ -145,6 +145,77 @@ class WindowTests(unittest.TestCase):
         self.assertTrue(all(f["selected"] for f in files["files"]))
 
 
+    def _album_on_disk(self, n=2):
+        if not shutil.which("ffmpeg"):
+            self.skipTest("ffmpeg not available")
+        root = tempfile.mkdtemp()
+        folder = os.path.join(root, "Band - Album")
+        os.makedirs(folder)
+        for i in range(1, n + 1):
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=duration=0.2",
+                            "-c:a", "libmp3lame", "-metadata", f"title=Song {i}", "-metadata", "album=Albm",
+                            "-metadata", "artist=Band", "-metadata", f"track={i}",
+                            os.path.join(folder, f"0{i} - Song.mp3")], check=True)
+        self.talk("load", paths=[root])
+        _spin_until(lambda: self.window._loader_thread is None and self.window.model.rows)
+        return folder
+
+    def test_set_tags_writes_the_files_and_undo_takes_it_back(self):
+        from psytags.track import Track
+        folder = self._album_on_disk()
+        out = self.talk("set_tags", folder=folder, fields={"ALBUM": "Album", "COMMENT": ""})
+        self.assertEqual((out["files"], out["written"], out["errors"]), (2, 2, []))
+        path = os.path.join(folder, "01 - Song.mp3")
+        self.assertEqual(Track(path).load().get("ALBUM"), ["Album"])
+        self.assertEqual(self.talk("status")["undo"].count("ALBUM"), 1)
+        self.talk("run", step="undo")
+        _spin_until(lambda: self.remote.busy == "")
+        self.assertEqual(Track(path).load().get("ALBUM"), ["Albm"])
+
+    def test_set_tags_refuses_odd_field_names_and_files_not_listed(self):
+        folder = self._album_on_disk()
+        with self.assertRaisesRegex(liveclient.LiveError, "Not a field name"):
+            self.talk("set_tags", folder=folder, fields={"ALBUM; rm": "x"})
+        with self.assertRaisesRegex(liveclient.LiveError, "None of these files"):
+            self.talk("set_tags", folder=os.path.dirname(folder), fields={"ALBUM": "x"})
+
+    def test_apply_release_tags_the_album_like_the_automatic(self):
+        from psytags.track import Track
+        from psytags.websources import musicbrainz
+        from psytags.websources.base import Album
+        folder = self._album_on_disk()
+        found = Album({"ALBUM": ["Album"], "ALBUMARTIST": ["Band"], "ARTIST": ["Band"], "TITLE": ["Song 1", "Song 2"],
+                       "TRACK": ["1", "2"], "MUSICBRAINZ_ALBUMID": ["0f618f0b-c9ae-4c3f-924a-c9e9d24010ee"]},
+                      {"TITLE", "TRACK"}, 2, ["0:00", "0:00"])
+        fake = mock.Mock(name="MusicBrainz")
+        fake.name = "MusicBrainz"
+        fake.album.return_value = found
+        self.window.opts.auto_cover = False
+        with mock.patch.object(musicbrainz, "Source", return_value=fake), \
+             mock.patch.object(self.window, "_lastfm_enabled", return_value=False):
+            started = self.talk("apply_release", folder=folder, release_id="0F618F0B-C9AE-4C3F-924A-C9E9D24010EE")
+            self.assertEqual(started, {"started": "apply_release"})
+            _spin_until(lambda: self.remote.busy == "")
+        result = self.talk("status")["last_result"]
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(Track(os.path.join(folder, "02 - Song.mp3")).load().get("ALBUM"), ["Album"])
+
+    def test_apply_release_wants_a_real_release_id(self):
+        folder = self._album_on_disk()
+        with self.assertRaisesRegex(liveclient.LiveError, "Not a MusicBrainz release ID"):
+            self.talk("apply_release", folder=folder, release_id="../../etc")
+
+    def test_cancel_stops_a_progress_window_and_says_when_nothing_runs(self):
+        from psytags.ui.mainwindow import _StayingProgress
+        with self.assertRaisesRegex(liveclient.LiveError, "Nothing is running"):
+            self.talk("cancel")
+        dlg = _StayingProgress("Run", 3, self.window)
+        dlg.show()
+        self.addCleanup(dlg.finish)
+        self.assertEqual(self.talk("cancel"), {"stopping": 1})
+        self.assertTrue(dlg.stop.is_set())
+
+
 class FakeLive:
     def __init__(self, error=None):
         self.calls, self.error = [], error
@@ -176,7 +247,8 @@ class LiveToolTests(unittest.TestCase):
         plain = anyio.run(names, mcpserver.build(survey.Roots([self.root])))
         live = anyio.run(names, mcpserver.build(survey.Roots([self.root]), live=self.live))
         self.assertFalse(any(n.startswith("live_") for n in plain))
-        self.assertEqual(live - plain, {"live_status", "live_files", "live_open", "live_select", "live_run"})
+        self.assertEqual(live - plain, {"live_status", "live_files", "live_open", "live_select", "live_run",
+                                        "live_set_tags", "live_apply_release", "live_cancel"})
 
     def test_a_folder_outside_is_not_opened(self):
         result = self.call("live_open", {"folder": os.path.dirname(self.root)})

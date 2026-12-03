@@ -52,6 +52,10 @@ Without `--live` it only reads. Give `--read` for every folder the program may s
 | `find_issues` | Looks for mistakes without the internet: a date instead of a year, no cover, no genres, no album ID, missing or doubled track numbers, unreadable files. |
 | `check_album` | Asks MusicBrainz and the other sources like the automatic run and says which edition it would take, which titles and numbers each file would get and what would be left over. Writes nothing. |
 | `check_folder` | The same for every album of a folder, with the numbers of the [summary](help:summary): done, to check, open. |
+| `search_musicbrainz` | Searches MusicBrainz with words of your choice for album and band and lists the editions like the app's list of matches. |
+| `musicbrainz_release` | Shows one edition with all its values and every track with its length, to compare with the files. |
+
+With `source: "musicbrainz"`, `check_album` and `check_folder` ask MusicBrainz alone, without the other sources.
 
 MusicBrainz answers only one request per second, so `check_folder` takes longer for many albums.
 
@@ -66,6 +70,20 @@ With `--live` these tools are added:
 | `live_open` | Opens a folder like **Open folder**, or adds it like **Add folder**. |
 | `live_select` | Selects an album, single files or everything. |
 | `live_run` | Starts a step like a click on its button: All albums automatically, MusicBrainz, Numbers, Cover, Genres, Moods and Rename, each for the selection or for all, plus Undo, Redo and the summary. |
+| `live_set_tags` | Writes fields to the files of an album, such as the right album title. An empty value removes the field. |
+| `live_apply_release` | Tags an album from a chosen MusicBrainz edition like the automatic run: files matched by title and length, then numbers, cover and genres as the options say. It writes only when the match is certain. |
+| `live_cancel` | Stops a running step that shows a progress window, like its **Cancel** button. |
+
+## When an album is not found
+
+With these tools an agent can find out why, the way you would by hand. You tell it what to do in your request, for example: "Tag everything from MusicBrainz. Look into whatever is not found: are band and album title right?"
+
+1. `check_album` with `source: "musicbrainz"` shows whether MusicBrainz alone finds the album, and why not.
+2. `search_musicbrainz` searches with other spellings, or with the real album title the agent looked up itself. Often the album tag says something else, such as a song title.
+3. `musicbrainz_release` compares the tracks and lengths of an edition with the files.
+4. `live_set_tags` corrects wrong tags, `live_apply_release` tags the album from the edition that fits.
+
+Each of these is a step of its own for **Undo**.
 
 This is how you see what happens:
 
@@ -81,7 +99,8 @@ This is how you see what happens:
 - Only programs on this computer and under your user account get in. Nothing works over the network.
 - PsyTags puts a new key into its settings folder at every start. Without this key it refuses every connection.
 - Only one program can be connected at a time.
-- Remote control can only do the steps the buttons have. It cannot delete files, change options or open folders outside `--read`.
+- Remote control can only do what you can do in the window: start steps, change tags, take an edition. It cannot delete files, change options or open folders outside `--read`.
+- While the tag panel holds unsaved input, remote control writes nothing until you save or discard it.
 
 ## When it gets stuck
 

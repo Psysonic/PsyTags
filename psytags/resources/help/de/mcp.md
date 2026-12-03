@@ -52,6 +52,10 @@ Ohne `--live` bleibt es beim Lesen. `--read` geben Sie für jeden Ordner an, den
 | `find_issues` | Sucht ohne Internet nach Fehlern: Datum statt Jahr, kein Cover, keine Genres, keine Album-ID, fehlende oder doppelte Tracknummern, unlesbare Dateien. |
 | `check_album` | Fragt MusicBrainz und die weiteren Quellen wie die Automatik und sagt, welche Ausgabe sie nehmen würde, welche Titel und Nummern jede Datei bekäme und was übrig bliebe. Schreibt nichts. |
 | `check_folder` | Dasselbe für alle Alben eines Ordners, mit den Zahlen der [Übersicht](help:summary): fertig, zu prüfen, offen. |
+| `search_musicbrainz` | Sucht bei MusicBrainz mit frei gewählten Wörtern für Album und Band und listet die Ausgaben wie die Trefferliste der App. |
+| `musicbrainz_release` | Zeigt eine Ausgabe mit allen Werten und jedem Track mit Länge, zum Vergleich mit den Dateien. |
+
+`check_album` und `check_folder` fragen mit `source: "musicbrainz"` nur MusicBrainz, ohne die weiteren Quellen.
 
 MusicBrainz beantwortet nur eine Anfrage pro Sekunde. Für viele Alben dauert `check_folder` deshalb länger.
 
@@ -66,6 +70,20 @@ Mit `--live` kommen diese Werkzeuge dazu:
 | `live_open` | Öffnet einen Ordner wie **Ordner öffnen**, oder fügt ihn hinzu wie **Ordner hinzufügen**. |
 | `live_select` | Wählt ein Album, einzelne Dateien oder alles aus. |
 | `live_run` | Startet einen Schritt wie ein Klick auf seinen Knopf: Alle Alben automatisch, MusicBrainz, Nummern, Cover, Genres, Moods und Umbenennen, jeweils für die Auswahl oder für alle, dazu Rückgängig, Wiederholen und die Übersicht. |
+| `live_set_tags` | Schreibt Felder in die Dateien eines Albums, zum Beispiel einen richtigen Albumtitel. Ein leerer Wert entfernt das Feld. |
+| `live_apply_release` | Taggt ein Album aus einer bestimmten MusicBrainz-Ausgabe, wie die Automatik: Dateien nach Titel und Länge zugeordnet, danach Nummern, Cover und Genres nach den Optionen. Geschrieben wird nur, wenn die Zuordnung sicher ist. |
+| `live_cancel` | Bricht einen laufenden Schritt mit Fortschrittsfenster ab, wie dessen Knopf **Abbrechen**. |
+
+## Wenn ein Album nicht gefunden wird
+
+Mit diesen Werkzeugen kann ein Agent herausfinden, warum, so wie Sie es von Hand täten. Was er tun soll, sagen Sie ihm im Auftrag, zum Beispiel: „Tagge alles nach MusicBrainz. Was nicht gefunden wird, untersuche: Stimmen Band und Albumtitel?“
+
+1. `check_album` mit `source: "musicbrainz"` zeigt, ob MusicBrainz allein das Album findet und warum nicht.
+2. `search_musicbrainz` sucht mit anderen Schreibweisen, oder mit dem echten Albumtitel, den der Agent selbst nachgeschlagen hat. Oft steht im Album-Tag etwas anderes, etwa ein Songtitel.
+3. `musicbrainz_release` vergleicht Tracks und Längen einer Ausgabe mit den Dateien.
+4. `live_set_tags` korrigiert falsche Tags, `live_apply_release` taggt das Album aus der passenden Ausgabe.
+
+Jeder dieser Schritte ist ein eigener Schritt für **Rückgängig**.
 
 So sehen Sie, was passiert:
 
@@ -81,7 +99,8 @@ So sehen Sie, was passiert:
 - Nur Programme auf diesem Rechner und unter Ihrem Benutzerkonto kommen herein. Über das Netzwerk geht nichts.
 - PsyTags legt bei jedem Start einen neuen Schlüssel in seinem Einstellungsordner ab. Ohne diesen Schlüssel lehnt es jede Verbindung ab.
 - Es ist immer nur ein Programm gleichzeitig verbunden.
-- Die Fernsteuerung kann nur die Schritte, die auch die Knöpfe haben. Dateien löschen, Optionen ändern oder Ordner außerhalb von `--read` öffnen kann sie nicht.
+- Die Fernsteuerung kann nur, was Sie auch im Fenster tun: Schritte starten, Tags ändern, eine Ausgabe übernehmen. Dateien löschen, Optionen ändern oder Ordner außerhalb von `--read` öffnen kann sie nicht.
+- Hat das Tag-Panel ungespeicherte Eingaben, schreibt die Fernsteuerung nichts, bis Sie sie gespeichert oder verworfen haben.
 
 ## Wenn es hakt
 

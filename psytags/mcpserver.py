@@ -24,8 +24,12 @@ LOOKUP = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHin
 LIVE_LOOK = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True)
 LIVE_ACT = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True)
 Step = Literal[tuple(STEPS)]  # type: ignore[valid-type]
+Source = Literal["all", "musicbrainz"]
 
 LIVE_INSTRUCTIONS = (
+    " To find out why an album was not found, search_musicbrainz with other spellings or the "
+    "album's real title, compare with musicbrainz_release, correct tags with live_set_tags or "
+    "tag it from a chosen release with live_apply_release."
     " The live_ tools work in the open PsyTags window, so the user watches every step: open a "
     "folder, select an album, start a step as if its button were clicked. A step answers at once; "
     "poll live_status until busy is empty, then read last_run for the result of an automatic run. "
@@ -77,29 +81,57 @@ def build(roots: survey.Roots, prefer_digital: bool = True, sources=None, live=N
         unreadable files. Only albums with an issue are listed."""
         return survey.find_issues(allowed(folder))
 
-    def probe(albums):
-        return survey.probe(albums, prefer_digital, sources)
+    def probe(albums, source: str):
+        chosen = sources
+        if source == "musicbrainz":                     # MusicBrainz alone, no second source
+            from .websources import musicbrainz
+            chosen = ((sources or (musicbrainz.Source(), []))[0], [])
+        return survey.probe(albums, prefer_digital, chosen)
 
     @mcp.tool(annotations=LOOKUP)
-    def check_album(folder: str) -> dict[str, Any]:
+    def check_album(folder: str, source: Source = "all") -> dict[str, Any]:
         """What the automatic would do with the album(s) whose own folder this is (disc folders
         such as CD1 included): the release it would take, the new titles and numbers per file,
-        files without a track, or why it would leave the album open. Writes nothing."""
+        files without a track, or why it would leave the album open. source="musicbrainz" asks
+        MusicBrainz alone, without the second sources. Writes nothing."""
         folder = allowed(folder)
         albums = survey.albums_in(folder, survey.load_albums(folder))
         if not albums:
             raise ToolError(f"No album in this folder: {folder}")
-        return probe(albums)
+        return probe(albums, source)
 
     @mcp.tool(annotations=LOOKUP)
-    def check_folder(folder: str) -> dict[str, Any]:
+    def check_folder(folder: str, source: Source = "all") -> dict[str, Any]:
         """check_album for every album below a folder, with the counts the app's summary shows
         (done, to check, open). Takes a while for many albums: MusicBrainz answers once a second."""
-        return probe(survey.load_albums(allowed(folder)))
+        return probe(survey.load_albums(allowed(folder)), source)
+
+    @mcp.tool(annotations=LOOKUP)
+    def search_musicbrainz(album: str, artist: str) -> dict[str, Any]:
+        """Search MusicBrainz with words of your choice, e.g. another spelling of the band or the
+        album's real title: the releases with score, track count, date, country, format, label and
+        release_id, as the app's hit list shows them. A search without any hit is asked once more
+        with a letter or two of leeway per word."""
+        return lookup(lambda: survey.search_musicbrainz(album, artist, sources[0] if sources else None))
+
+    @mcp.tool(annotations=LOOKUP)
+    def musicbrainz_release(release_id: str) -> dict[str, Any]:
+        """One MusicBrainz release: its values for the whole album (ALBUM, ALBUMARTIST, YEAR,
+        PUBLISHER and more) and every track with disc, number, title, artist and length, to
+        compare with the files before live_apply_release."""
+        return lookup(lambda: survey.musicbrainz_release(release_id, sources[0] if sources else None))
 
     if live is not None:
         _live_tools(mcp, live, allowed)
     return mcp
+
+
+def lookup(fn):
+    from .websources import http
+    try:
+        return fn()
+    except http.FetchError as e:
+        raise ToolError(str(e).splitlines()[0] or "MusicBrainz did not answer.") from None
 
 
 def _live_tools(mcp: MCPServer, live, allowed) -> None:
@@ -143,6 +175,29 @@ def _live_tools(mcp: MCPServer, live, allowed) -> None:
         selection, or with _all on the whole list), undo, redo, summary. Rename opens its
         preview for the user to confirm."""
         return call("run", step=step)
+
+    @mcp.tool(annotations=LIVE_ACT)
+    def live_set_tags(fields: dict[str, str | list[str]], folder: str = "", paths: list[str] | None = None) -> dict[str, Any]:
+        """Write tag fields to the listed files of an album (its own folder) or to the given files,
+        e.g. {"ALBUM": "Real Title"}; an empty value removes the field. One undo step. Use it to
+        correct a wrong artist or album title before searching again."""
+        if folder:
+            folder = allowed(folder)
+        return call("set_tags", fields=fields, folder=folder, paths=[allowed(p) for p in paths or []])
+
+    @mcp.tool(annotations=LIVE_ACT)
+    def live_apply_release(folder: str, release_id: str) -> dict[str, Any]:
+        """Tag the album whose own folder this is from this MusicBrainz release, like the automatic
+        would: files matched to the tracks by title and length, then numbers, cover and genres as
+        the options say. Only a certain match is written; else last_result names the reason.
+        Answers at once; poll live_status until busy is empty, then read last_result. One undo step."""
+        return call("apply_release", folder=allowed(folder), release_id=release_id)
+
+    @mcp.tool(annotations=LIVE_ACT)
+    def live_cancel() -> dict[str, Any]:
+        """Stop the running step that shows a progress window (an automatic run, moods, covers),
+        as its Cancel button would. What is done so far stays and can be undone."""
+        return call("cancel")
 
 
 def main(argv: list[str] | None = None) -> int:

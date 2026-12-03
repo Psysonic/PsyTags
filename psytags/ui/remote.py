@@ -13,6 +13,7 @@ from __future__ import annotations
 import getpass
 import json
 import os
+import re
 import secrets
 
 from PySide6.QtCore import QObject, QTimer, Signal
@@ -27,6 +28,10 @@ from ..liveclient import STEPS, token_path
 
 def server_name() -> str:
     return f"psytags-{getpass.getuser()}-live"
+
+
+_FIELD = re.compile(r"[A-Z0-9_]{1,64}")
+_MBID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
 class Refused(Exception):
@@ -57,6 +62,7 @@ class RemoteControl(QObject):
         self.client: QLocalSocket | None = None
         self.refused = False               # the user pressed "Trennen"
         self.busy = ""                     # the step started from here that is still running
+        self.last_result: dict | None = None   # of the last step that reports one (apply_release)
         self._token = secrets.token_hex(24)
 
     # ------------------------------------------------------------------ connection
@@ -183,6 +189,8 @@ class RemoteControl(QObject):
         out = {"folder": w.current_dir, "files": len(w.model.rows), "selected": len(w.view.selected_rows()),
                "busy": self._waiting_for(w), "message": w.status_msg.text(),
                "undo": undo[-1].label if undo else "", "redo": redo[-1].label if redo else ""}
+        if self.last_result is not None:
+            out["last_result"] = self.last_result
         if w._last_batch:
             from ..websources import albumauto
             done, check, still_open = albumauto.run_counts(w._last_batch)
@@ -244,3 +252,98 @@ class RemoteControl(QObject):
             action.trigger()
         finally:
             self.busy = ""
+
+    # ------------------------------------------------------------------ hands of an agent
+    def _files_of(self, w, folder: str = "", paths: list | None = None) -> list:
+        """The listed files of the album whose own folder this is, or the given files."""
+        rows = w.model.rows
+        if folder:
+            key = os.path.normcase(os.path.realpath(folder))
+            chosen = [t for t in rows if os.path.normcase(os.path.realpath(album_root(t.folder))) == key]
+        else:
+            keys = {os.path.normcase(os.path.realpath(p)) for p in paths or []}
+            chosen = [t for t in rows if os.path.normcase(os.path.realpath(t.path)) in keys]
+        if not chosen:
+            raise Refused("None of these files is in the list. Open the folder first.")
+        return chosen
+
+    def _free_to_write(self, w) -> None:
+        self._free(w)
+        if w.panel.dirty:
+            raise Refused("The tag panel holds input that is not saved yet. The user has to save or discard it.")
+
+    def cmd_set_tags(self, w, fields: dict, folder: str = "", paths: list | None = None) -> dict:
+        self._free_to_write(w)
+        tracks = self._files_of(w, folder, paths)
+        clean = {}
+        for key, value in (fields or {}).items():
+            name = str(key).strip().upper()
+            if not _FIELD.fullmatch(name):
+                raise Refused(f"Not a field name: {key}")
+            clean[name] = [str(v) for v in value] if isinstance(value, list) else "" if value is None else str(value)
+        if not clean:
+            raise Refused("No fields given.")
+        label = tr("Ferngesteuert: {1}", ", ".join(clean))
+        w.message(label, 8000)
+        w.view.select_tracks(tracks)
+
+        def mutate(t):
+            for name, value in clean.items():
+                t.set(name, value)
+        with w._undo_group(label):
+            written = w._write(label, tracks, mutate)
+        errors = list(w._group_errors)
+        w.panel.load(w.view.selected_tracks())
+        return {"files": len(tracks), "written": written, "errors": errors}
+
+    def cmd_apply_release(self, w, release_id: str, folder: str) -> dict:
+        self._free_to_write(w)
+        if not _MBID.fullmatch(str(release_id).strip()):
+            raise Refused(f"Not a MusicBrainz release ID: {release_id}")
+        tracks = self._files_of(w, folder)
+        self.busy, self.last_result = "apply_release", None
+        QTimer.singleShot(0, lambda: self._apply(w, str(release_id).strip().lower(), tracks))
+        return {"started": "apply_release"}
+
+    def _apply(self, w, release_id: str, tracks: list) -> None:
+        """Like the automatic for one album, with the release given: the files are matched to its
+        tracks the same way, and only a certain match is written."""
+        from ..websources import albumauto, albummatch, musicbrainz
+        try:
+            w.message(tr("Ferngesteuert: {1}", "MusicBrainz"))
+            w.view.select_tracks(tracks)
+            src = musicbrainz.Source()
+            row = {"_url": release_id}
+            found = w._background(tr("Ferngesteuert: {1}", "MusicBrainz"),
+                                  lambda: albumauto.for_tracks(src.album(row), tracks))
+            release = albumauto.to_release(found, row, False, w.opts.prefer_digital)
+            year = (tracks[0].get("YEAR") or [""])[0][:4]
+            decision = albummatch.decide(albumauto.file_infos(tracks), [release], year)
+            if decision.match is None:
+                self.last_result = {"step": "apply_release", "ok": False, "reason": decision.reason}
+                return
+            match = decision.match
+            with w._undo_group(albumauto.album_title(tracks)):
+                cover, genres = w._import_match(src, match, interactive=False)
+            errors = list(w._group_errors)
+            if not errors:
+                w._note_in_summary(src.name, tracks, (cover, genres), list(match.leftover_keys))
+                w._auto_done.update({id(t): t for t in tracks})
+            self.last_result = {"step": "apply_release", "ok": not errors, "release": albumauto.release_label(match),
+                                "files_without_track": [t.filename for t in match.leftover_keys],
+                                "cover_failed": cover or "", "genres_failed": genres or "", "errors": errors}
+        except Exception as e:                  # reported to the client, the window goes on
+            self.last_result = {"step": "apply_release", "ok": False,
+                                "reason": (str(e) or type(e).__name__).splitlines()[0]}
+        finally:
+            self.busy = ""
+
+    def cmd_cancel(self, w) -> dict:
+        """Stop a running step that has a progress window, as its Cancel button would."""
+        from .mainwindow import _StayingProgress
+        running = [d for d in w.findChildren(_StayingProgress) if d.isVisible() and not d.stop.is_set()]
+        if not running:
+            raise Refused("Nothing is running that can be stopped.")
+        for dialog in running:
+            dialog.request_stop()
+        return {"stopping": len(running)}

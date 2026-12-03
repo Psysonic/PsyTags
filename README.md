@@ -120,8 +120,10 @@ Give `--read` for every folder the program may see; everything outside is refuse
 | `find_issues` | Mistakes found without the internet: a date instead of a year, no cover, no genres, no album ID, missing or doubled track numbers, unreadable files. |
 | `check_album` | What the automatic run would do with an album: the edition it would take, the new titles and numbers per file, what would be left over, or why the album would stay open. |
 | `check_folder` | The same for every album of a folder, with the counts of the summary: done, to check, open. |
+| `search_musicbrainz` | MusicBrainz searched with words of your choice for album and band, listed like the app's matches. |
+| `musicbrainz_release` | One edition with all its values and every track with its length. |
 
-The read-only tools change no file, not even its modification date. `check_album` and `check_folder` ask MusicBrainz, which answers once a second, and the other sources you have set up.
+The read-only tools change no file, not even its modification date. `check_album` and `check_folder` ask MusicBrainz, which answers once a second, and the other sources you have set up; with `source: "musicbrainz"` they ask MusicBrainz alone.
 
 ### Live control
 
@@ -134,12 +136,19 @@ With `--live` and PsyTags running, these tools are added:
 | `live_open` | Opens a folder like **Open folder**, or adds it like **Add folder**. |
 | `live_select` | Selects an album, single files or everything. |
 | `live_run` | Starts a step like a click on its button: All albums automatically, MusicBrainz, Numbers, Cover, Genres, Moods and Rename, for the selection or for all, plus Undo, Redo and the summary. |
+| `live_set_tags` | Writes fields to the files of an album, such as the right album title; an empty value removes a field. |
+| `live_apply_release` | Tags an album from a chosen MusicBrainz edition like the automatic run, and only when the match is certain. |
+| `live_cancel` | Stops a running step that shows a progress window. |
 
 - While a program is connected, a **Remote control** chip shows next to **Undo**. **Disconnect** ends the connection until PsyTags starts again.
 - The button of a started step lights up for a moment, and the status line names the step.
 - You answer the windows that open, such as the rename preview or the summary. While one is open, no new step starts.
 - **Undo** takes back every change.
 - Only programs on this computer and under your user account get in, with a key PsyTags creates at every start. One program at a time, nothing over the network.
+
+### When an album is not found
+
+These tools let an agent find out why, the way you would by hand. What it should do is up to your request, for example: "Tag everything from MusicBrainz. Look into whatever is not found: are band and album title right?" It can ask MusicBrainz alone with `check_album`, search other spellings or the real album title with `search_musicbrainz`, compare tracks and lengths with `musicbrainz_release`, correct tags with `live_set_tags` and tag the album with `live_apply_release`. Each of these is a step of its own for Undo.
 
 ## Moods
 
