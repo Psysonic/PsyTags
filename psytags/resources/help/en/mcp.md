@@ -50,12 +50,12 @@ Without `--live` it only reads. Give `--read` for every folder the program may s
 | `list_albums` | Lists the albums of a folder with title, number of files and whether every file has a MusicBrainz album ID. |
 | `read_tags` | Shows all fields, length, bitrate, format and covers of single files. |
 | `find_issues` | Looks for mistakes without the internet: a date instead of a year, no cover, no genres, no album ID, missing or doubled track numbers, unreadable files. |
-| `check_album` | Asks MusicBrainz and the other sources like the automatic run and says which edition it would take, which titles and numbers each file would get and what would be left over. Writes nothing. |
+| `check_album` | Asks MusicBrainz and, when a token is entered, Discogs like the automatic run and says which edition it would take, which titles and numbers each file would get and what would be left over. Writes nothing. |
 | `check_folder` | The same for every album of a folder, with the numbers of the [summary](help:summary): done, to check, open. |
 | `search_musicbrainz` | Searches MusicBrainz with words of your choice for album and band and lists the editions like the app's list of matches. |
 | `musicbrainz_release` | Shows one edition with all its values and every track with its length, to compare with the files. |
 
-With `source: "musicbrainz"`, `check_album` and `check_folder` ask MusicBrainz alone, without the other sources.
+With `source: "musicbrainz"`, `check_album` and `check_folder` ask MusicBrainz alone, without Discogs.
 
 MusicBrainz answers only one request per second, so `check_folder` takes longer for many albums.
 

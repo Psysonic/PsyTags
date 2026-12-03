@@ -105,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     app.setOrganizationName(config.APP)
     app.setDesktopFileName("psytags")
     opts = config.Options.load()
+    config.settings().remove("beatport")               # the source is gone: no sign-in or token stays behind
     set_language(config.ui_language(opts))
     apply_theme(app, opts.theme)
     f = QFont(app.font())

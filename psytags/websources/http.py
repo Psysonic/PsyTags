@@ -118,10 +118,6 @@ def describe(url: str) -> str:
         return tr("Last.fm: Genres")
     if host.endswith("discogs.com"):
         return tr("Discogs: Suche") if "/search" in parts.path else tr("Discogs: Album-Daten")
-    if host.endswith("beatport.com"):
-        if "/auth/" in parts.path:
-            return tr("Beatport: Anmeldung")
-        return tr("Beatport: Suche") if "/search" in parts.path else tr("Beatport: Album-Daten")
     return host
 
 

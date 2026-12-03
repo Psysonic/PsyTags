@@ -1244,9 +1244,8 @@ class MainWindow(QMainWindow):
         selected = bool(self.view.selected_tracks())
         a = m.addAction("MusicBrainz …", lambda _=False: self.run_source())
         a.setEnabled(selected)
-        from ..websources import beatport, discogs
-        for source, missing in ((discogs.from_settings(), tr("Discogs (kein Token eingetragen)")),
-                                (beatport.from_settings(), tr("Beatport (nicht angemeldet)"))):
+        from ..websources import discogs
+        for source, missing in ((discogs.from_settings(), tr("Discogs (kein Token eingetragen)")),):
             if source is None:
                 m.addAction(missing).setEnabled(False)
             else:
@@ -1573,8 +1572,8 @@ class MainWindow(QMainWindow):
 
     def _tag_fallback(self) -> list:
         """The sources for albums MusicBrainz leaves open, in order; only those set up."""
-        from ..websources import beatport, discogs
-        return [s for s in (discogs.from_settings(), beatport.from_settings()) if s is not None]
+        from ..websources import discogs
+        return [s for s in (discogs.from_settings(),) if s is not None]
 
     def _import_match(self, src, match, interactive: bool) -> tuple[str | None, str | None]:
         """Write a certain match; returns the outcome of the cover and genre steps."""

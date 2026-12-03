@@ -50,12 +50,12 @@ Ohne `--live` bleibt es beim Lesen. `--read` geben Sie für jeden Ordner an, den
 | `list_albums` | Listet die Alben eines Ordners mit Titel, Anzahl der Dateien und ob jede Datei eine MusicBrainz-Album-ID hat. |
 | `read_tags` | Zeigt alle Felder, Länge, Bitrate, Format und Cover einzelner Dateien. |
 | `find_issues` | Sucht ohne Internet nach Fehlern: Datum statt Jahr, kein Cover, keine Genres, keine Album-ID, fehlende oder doppelte Tracknummern, unlesbare Dateien. |
-| `check_album` | Fragt MusicBrainz und die weiteren Quellen wie die Automatik und sagt, welche Ausgabe sie nehmen würde, welche Titel und Nummern jede Datei bekäme und was übrig bliebe. Schreibt nichts. |
+| `check_album` | Fragt MusicBrainz und, wenn ein Token eingetragen ist, Discogs wie die Automatik und sagt, welche Ausgabe sie nehmen würde, welche Titel und Nummern jede Datei bekäme und was übrig bliebe. Schreibt nichts. |
 | `check_folder` | Dasselbe für alle Alben eines Ordners, mit den Zahlen der [Übersicht](help:summary): fertig, zu prüfen, offen. |
 | `search_musicbrainz` | Sucht bei MusicBrainz mit frei gewählten Wörtern für Album und Band und listet die Ausgaben wie die Trefferliste der App. |
 | `musicbrainz_release` | Zeigt eine Ausgabe mit allen Werten und jedem Track mit Länge, zum Vergleich mit den Dateien. |
 
-`check_album` und `check_folder` fragen mit `source: "musicbrainz"` nur MusicBrainz, ohne die weiteren Quellen.
+`check_album` und `check_folder` fragen mit `source: "musicbrainz"` nur MusicBrainz, ohne Discogs.
 
 MusicBrainz beantwortet nur eine Anfrage pro Sekunde. Für viele Alben dauert `check_folder` deshalb länger.
 

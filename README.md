@@ -68,7 +68,7 @@ For each album in the list, in this order:
 | Step | Result |
 |---|---|
 | Moods | Each song is analyzed and the MOOD field is written. |
-| MusicBrainz | The matching release is looked up and the tags are written. If it stays open, Discogs and then Beatport are asked, as far as they are set up. |
+| MusicBrainz | The matching release is looked up and the tags are written. If it stays open, Discogs is asked when a token is entered. |
 | Numbers | Track and disc numbers are written. |
 | Cover | The enabled cover sources are asked in order. |
 | Genres | Genres are fetched from Last.fm. |
@@ -77,78 +77,13 @@ An album is only tagged when the match is certain. A release must have a file fo
 
 ## MCP server
 
-PsyTags can be used by another program on your computer that speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP). That program can look at your albums, find mistakes in the tags and try out what the automatic run would do. With live control it also works in the open PsyTags window, and you watch every step.
-
-> Try live control on copies of a few albums first. It writes to your files just like a click on the button would.
-
-### Setting it up
-
-The MCP program starts `psytags-cli`, which lies next to the app:
-
-| System | Path |
-|---|---|
-| Windows | `%LOCALAPPDATA%\Programs\PsyTags\psytags-cli.exe` (installed for all users: `C:\Program Files\PsyTags\psytags-cli.exe`) |
-| macOS | `/Applications/PsyTags.app/Contents/MacOS/psytags-cli` |
-| Linux (.deb, .rpm) | `/usr/bin/psytags-cli` |
+PsyTags can be used by an assistant or agent that speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP). It can look at your albums, find mistakes in the tags and try out what the automatic run would do, without changing a file. With live control it also works in the open PsyTags window: it opens folders, starts the same steps as the buttons, corrects tags and tags albums from a chosen MusicBrainz edition, while you watch every step. Every change can be undone, and **Disconnect** in the window ends it.
 
 ```
-psytags-cli mcp --read <folder> [--read <another folder>] [--live]
+psytags-cli mcp --read <folder> [--live]
 ```
 
-Many MCP programs take the setting as JSON:
-
-```json
-{
-  "mcpServers": {
-    "psytags": {
-      "command": "C:\\Users\\Name\\AppData\\Local\\Programs\\PsyTags\\psytags-cli.exe",
-      "args": ["mcp", "--read", "C:\\Users\\Name\\Music", "--live"]
-    }
-  }
-}
-```
-
-Give `--read` for every folder the program may see; everything outside is refused. Without `--live` the server only reads and PsyTags does not need to be running.
-
-### Reading
-
-| Tool | What it does |
-|---|---|
-| `allowed_folders` | The allowed folders. |
-| `list_albums` | The albums of a folder with title, number of files and whether every file has a MusicBrainz album ID. |
-| `read_tags` | All fields, length, bitrate, format and covers of single files. |
-| `find_issues` | Mistakes found without the internet: a date instead of a year, no cover, no genres, no album ID, missing or doubled track numbers, unreadable files. |
-| `check_album` | What the automatic run would do with an album: the edition it would take, the new titles and numbers per file, what would be left over, or why the album would stay open. |
-| `check_folder` | The same for every album of a folder, with the counts of the summary: done, to check, open. |
-| `search_musicbrainz` | MusicBrainz searched with words of your choice for album and band, listed like the app's matches. |
-| `musicbrainz_release` | One edition with all its values and every track with its length. |
-
-The read-only tools change no file, not even its modification date. `check_album` and `check_folder` ask MusicBrainz, which answers once a second, and the other sources you have set up; with `source: "musicbrainz"` they ask MusicBrainz alone.
-
-### Live control
-
-With `--live` and PsyTags running, these tools are added:
-
-| Tool | What it does |
-|---|---|
-| `live_status` | Open folder, number of files and selected files, whether PsyTags is busy, the status message, the next undo step and the result of the last automatic run. |
-| `live_files` | The files of the list with album, title, track number and selection. |
-| `live_open` | Opens a folder like **Open folder**, or adds it like **Add folder**. |
-| `live_select` | Selects an album, single files or everything. |
-| `live_run` | Starts a step like a click on its button: All albums automatically, MusicBrainz, Numbers, Cover, Genres, Moods and Rename, for the selection or for all, plus Undo, Redo and the summary. |
-| `live_set_tags` | Writes fields to the files of an album, such as the right album title; an empty value removes a field. |
-| `live_apply_release` | Tags an album from a chosen MusicBrainz edition like the automatic run, and only when the match is certain. |
-| `live_cancel` | Stops a running step that shows a progress window. |
-
-- While a program is connected, a **Remote control** chip shows next to **Undo**. **Disconnect** ends the connection until PsyTags starts again.
-- The button of a started step lights up for a moment, and the status line names the step.
-- You answer the windows that open, such as the rename preview or the summary. While one is open, no new step starts.
-- **Undo** takes back every change.
-- Only programs on this computer and under your user account get in, with a key PsyTags creates at every start. One program at a time, nothing over the network.
-
-### When an album is not found
-
-These tools let an agent find out why, the way you would by hand. What it should do is up to your request, for example: "Tag everything from MusicBrainz. Look into whatever is not found: are band and album title right?" It can ask MusicBrainz alone with `check_album`, search other spellings or the real album title with `search_musicbrainz`, compare tracks and lengths with `musicbrainz_release`, correct tags with `live_set_tags` and tag the album with `live_apply_release`. Each of these is a step of its own for Undo.
+Setup, all tools and example workflows: [docs/mcp.md](docs/mcp.md).
 
 ## Moods
 
@@ -161,7 +96,6 @@ The analysis uses two models of about 20 MB, downloaded on first use. No audio l
 | MusicBrainz | Tags | None |
 | Cover Art Archive | Covers | None |
 | Discogs | Second source for albums MusicBrainz leaves open, text only | Free personal token |
-| Beatport | Third source for open albums, with BPM and key; covers | Own API access, granted by Beatport only on request |
 | Last.fm | Genres | None, the release packages bring a key. Builds from source need their own (Last.fm Pro) |
 
 More cover sources can be added as plugins. The help describes the format.
