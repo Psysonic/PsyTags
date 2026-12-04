@@ -12,6 +12,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- Version 1.2.0 instead of 1.1.1, because this release adds features.
 - The README covers using PsyTags; running from source, tests, translations and releases moved to docs/development.md.
 
 ### Fixed
