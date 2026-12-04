@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 
 from mutagen._constants import GENRES
-from PySide6.QtCore import QByteArray, QBuffer, QMimeData, QPoint, QRect, Qt, Signal
+from PySide6.QtCore import QByteArray, QBuffer, QEvent, QMimeData, QPoint, QRect, Qt, Signal
 from PySide6.QtGui import QDrag, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QApplication, QComboBox, QCompleter, QFrame, QHBoxLayout, QLabel, QMenu, QScrollArea, QSizePolicy,
                                QToolButton, QVBoxLayout, QWidget)
@@ -45,7 +45,24 @@ class FieldCombo(QComboBox):
         self.dirty = False
         self._loading = False
         self.lineEdit().textEdited.connect(self._edited)
+        self._click_selects = False
+        self.lineEdit().installEventFilter(self)
         self.activated.connect(self._edited)
+
+    def eventFilter(self, obj, e):
+        # A click into a field that does not have the focus selects the whole text, so typing
+        # replaces it; once inside, clicks place the cursor as usual.
+        # Qt gives the combo the focus before the line edit gets the press: the focus marks the click.
+        if obj is self.lineEdit() and e.type() == QEvent.Type.MouseButtonPress and self._click_selects:
+            self._click_selects = False
+            if e.button() == Qt.MouseButton.LeftButton:
+                obj.selectAll()
+                return True
+        return super().eventFilter(obj, e)
+
+    def focusInEvent(self, e):
+        self._click_selects = e.reason() == Qt.FocusReason.MouseFocusReason
+        super().focusInEvent(e)
 
     def _edited(self, *_):
         if not self._loading:
@@ -65,6 +82,11 @@ class FieldCombo(QComboBox):
         if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) \
                 and e.modifiers() & Qt.KeyboardModifier.ShiftModifier:
             self.shift_enter.emit()
+            return
+        if e.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and self.lineEdit() is not None:
+            # The line edit has already sent returnPressed; QComboBox would hand the key
+            # back to it and the panel would save a second time with what it reloaded.
+            e.accept()
             return
         super().keyPressEvent(e)
 
@@ -269,6 +291,7 @@ class TagPanel(QWidget):
         self.fields: list[PanelField] = []
         self.combos: dict[str, FieldCombo] = {}
         self.blank_comments = True                  # several files start with the comment on "< blank >"
+        self.own_comments: dict[int, str] = {}      # id(track) -> the comment the user wrote there
         self.comment_preset = False
         self.dir_combo: QComboBox | None = None
         self.custom_values: dict[str, list[str]] = {}
@@ -344,7 +367,10 @@ class TagPanel(QWidget):
                 combo = FieldCombo()
                 combo.user_edited.connect(self.changed)
                 combo.shift_enter.connect(lambda fv=f.value, c=combo: self._save_custom(fv, c))
-                combo.lineEdit().returnPressed.connect(self.save_requested)
+                # queued: QComboBox answers Enter with "activated" after this slot; the save
+                # reloads the panel first, so the reloaded "< blank >" counted as typed and the
+                # next save took the comments
+                combo.lineEdit().returnPressed.connect(self.save_requested, Qt.ConnectionType.QueuedConnection)
                 self.combos[f.value.upper()] = combo
             lab.setBuddy(combo)
             box.addWidget(combo)
@@ -391,7 +417,7 @@ class TagPanel(QWidget):
     def load(self, tracks) -> None:
         self.tracks = list(tracks)
         n = len(self.tracks)
-        self.comment_preset = n > 1 and self.blank_comments
+        self.comment_preset = n > 1 and self.blank_comments and not any(self.is_own_comment(t) for t in self.tracks)
         for name, combo in self.combos.items():
             if name in genremood.LIST_FIELDS:            # "Rock; Pop" instead of "Rock\\Pop"
                 values = [genremood.join(t.get(name)) for t in self.tracks]
@@ -426,6 +452,14 @@ class TagPanel(QWidget):
             self.cover.show_covers(list(first) if same else [], not same)
         self.cover_info.setText(self.cover.info_text())
         self._show_folder()
+
+    def mark_own_comment(self, track) -> None:
+        """The user wrote this comment: it is no leftover, the preset leaves it alone."""
+        self.own_comments[id(track)] = "\\\\".join(track.get("COMMENT"))
+
+    def is_own_comment(self, track) -> bool:
+        value = "\\\\".join(track.get("COMMENT"))
+        return bool(value) and self.own_comments.get(id(track)) == value
 
     def _cover_changed(self):
         self.covers_dirty = True

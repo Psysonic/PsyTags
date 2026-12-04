@@ -187,21 +187,39 @@ class WindowTests(unittest.TestCase):
         win.view.selected_tracks.return_value = []
         self.assertEqual(MainWindow._cover_fetch_entries(win), [])
 
-    def test_the_musicbrainz_entry_opens_the_search(self):
+    def test_the_musicbrainz_entry_goes_album_by_album(self):
         win = self._win()
         MainWindow._cover_command(win, "fetch_mb")
-        win.fetch_cover_from_source.assert_called_once_with(win.view.selected_tracks.return_value, manual=True)
+        win.fetch_covers.assert_called_once_with(source="fetch_mb")
+
+    def test_one_album_from_the_archive_may_ask(self):
+        win = self._win()
+        win.fetch_cover_from_source.return_value = ""
+        album = [Track(ALBUM="A")]
+        self._step(win, [album], source="fetch_mb")
+        win.fetch_cover_from_source.assert_called_once_with(album, manual=True, interactive=True)
+
+    def test_several_albums_from_the_archive_each_get_their_own_cover(self):
+        win = self._win()
+        win.fetch_cover_from_source.side_effect = ["", None]
+        a, b = [Track(ALBUM="A")], [Track(ALBUM="B")]
+        self._step(win, [a, b], source="fetch_mb")
+        self.assertEqual(win.fetch_cover_from_source.call_args_list,
+                         [mock.call(a, manual=False, interactive=False),
+                          mock.call(b, manual=False, interactive=False)])
+        win.fetch_cover_chain.assert_not_called()
 
     def test_no_second_cover_source_is_left(self):
         for name in ("_manual_cover_source", "_add_cover_source_menu"):
             self.assertFalse(hasattr(MainWindow, name), name)
 
-    def _step(self, win, albums, stop=False):
+    def _step(self, win, albums, stop=False, source=None):
         win.view.selected_tracks.return_value = [t for album in albums for t in album]
+        win._fetch_album_cover.side_effect = lambda *a: MainWindow._fetch_album_cover(win, *a)
         with mock.patch("psytags.websources.albumauto.group_albums", return_value=albums), \
                 mock.patch("psytags.ui.mainwindow._StayingProgress") as progress:
             progress.return_value.stop.is_set.return_value = stop
-            MainWindow.fetch_covers(win)
+            MainWindow.fetch_covers(win, source=source)
         return progress
 
     def test_the_cover_step_works_album_by_album(self):

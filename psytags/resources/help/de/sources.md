@@ -30,7 +30,7 @@ Im Fenster **Zuordnung prüfen** stehen links die Tracks der Quelle und rechts I
 
 **MusicBrainz durchsuchen (Schnell)** (Strg+Shift+I) überspringt das Suchformular.
 
-Kommentare werden beim Import gelöscht, wenn **Optionen → Automatik → MusicBrainz → Kommentare standardmäßig löschen** eingeschaltet ist (Standard: aus). Beim Jahr und Original-Jahr wird nur die Jahreszahl geschrieben (2026 statt 2026-10-11). Wer das volle Datum will, stellt **Optionen → Automatik → MusicBrainz → Erscheinungsdatum** auf **Volles Datum**; das gilt auch für Discogs.
+Kommentare werden beim Import gelöscht, wenn **Optionen → Automatik → MusicBrainz → Kommentare standardmäßig löschen** eingeschaltet ist (Standard: aus). Einen Kommentar, den Sie selbst ins Tag-Panel schreiben, lässt PsyTags stehen. Beim Jahr und Original-Jahr wird nur die Jahreszahl geschrieben (2026 statt 2026-10-11). Wer das volle Datum will, stellt **Optionen → Automatik → MusicBrainz → Erscheinungsdatum** auf **Volles Datum**; das gilt auch für Discogs.
 
 ## Ausgaben mit DVD
 

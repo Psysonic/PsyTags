@@ -27,6 +27,7 @@ from .tagpanel import TagPanel, image_to_bytes
 
 AUDIO_EXT = set(tags.SUPPORTED_EXTENSIONS)
 LAYOUT_VERSION = 2                          # a saved window layout from another version is ignored
+COVER_STEP_KEY = "covers/step_source"       # the source the Cover step takes; empty: all in order
 
 
 class _ScrollOnlyGuard(QObject):
@@ -480,9 +481,10 @@ class MainWindow(QMainWindow):
         self.act_select_all = A("&Alle Dateien auswählen", self.view.selectAll, "Ctrl+A", "Markiert jede Datei in der Liste.")
         # Cover
         self.act_cover_add = A("Cover hinzu&fügen...", lambda: self._cover_command("add"), "Ctrl+Alt+A")
-        self.act_cover_fetch = A("Cover holen", lambda: self.fetch_covers(), None,
+        self.act_cover_fetch = A("Cover holen", lambda: self.fetch_covers(source=self.cover_step_source()), None,
                                  "Holt die Cover der ausgewählten Alben aus dem Cover Art Archive.")
-        self.act_cover_fetch_all = A("Cover aller Alben holen", lambda: self.fetch_covers(list(self.model.rows)),
+        self.act_cover_fetch_all = A("Cover aller Alben holen",
+                                     lambda: self.fetch_covers(list(self.model.rows), self.cover_step_source()),
                                      None, "Holt die Cover aller Alben der Liste über die Cover-Quellen.")
         # View
         self.act_ext_tags = A("&Alle Felder...", self.extended_tags, "Alt+T", "Zeigt alle Felder der markierten Datei.", "extended")
@@ -815,6 +817,8 @@ class MainWindow(QMainWindow):
         def apply(t: Track):
             for name, value in pending.items():
                 t.set(name, value or "")
+            if pending.get("COMMENT"):
+                self.panel.mark_own_comment(t)
             if with_preset and pending.get("COMMENT", "") is None:
                 albummatch.drop_comments(t)
             if covers is not None:
@@ -1022,6 +1026,28 @@ class MainWindow(QMainWindow):
                 for s in self._cover_sources() if hasattr(s, "name")]
         return out
 
+    def cover_step_choices(self) -> list[tuple[str, str]]:
+        """(key, text) for the source field of the Cover step: all in their order, or one."""
+        from ..websources import coverart
+        out = [("", tr("Alle der Reihe nach")), ("fetch_mb", coverart.NAME)]
+        return out + [(f"provider:{s.name}", s.name) for s in self._cover_sources() if hasattr(s, "name")]
+
+    def cover_step_key(self) -> str:
+        return str(config.settings().value(COVER_STEP_KEY, "") or "")
+
+    def set_cover_step_key(self, key: str) -> None:
+        config.settings().setValue(COVER_STEP_KEY, key)
+
+    def cover_step_source(self):
+        """The source the Cover step takes: None for all in their order, "fetch_mb" or a
+        provider. A provider that is gone or switched off falls back to all."""
+        key = self.cover_step_key()
+        if key == "fetch_mb":
+            return key
+        if key.startswith("provider:"):
+            return next((s for s in self._cover_sources() if getattr(s, "name", "") == key[9:]), None)
+        return None
+
     def fetch_archive_cover(self, tracks, ask: bool = True,
                             ids: tuple[str, str] | None = None, keep: bool = False) -> str:
         """Front cover of one album from the Cover Art Archive; replaces the front cover.
@@ -1135,9 +1161,18 @@ class MainWindow(QMainWindow):
             raise box["e"]
         return box.get("v")
 
-    def fetch_covers(self, tracks=None) -> None:
+    def _fetch_album_cover(self, album, source, several: bool) -> str:
+        """The cover of one album: from all sources in their order (``source`` None), from the
+        Cover Art Archive ("fetch_mb") or from one provider. Several albums never open a dialog."""
+        if source is None:
+            return self.fetch_cover_chain(album, ask=not several)
+        if source == "fetch_mb":
+            return self.fetch_cover_from_source(album, manual=not several, interactive=not several) or ""
+        return self.fetch_provider_cover(source, album, not several, not several)
+
+    def fetch_covers(self, tracks=None, source=None) -> None:
         """Cover step: every selected album (or each of ``tracks``) on its own, several ones in a
-        progress window."""
+        progress window. ``source``: only this one (see _fetch_album_cover)."""
         from ..websources import albumauto
         tracks = self.view.selected_tracks() if tracks is None else tracks
         if not tracks:
@@ -1158,11 +1193,13 @@ class MainWindow(QMainWindow):
                             break
                         dlg.setLabelText(albumauto.album_title(album))
                         dlg.setValue(i)
-                    results.append(self.fetch_cover_chain(album, ask=not several))
+                    results.append(self._fetch_album_cover(album, source, several))
         finally:
             if dlg:
                 dlg.finish()
         failed = [r for r in results if r]
+        if not several and not failed and source is not None:
+            return                      # the source's own message (size of the cover) stays
         if not several and failed:
             self.message(failed[0], 8000)
         elif failed:
@@ -1607,7 +1644,7 @@ class MainWindow(QMainWindow):
             vals = values_by_track.get(id(t))
             if vals is None:
                 return False
-            if drop_comments:
+            if drop_comments and not self.panel.is_own_comment(t):
                 albummatch.drop_comments(t)
             for k, v in albummatch.clean_import(vals, bool(t.get("MOOD")), self.opts.year_only).items():
                 t.set(k, v)
@@ -1951,13 +1988,11 @@ class MainWindow(QMainWindow):
             cv.remove_current()
             self.save_tags()
         elif cmd == "fetch_mb":
-            self.fetch_cover_from_source(self.view.selected_tracks(), manual=True)
+            self.fetch_covers(source="fetch_mb")        # album by album, like the cover step
         elif cmd.startswith("provider:"):
             source = next((s for s in self._cover_sources() if getattr(s, "name", "") == cmd[9:]), None)
             if source is not None:
-                reason = self.fetch_provider_cover(source, self.view.selected_tracks(), True, True)
-                if reason:
-                    self.message(reason, 8000)
+                self.fetch_covers(source=source)
         elif cmd == "preview":
             from .dialogs.cover import CoverPreview
             CoverPreview.show_for(self, cv)
@@ -2036,6 +2071,7 @@ class MainWindow(QMainWindow):
         new = MainWindow()
         new.undo = self.undo
         new.tag_clipboard = self.tag_clipboard
+        new.panel.own_comments = self.panel.own_comments
         new._auto_done, new._mood_done = self._auto_done, self._mood_done
         new._last_batch, new._provider_problems = self._last_batch, self._provider_problems
         new.status_box.take_over(self.status_box)

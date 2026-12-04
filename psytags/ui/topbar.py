@@ -5,7 +5,7 @@ import sys
 
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QIcon, QKeySequence
-from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
+from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
                                QToolButton, QVBoxLayout, QWidget)
 
 from ..i18n import tr
@@ -114,16 +114,51 @@ class StepButton(_StepText, ActionButton):
         self._add_step_text(row, number, title, hint)
 
 
-class SplitStep(_StepText, QFrame):
-    """A step with two ways to run it, e.g. on the selection or on the whole list."""
+class SourceBox(QComboBox):
+    """The Cover step's source: all in their order or one of them. The list is read anew each
+    time it opens, so sources switched on or off in the options show up."""
 
-    def __init__(self, number: int, title: str, hint: str, choices: list[tuple[str, QAction]], parent=None):
+    def __init__(self, window, parent=None):
+        super().__init__(parent)
+        self.setObjectName("StepSource")
+        self.setAccessibleName(tr("Cover-Quelle"))
+        self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.window_ = window
+        self.refill()
+        self.activated.connect(lambda i: window.set_cover_step_key(self.itemData(i)))
+
+    def refill(self) -> None:
+        key = self.window_.cover_step_key()
+        self.blockSignals(True)
+        self.clear()
+        for k, text in self.window_.cover_step_choices():
+            self.addItem(text, k)
+        i = self.findData(key)
+        self.setCurrentIndex(i if i >= 0 else 0)      # a source that is gone: all in their order
+        self.blockSignals(False)
+
+    def showPopup(self) -> None:
+        self.refill()
+        super().showPopup()
+
+
+class SplitStep(_StepText, QFrame):
+    """A step with two ways to run it, e.g. on the selection or on the whole list. ``hint_widget``
+    takes the place of the shortcut line (the Cover step's source)."""
+
+    def __init__(self, number: int, title: str, hint: str, choices: list[tuple[str, QAction]], parent=None,
+                 hint_widget: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("StepSplit")
         row = QHBoxLayout(self)
         row.setContentsMargins(12, 0, 8, 0)
         row.setSpacing(10)
         self._add_step_text(row, number, title, hint)
+        if hint_widget is not None:
+            self.text_layout.replaceWidget(self.hint_label, hint_widget)
+            self.hint_label.deleteLater()
+            self.hint_label = hint_widget
         buttons = QVBoxLayout()
         buttons.setSpacing(2)
         buttons.addStretch(1)
@@ -286,10 +321,15 @@ class TopBar(QWidget):
         self.step_widgets += [primary, moods]
         steps = [("MusicBrainz", shortcut_text(w.act_auto_mb), w.act_auto_mb, w.act_auto_mb_all),
                  (tr("Nummern"), shortcut_text(w.act_numbers), w.act_numbers, w.act_numbers_all),
-                 (tr("Cover"), "Cover Art Archive", w.act_cover_fetch, w.act_cover_fetch_all),
+                 (tr("Cover"), "", w.act_cover_fetch, w.act_cover_fetch_all),
                  (tr("Genres"), shortcut_text(w.act_lastfm), w.act_lastfm, w.act_lastfm_all)]
         for number, (title, hint, selection, everything) in enumerate(steps, 2):
-            step = SplitStep(number, title, hint, [(tr("Auswahl"), selection), (tr("Alle"), everything)])
+            source = None
+            if selection is w.act_cover_fetch:
+                source = self.cover_source = SourceBox(w)
+                hint = tr("Quelle: {1}", source.currentText())       # the tooltip of a narrow bar
+            step = SplitStep(number, title, hint, [(tr("Auswahl"), selection), (tr("Alle"), everything)],
+                             hint_widget=source)
             self.step_widgets.append(step)
             row.addWidget(step)
         rename = SplitStep(6, tr("Umbenennen"), shortcut_text(w.act_ttf),

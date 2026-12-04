@@ -8,11 +8,11 @@ Open an issue with one of the templates. For a bug, name the PsyTags version, th
 
 ## Translations
 
-Every language is one JSON file; [Translating PsyTags](README.md#translating-psytags) in the README explains the format, the plural forms and how to start a new language. A pull request that only touches a language file is fine.
+Every language is one JSON file; [Translating PsyTags](docs/development.md#translating-psytags) explains the format, the plural forms and how to start a new language. A pull request that only touches a language file is fine.
 
 ## Code
 
-1. Set up the project as in [Running from source](README.md#running-from-source), with `pip install -e .`.
+1. Set up the project as in [Running from source](docs/development.md#running-from-source), with `pip install -e .`.
 2. Make the change on a branch and open a pull request against `main`. Keep one topic per pull request.
 3. Before you push, run what CI runs:
 

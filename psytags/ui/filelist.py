@@ -479,7 +479,15 @@ class FileListView(QTableView):
         return None
 
     def mousePressEvent(self, e):
-        band = self._band_at(e.position().toPoint()) if e.button() == Qt.MouseButton.LeftButton else None
+        band = self._band_at(e.position().toPoint()) if e.button() in (
+            Qt.MouseButton.LeftButton, Qt.MouseButton.RightButton) else None
+        if band is not None and e.button() == Qt.MouseButton.RightButton:
+            # a right click on the heading selects the album, then the context menu opens;
+            # an album already in the selection keeps the selection as it is
+            chosen = {id(t) for t in self.selected_tracks()}
+            if not all(id(t) in chosen for t in band.tracks):
+                self.select_tracks(band.tracks, band.tracks[0])
+            return
         if band is not None:                         # a click on the heading selects the album
             if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
                 self.toggle_tracks(band.tracks)      # Ctrl adds it to the selection or takes it out
