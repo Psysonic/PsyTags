@@ -4,6 +4,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
 ### Added
 
 - The Cover step has a field for its source: all sources in their order, or exactly one, such as only Apple Music. The choice is kept.
