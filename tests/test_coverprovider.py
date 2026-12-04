@@ -418,9 +418,37 @@ class WindowTests(Guarded):
         win = mock.MagicMock()
         p = provider()
         win._cover_sources.return_value = [cp.ARCHIVE, p]
-        win.fetch_provider_cover.return_value = "kein Cover"
         MainWindow._cover_command(win, "provider:Testquelle")
-        win.fetch_provider_cover.assert_called_once_with(p, win.view.selected_tracks.return_value, True, True)
+        win.fetch_covers.assert_called_once_with(source=p)
+
+    def test_several_albums_each_get_their_own_cover(self):
+        from psytags.ui.mainwindow import MainWindow as W
+        win = mock.MagicMock()
+        p = provider()
+        a, b = ["a1", "a2"], ["b1"]
+        win.view.selected_tracks.return_value = a + b
+        win._fetch_album_cover.side_effect = lambda *x: W._fetch_album_cover(win, *x)
+        win.fetch_provider_cover.side_effect = ["", "kein Cover"]
+        with mock.patch("psytags.websources.albumauto.group_albums", return_value=[a, b]), \
+                mock.patch("psytags.websources.albumauto.album_title", return_value="Album"), \
+                mock.patch("psytags.ui.mainwindow._StayingProgress") as progress:
+            progress.return_value.stop.is_set.return_value = False
+            W.fetch_covers(win, source=p)
+        self.assertEqual(win.fetch_provider_cover.call_args_list,
+                         [mock.call(p, a, False, False), mock.call(p, b, False, False)])
+        self.assertIn("1 von 2", win.message.call_args.args[0])
+
+    def test_one_album_lets_the_user_pick(self):
+        from psytags.ui.mainwindow import MainWindow as W
+        win = mock.MagicMock()
+        p = provider()
+        a = ["a1", "a2"]
+        win.view.selected_tracks.return_value = a
+        win._fetch_album_cover.side_effect = lambda *x: W._fetch_album_cover(win, *x)
+        win.fetch_provider_cover.return_value = "kein Cover"
+        with mock.patch("psytags.websources.albumauto.group_albums", return_value=[a]):
+            W.fetch_covers(win, source=p)
+        win.fetch_provider_cover.assert_called_once_with(p, a, True, True)
         self.assertEqual(win.message.call_args.args[0], "kein Cover")
 
     def test_a_bad_file_is_reported_once(self):
@@ -529,3 +557,58 @@ class DocumentationTests(Guarded):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StepSourceTests(Guarded):
+    """The Cover step takes the source chosen in its field; a source that is gone means all."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def _win(self, sources):
+        win = mock.MagicMock()
+        win._cover_sources.return_value = sources
+        win.cover_step_key.side_effect = lambda: MainWindow.cover_step_key(win)
+        win.set_cover_step_key.side_effect = lambda k: MainWindow.set_cover_step_key(win, k)
+        win.cover_step_choices.side_effect = lambda: MainWindow.cover_step_choices(win)
+        return win
+
+    def test_nothing_chosen_means_all_in_their_order(self):
+        self.assertIsNone(MainWindow.cover_step_source(self._win([cp.ARCHIVE])))
+
+    def test_a_chosen_provider_is_taken(self):
+        p = provider()
+        win = self._win([cp.ARCHIVE, p])
+        MainWindow.set_cover_step_key(win, "provider:Testquelle")
+        self.assertIs(MainWindow.cover_step_source(win), p)
+
+    def test_the_archive_can_be_chosen(self):
+        win = self._win([cp.ARCHIVE])
+        MainWindow.set_cover_step_key(win, "fetch_mb")
+        self.assertEqual(MainWindow.cover_step_source(win), "fetch_mb")
+
+    def test_a_provider_switched_off_falls_back_to_all(self):
+        win = self._win([cp.ARCHIVE])
+        MainWindow.set_cover_step_key(win, "provider:Testquelle")
+        self.assertIsNone(MainWindow.cover_step_source(win))
+
+    def test_the_field_lists_the_sources_and_keeps_the_choice(self):
+        from psytags.ui.topbar import SourceBox
+        win = self._win([cp.ARCHIVE, provider()])
+        box = SourceBox(win)
+        self.addCleanup(box.deleteLater)
+        self.assertEqual([box.itemText(i) for i in range(box.count())],
+                         ["Alle der Reihe nach", "Cover Art Archive", "Testquelle"])
+        box.activated.emit(2)
+        self.assertEqual(MainWindow.cover_step_key(win), "provider:Testquelle")
+        box.refill()
+        self.assertEqual(box.currentText(), "Testquelle")
+
+    def test_the_field_shows_all_when_the_source_is_gone(self):
+        from psytags.ui.topbar import SourceBox
+        win = self._win([cp.ARCHIVE])
+        MainWindow.set_cover_step_key(win, "provider:Testquelle")
+        box = SourceBox(win)
+        self.addCleanup(box.deleteLater)
+        self.assertEqual(box.currentIndex(), 0)

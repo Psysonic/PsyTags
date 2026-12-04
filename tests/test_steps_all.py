@@ -112,6 +112,7 @@ class OtherStepsTests(unittest.TestCase):
         win = mock.MagicMock()
         win.view.selected_tracks.return_value = []
         win.fetch_cover_chain.return_value = ""
+        win._fetch_album_cover.side_effect = lambda *a: MainWindow._fetch_album_cover(win, *a)
         MainWindow.fetch_covers(win, rows)
         win.fetch_cover_chain.assert_called_once()
         self.assertEqual(win.fetch_cover_chain.call_args.args[0], rows)
@@ -141,7 +142,11 @@ class WiringTests(unittest.TestCase):
             selection.trigger()
             everything.setEnabled(True)
             everything.trigger()
-            self.assertEqual([c.args for c in spy.call_args_list], [(), (rows,)], name)
+            calls = [(c.args, c.kwargs) for c in spy.call_args_list]
+            if name == "fetch_covers":           # the Cover step passes the chosen source
+                self.assertEqual(calls, [((), {"source": None}), ((rows, None), {})], name)
+            else:
+                self.assertEqual([c.args for c in spy.call_args_list], [(), (rows,)], name)
         w.fetch_lastfm = mock.MagicMock()
         w.act_lastfm_all.setEnabled(True)
         w.act_lastfm_all.trigger()

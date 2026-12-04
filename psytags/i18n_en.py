@@ -18,6 +18,7 @@ EN_MORE: dict[str, str] = {
     "Cover hinzufügen": "Add cover", "Bilder (*.jpg *.jpeg *.png)": "Images (*.jpg *.jpeg *.png)",
     "Bilder (*.jpg *.jpeg *.png *.bmp *.gif *.webp)": "Images (*.jpg *.jpeg *.png *.bmp *.gif *.webp)",
     "Quelle: {1}": "Source: {1}",
+    "Alle der Reihe nach": "All in order", "Cover-Quelle": "Cover source",
 
     # export, extended tags, find, playlists
     "Wert:": "Value:", 

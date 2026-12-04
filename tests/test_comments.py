@@ -1,4 +1,6 @@
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -66,9 +68,10 @@ class CommentNameTests(unittest.TestCase):
 
 
 class ImportTests(unittest.TestCase):
-    def _imported(self, drop=True, archive=("r", "g"), values=None):
+    def _imported(self, drop=True, archive=("r", "g"), values=None, own=False):
         win = mock.MagicMock()
         win.opts.drop_comments = drop
+        win.panel.is_own_comment.return_value = own
         win._lastfm_enabled.return_value = False
         win._cover_big_enough.return_value = False
         t = commented()
@@ -89,6 +92,9 @@ class ImportTests(unittest.TestCase):
 
     def test_other_tag_sources_leave_comments_alone(self):
         self.assertEqual(self._imported(archive=None).get("COMMENT"), ["gerippt von wem"])
+
+    def test_a_comment_the_user_wrote_stays(self):
+        self.assertEqual(self._imported(own=True).get("COMMENT"), ["gerippt von wem"])
 
     def test_a_comment_from_the_source_itself_is_written(self):
         t = self._imported(values={"COMMENT": "von der Quelle"})
@@ -150,6 +156,41 @@ class PanelTests(GuardedTests):
         combo.dirty = True
         self.assertEqual(panel.pending(True), {"COMMENT": "neu"})
 
+    def test_a_comment_the_user_wrote_is_shown_instead_of_blank(self):
+        w = self._window()
+        w.panel.blank_comments = True
+        tracks = [track({"COMMENT": "Edition"}), track({"COMMENT": "Edition"})]
+        for t in tracks:
+            w.panel.mark_own_comment(t)
+        w.panel.load(tracks)
+        self.assertEqual(w.panel.combos["COMMENT"].currentText(), "Edition")
+        self.assertEqual(w.panel.pending(True), {})
+
+    def test_a_comment_changed_elsewhere_starts_on_blank_again(self):
+        w = self._window()
+        w.panel.blank_comments = True
+        tracks = [track({"COMMENT": "Edition"}), track({"COMMENT": "Edition"})]
+        for t in tracks:
+            w.panel.mark_own_comment(t)
+            t.set("COMMENT", "von woanders")
+        w.panel.load(tracks)
+        self.assertEqual(w.panel.combos["COMMENT"].currentText(), blank_text())
+
+    def test_a_click_into_a_field_selects_all_of_it(self):
+        from PySide6.QtCore import QPoint, Qt
+        from PySide6.QtTest import QTest
+        w = self._window()
+        w.show()
+        w.activateWindow()
+        QTest.qWaitForWindowActive(w)
+        w.panel.load([track({"COMMENT": "a"}), track({"COMMENT": "b"})])
+        edit = w.panel.combos["COMMENT"].lineEdit()
+        QTest.mouseClick(edit, Qt.MouseButton.LeftButton, pos=QPoint(5, 5))
+        self.assertTrue(edit.hasFocus())
+        self.assertEqual(edit.selectedText(), edit.text())
+        QTest.mouseClick(edit, Qt.MouseButton.LeftButton, pos=QPoint(5, 5))      # inside, a click places the cursor
+        self.assertEqual(edit.selectedText(), "")
+
     def test_switched_off_several_files_keep_their_comments(self):
         w = self._window()
         w.panel.blank_comments = False
@@ -200,10 +241,81 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(t.get(OLD_RIP), [])
         self.assertEqual(t.get(GAPLESS), ["00000000 0210"])
 
+    def test_a_typed_comment_counts_as_the_users_own(self):
+        win = mock.MagicMock()
+        win.panel.pending.return_value = {"COMMENT": "Edition"}
+        win.panel.covers_dirty = False
+        t = commented()
+        MainWindow._write_panel(win, [t], True)
+        win._write.call_args.args[2](t)
+        win.panel.mark_own_comment.assert_called_once_with(t)
+        self.assertEqual(t.get("COMMENT"), ["Edition"])
+
     def test_a_save_without_the_preselection_leaves_them(self):
         t = self._write_panel({}, False)
         self.assertEqual(t.get("COMMENT"), ["gerippt von wem"])
         self.assertEqual(t.get(OLD_RIP), ["alt"])
+
+
+class EnterTests(GuardedTests):
+    """Typing a comment for several files and pressing Enter, with the option on."""
+
+    def setUp(self):
+        super().setUp()
+        if not shutil.which("ffmpeg"):
+            self.skipTest("ffmpeg not available")
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        Options(drop_comments=True).save()
+        self.tracks = []
+        for i in range(2):
+            p = os.path.join(folder.name, f"{i}.mp3")
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                            "anullsrc=r=44100:cl=stereo", "-t", "0.2", "-c:a", "libmp3lame", p], check=True)
+            t = Track(p).load()
+            t.set("TITLE", f"Title {i}")
+            t.set("COMMENT", "ripped by someone")
+            t.save()
+            self.tracks.append(t)
+        self.w = self._window()
+        self.w.model.set_tracks(self.tracks)
+        self.w.view.select_tracks(self.tracks)
+        self.edit = self.w.panel.combos["COMMENT"].lineEdit()
+
+    def _on_disk(self):
+        return [Track(t.path).load().get("COMMENT") for t in self.tracks]
+
+    def _type_and_enter(self, text):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        self.edit.selectAll()
+        QTest.keyClicks(self.edit, text)
+        QTest.keyClick(self.edit, Qt.Key.Key_Return)
+        self.app.processEvents()
+
+    def test_the_typed_comment_is_written(self):
+        self._type_and_enter("Other singer")
+        self.assertEqual(self._on_disk(), [["Other singer"], ["Other singer"]])
+        self.assertEqual(self.w.panel.combos["COMMENT"].currentText(), "Other singer")
+        self.assertFalse(self.w.panel.dirty)
+
+    def test_it_survives_the_next_selection_change(self):
+        self._type_and_enter("Other singer")
+        self.w.view.select_tracks([self.tracks[0]])
+        self.w.view.select_tracks(self.tracks)
+        self.app.processEvents()
+        self.assertEqual(self._on_disk(), [["Other singer"], ["Other singer"]])
+
+    def test_enter_in_another_field_keeps_it(self):
+        self._type_and_enter("Other singer")
+        self.edit = self.w.panel.combos["ALBUM"].lineEdit()
+        self._type_and_enter("Album")
+        self.assertEqual(self._on_disk(), [["Other singer"], ["Other singer"]])
+
+    def test_comments_from_elsewhere_still_go_on_enter(self):
+        self.edit = self.w.panel.combos["ALBUM"].lineEdit()
+        self._type_and_enter("Album")
+        self.assertEqual(self._on_disk(), [[], []])
 
 
 class OptionTests(GuardedTests):

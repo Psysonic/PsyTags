@@ -105,6 +105,11 @@ QPushButton#StepChoice {
 }
 QPushButton#StepChoice:hover { background: $ACCENT; color: $ACCENT_TEXT; }
 QPushButton#StepChoice:disabled { background: transparent; color: $DISABLED; }
+QComboBox#StepSource {
+    background: $HOVER; color: $TEXT; border: 1px solid transparent; border-radius: 5px;
+    min-height: 18px; padding: 0 4px 0 6px; font-size: 11px;
+}
+QComboBox#StepSource:focus { border-color: $ACCENT; }
 QLabel#StepNumber {
     min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px;
     border: 1px solid $ACCENT; border-radius: 12px; color: $ACCENT; font-weight: 600;
