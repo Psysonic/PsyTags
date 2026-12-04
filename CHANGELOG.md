@@ -10,6 +10,10 @@ Every version has its own section. The section of the version in `psytags/__init
 - A right click on an album heading selects the album and opens the context menu.
 - A click into a field of the Tag Panel selects all of its text, so typing replaces it.
 
+### Changed
+
+- The README covers using PsyTags; running from source, tests, translations and releases moved to docs/development.md.
+
 ### Fixed
 
 - A cover fetched from one source in the context menu for files of several albums went into all of them. Now each album gets its own cover, as in the Cover step.
@@ -22,10 +26,6 @@ Every version has its own section. The section of the version in `psytags/__init
 - `psytags-cli mcp --read <folder>`: a read-only MCP server that lists albums, reads tags, finds issues and shows what the automatic run would do, without changing a file.
 - `psytags-cli mcp --live`: work in the open window, with a chip in the header and Disconnect; every step can be undone.
 - MCP tools to find out why an album is not found: ask MusicBrainz alone, search it with other words, read one edition, change tags, tag an album from a chosen edition, stop a running step.
-
-### Changed
-
-- The README covers using PsyTags; running from source, tests, translations and releases moved to docs/development.md.
 
 ### Removed
 
