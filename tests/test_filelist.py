@@ -126,13 +126,25 @@ class BandClickTests(unittest.TestCase):
         self.view.resize(600, 400)
         self.view._refresh_bands()
 
-    def _click_band(self, tracks, ctrl=False):
+    def _click_band(self, tracks, ctrl=False, right=False):
         from PySide6.QtCore import QPoint, Qt
         from PySide6.QtTest import QTest
         row = self.view.model().rows.index(tracks[0])
         y = self.view.rowViewportPosition(row) + 4
         mods = Qt.KeyboardModifier.ControlModifier if ctrl else Qt.KeyboardModifier.NoModifier
-        QTest.mouseClick(self.view.viewport(), Qt.MouseButton.LeftButton, mods, QPoint(40, y))
+        button = Qt.MouseButton.RightButton if right else Qt.MouseButton.LeftButton
+        QTest.mouseClick(self.view.viewport(), button, mods, QPoint(40, y))
+
+    def test_a_right_click_selects_the_album(self):
+        self.view.select_tracks([self.a[1]])
+        self._click_band(self.b, right=True)
+        self.assertEqual(self._selected(), self.b)
+
+    def test_a_right_click_on_a_selected_album_keeps_the_selection(self):
+        self._click_band(self.a)
+        self._click_band(self.b, ctrl=True)
+        self._click_band(self.b, right=True)
+        self.assertEqual(self._selected(), self.a + self.b)
 
     def _selected(self):
         return self.view.selected_tracks()

@@ -4,6 +4,17 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Added
+
+- The Cover step has a field for its source: all sources in their order, or exactly one, such as only Apple Music. The choice is kept.
+- A right click on an album heading selects the album and opens the context menu.
+- A click into a field of the Tag Panel selects all of its text, so typing replaces it.
+
+### Fixed
+
+- A cover fetched from one source in the context menu for files of several albums went into all of them. Now each album gets its own cover, as in the Cover step.
+- With "delete comments by default" switched on, a comment typed for several files was removed again: Enter saved twice, and the second save took the field's preset "< blank >". A comment you write yourself now stays, also through later saves and MusicBrainz imports.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
