@@ -425,6 +425,58 @@ class PlanAndAlignTests(unittest.TestCase):
         files = self._timed(["Two", "One"], [300.0, 200.0])
         self.assertEqual(albumauto.initial_align(files, album), [files[1], files[0]])
 
+    @staticmethod
+    def _cd_and_dvd():
+        # A CD with highlights beside the whole concert on DVD: most songs are on both media.
+        album = _album(["Opener", "Song A", "Song B", "Song C",
+                        "Intro", "Song A", "Song B", "Song C", "Song D", "Bonus"])
+        album.fields["DISCNUMBER"] = ["1/2"] * 4 + ["2/2"] * 6
+        album.per_track.add("DISCNUMBER")
+        album.lengths = ["1:35", "3:54", "3:50", "5:51", "4:25", "3:48", "4:09", "5:53", "6:20", "3:58"]
+        return album
+
+    def test_titles_on_two_media_keep_the_files_together(self):
+        album = self._cd_and_dvd()
+        files = self._timed(["Song A", "Song B", "Song C", "Song D", "Bonus"], [234.0, 230.0, 351.0, 380.0, 240.0])
+        got = albumauto.prealign(files, album)
+        self.assertEqual(got[5:10], files)            # all on the DVD, the medium where most fit
+        self.assertEqual(got[:5], [None] * 5)
+
+    def test_a_song_only_on_the_cd_still_goes_there(self):
+        album = self._cd_and_dvd()
+        files = self._timed(["Opener", "Song A", "Song D", "Bonus"], [178.0, 234.0, 380.0, 240.0])
+        got = albumauto.prealign(files, album)
+        self.assertIs(got[0], files[0])
+        self.assertIs(got[5], files[1])                # three of the files are on the DVD, two on the CD
+        self.assertIs(got[8], files[2])
+        self.assertIs(got[9], files[3])
+
+    def test_with_as_many_on_each_medium_the_first_one_wins(self):
+        album = self._cd_and_dvd()
+        files = self._timed(["Opener", "Song A", "Song D"], [178.0, 234.0, 380.0])
+        got = albumauto.prealign(files, album)
+        self.assertEqual([got[0], got[1], got[8]], files)
+
+    def test_by_length_leaves_a_live_recording_on_its_titles(self):
+        # Every length is a few seconds off; "Song A" (3:54) has exactly the length of "Song A"
+        # on the CD and "Song B" (3:50) that of "Song B" on the CD, but the files are one concert.
+        album = self._cd_and_dvd()
+        files = self._timed(["Song A", "Song B", "Song C", "Song D", "Bonus"], [234.0, 230.0, 351.0, 380.0, 240.0])
+        self.assertEqual(albumauto.align_by_length(files, album), albumauto.prealign(files, album))
+
+    def test_by_length_moves_a_file_only_for_a_clear_gain(self):
+        album = _album(["One", "Two"])
+        album.lengths = ["3:00", "3:06"]
+        files = self._timed(["One", "Other"], [186.0, 100.0])     # 6 s closer to "Two": not enough
+        self.assertIs(albumauto.align_by_length(files, album)[0], files[0])
+
+    def test_titles_on_several_discs_without_repeats_are_matched_as_one(self):
+        album = _album(["One", "Two", "Three", "Four"])
+        album.fields["DISCNUMBER"] = ["1/2", "1/2", "2/2", "2/2"]
+        album.per_track.add("DISCNUMBER")
+        files = self._timed(["Four", "One", "Three"], [0, 0, 0])
+        self.assertEqual(albumauto.prealign(files, album), [files[1], None, files[2], files[0]])
+
     def test_plan_respects_disabled_fields(self):
         a, b = _track("a.mp3", "One"), _track("b.mp3", "Two")
         album = _album(["One", "Two"])

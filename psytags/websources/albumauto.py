@@ -1,6 +1,7 @@
 """Automatic album choice from a tag source: candidates, lookups, and what gets written."""
 from __future__ import annotations
 
+import itertools
 import os
 import re
 from dataclasses import dataclass, field
@@ -303,24 +304,46 @@ def plan_for(match: Match, disabled: set[str]) -> list[tuple[object, dict[str, s
     return out
 
 
+def _media(album: Album) -> list[list[int]]:
+    """The track indexes of each medium (disc), in the order of the release."""
+    groups: dict[str, list[int]] = {}
+    for i in range(album.tracks):
+        groups.setdefault(album.value("DISCNUMBER", i).split("/")[0], []).append(i)
+    return list(groups.values())
+
+
+def _title_hits(infos: list, album: Album, indexes: list[int]) -> list[tuple[int, int]]:
+    """(file index, track index) of the files whose titles fit a track among ``indexes``."""
+    return [(f, indexes[t]) for f, t, s in albummatch.align(infos, _release_of(album, indexes))
+            if s >= albummatch.THRESHOLD]
+
+
+def _title_pairs(tracks: list, album: Album) -> dict[int, int]:
+    """file index -> track index by title. When the same songs are on several media (a CD with
+    the highlights beside the whole concert on DVD), the files are one recording: they go to
+    the medium where most of them fit, and only the rest looks at the other media."""
+    infos = file_infos(tracks)
+    media = _media(album)
+    titles = [{albummatch.norm(album.value("TITLE", i)) for i in m} for m in media]
+    repeated = any(a & b for a, b in itertools.combinations(titles, 2))
+    if not repeated:
+        media = [list(range(album.tracks))]
+    else:
+        media.sort(key=lambda m: -len(_title_hits(infos, album, m)))     # stable: equal ones keep their order
+    pairs: dict[int, int] = {}
+    for m in media:
+        free = [f for f in range(len(infos)) if f not in pairs]
+        if not free:
+            break
+        for f, t in _title_hits([infos[f] for f in free], album, m):
+            pairs[free[f]] = t
+    return pairs
+
+
 def prealign(tracks: list, album: Album) -> list:
     """Files in the order of the source's tracks, as far as the titles tell; the rest fills the
     free slots, and what is left over stands behind the last track."""
-    n = max(album.tracks, 1)
-    infos = file_infos(tracks)
-    release = Release(None, [album.value("TITLE", i) for i in range(album.tracks)],
-                      [albummatch.seconds(v) for v in album.lengths[:album.tracks]])
-    slots: list = [None] * n
-    placed: set[int] = set()
-    for f, t, s in albummatch.align(infos, release):
-        if s >= albummatch.THRESHOLD:
-            slots[t] = tracks[f]
-            placed.add(f)
-    rest = [t for i, t in enumerate(tracks) if i not in placed]
-    for i in range(n):
-        if slots[i] is None and rest:
-            slots[i] = rest.pop(0)
-    return slots + rest
+    return _slots(tracks, max(album.tracks, 1), _title_pairs(tracks, album))
 
 
 _NO_PAIR = 1e6
@@ -394,12 +417,42 @@ def _slots(tracks: list, n: int, pairs: dict[int, int]) -> list:
     return slots + rest
 
 
+# Seconds a file must gain to leave the track of its title for another one: a live recording
+# runs a few seconds off everywhere, a shifted name puts a file on a different song.
+SHIFT_GAIN = 10.0
+
+
 def align_by_length(tracks: list, album: Album, max_gap: float = 3.0) -> list:
-    """Files in the order of the source's tracks by their playing time alone, for files whose
-    names do not fit their sound (see ``_length_pairs``); files without a length within
-    ``max_gap`` seconds fill the free slots in their order."""
+    """Files in the order of the source's tracks by their playing time, for files whose names do
+    not fit their sound. A file whose title fits a track leaves it only for a track within
+    ``max_gap`` seconds that is ``SHIFT_GAIN`` seconds closer, and only on the same medium when
+    the release has the same songs on several; a file without a fitting title goes to the
+    closest length. The smallest total difference wins; files without any pair fill the free
+    slots in their order."""
     tracks = [t for t in tracks if t is not None]
-    return _slots(tracks, max(album.tracks, 1), _length_pairs(tracks, album, max_gap))
+    infos = file_infos(tracks)
+    by_title = _title_pairs(tracks, album)
+    media = _media(album)
+    medium_of = {t: n for n, m in enumerate(media) for t in m}
+    titles = [{albummatch.norm(album.value("TITLE", i)) for i in m} for m in media]
+    repeated = any(a & b for a, b in itertools.combinations(titles, 2))
+    names = [albummatch.variants(album.value("TITLE", i)) for i in range(album.tracks)]
+    lengths = [albummatch.seconds(album.lengths[t]) if t < len(album.lengths) else None
+               for t in range(album.tracks)]
+    size = max(len(infos), album.tracks)
+    cost = [[_NO_PAIR] * size for _ in range(size)]
+    for f, info in enumerate(infos):
+        own = by_title.get(f)
+        for t, have in enumerate(lengths):
+            gap = abs(have - info.length) if have and info.length else None
+            if t == own:
+                cost[f][t] = gap or 0.0
+            elif gap is not None and gap <= max_gap                     and (own is None or not repeated or medium_of[t] == medium_of[own]):
+                cost[f][t] = (gap + (SHIFT_GAIN if own is not None else 0.0)
+                              + albummatch.MIN_LENGTH_MARGIN * (1 - albummatch.similarity(info.titles, names[t]))
+                              + 0.001 * abs(f - t))
+    pairs = {f: t for f, t in enumerate(_assign(cost)) if f < len(infos) and cost[f][t] < _NO_PAIR}
+    return _slots(tracks, max(album.tracks, 1), pairs)
 
 
 def initial_align(tracks: list, album: Album, max_gap: float = 3.0) -> list:

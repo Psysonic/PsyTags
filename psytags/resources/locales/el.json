@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "Το αρχείο είναι ανοιχτό σε άλλο πρόγραμμα. Κλείστε το και δοκιμάστε ξανά.",
+  "The file no longer exists.": "Το αρχείο δεν υπάρχει πια.",
+  "No access: the file is read-only, or you lack the rights for the folder.": "Δεν υπάρχει πρόσβαση: το αρχείο είναι μόνο για ανάγνωση ή δεν έχετε δικαιώματα για τον φάκελο.",
+  "The drive is full.": "Ο δίσκος είναι γεμάτος.",
+  "The new name is too long.": "Το νέο όνομα είναι πολύ μεγάλο.",
+  "A file with this name already exists: {1}": "Υπάρχει ήδη αρχείο με αυτό το όνομα: {1}",
   "All in order": "Όλες με τη σειρά",
   "Cover source": "Πηγή εξωφύλλων",
   "&Add cover...": "&Προσθήκη εξωφύλλου...",

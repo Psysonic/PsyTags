@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "Файлът е отворен в друга програма. Затворете я и опитайте отново.",
+  "The file no longer exists.": "Файлът вече не съществува.",
+  "No access: the file is read-only, or you lack the rights for the folder.": "Няма достъп: файлът е само за четене или нямате права за папката.",
+  "The drive is full.": "Дискът е пълен.",
+  "The new name is too long.": "Новото име е твърде дълго.",
+  "A file with this name already exists: {1}": "Файл с това име вече съществува: {1}",
   "All in order": "Всички поред",
   "Cover source": "Източник на обложки",
   "&Add cover...": "&Добавяне на обложка...",

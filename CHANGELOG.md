@@ -4,11 +4,18 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Fixed
+
+- MusicBrainz found nothing for names with query characters inside, such as "P!nk": the search dropped them and asked for "Pnk". They are now kept and escaped.
+- Check the assignment: with a CD beside a DVD of the same concert, the files were spread over both, and "By length" moved them to other songs of a similar length. The files now stay together on the medium most of them fit, and "By length" keeps a file on its title unless another track fits its length clearly better.
+- The help page on covers named Apple Music as a built-in source; it comes from a plugin.
+- Renaming a file that another program held could leave it twice: in the old folder and as a copy under the new name. The file now stays where it is. Errors when renaming say in plain words what went wrong (the file is open in another program, the name is taken, no access, the drive is full) instead of an error code and two paths.
+
 ## [1.2.0] - 2026-12-04
 
 ### Added
 
-- The Cover step has a field for its source: all sources in their order, or exactly one, such as only Apple Music. The choice is kept.
+- The Cover step has a field for its source: all sources in their order, or exactly one, such as only the Cover Art Archive or a source from a plugin. The choice is kept.
 - A right click on an album heading selects the album and opens the context menu.
 - A click into a field of the Tag Panel selects all of its text, so typing replaces it.
 

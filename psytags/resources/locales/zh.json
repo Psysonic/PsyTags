@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "该文件正在另一个程序中打开。请关闭该程序后重试。",
+  "The file no longer exists.": "该文件已不存在。",
+  "No access: the file is read-only, or you lack the rights for the folder.": "无法访问：文件为只读，或您没有该文件夹的权限。",
+  "The drive is full.": "驱动器已满。",
+  "The new name is too long.": "新名称太长。",
+  "A file with this name already exists: {1}": "已存在同名文件：{1}",
   "All in order": "全部按顺序",
   "Cover source": "封面来源",
   "&Add cover...": "添加封面(&A)...",

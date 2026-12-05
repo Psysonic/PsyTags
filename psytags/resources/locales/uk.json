@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "Файл відкрито в іншій програмі. Закрийте її та спробуйте ще раз.",
+  "The file no longer exists.": "Файлу більше немає.",
+  "No access: the file is read-only, or you lack the rights for the folder.": "Немає доступу: файл лише для читання, або у вас немає прав на теку.",
+  "The drive is full.": "Диск заповнений.",
+  "The new name is too long.": "Нова назва задовга.",
+  "A file with this name already exists: {1}": "Файл із такою назвою вже існує: {1}",
   "All in order": "Усі по черзі",
   "Cover source": "Джерело обкладинок",
   "&Add cover...": "&Додати обкладинку...",

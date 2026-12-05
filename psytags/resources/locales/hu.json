@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "A fájl meg van nyitva egy másik programban. Zárja be, és próbálja újra.",
+  "The file no longer exists.": "A fájl már nem létezik.",
+  "No access: the file is read-only, or you lack the rights for the folder.": "Nincs hozzáférés: a fájl írásvédett, vagy nincs jogosultsága a mappához.",
+  "The drive is full.": "A meghajtó megtelt.",
+  "The new name is too long.": "Az új név túl hosszú.",
+  "A file with this name already exists: {1}": "Már létezik ilyen nevű fájl: {1}",
   "All in order": "Mind sorrendben",
   "Cover source": "Borítóforrás",
   "&Add cover...": "Borító &hozzáadása...",

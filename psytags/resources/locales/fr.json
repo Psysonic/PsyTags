@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "Le fichier est ouvert dans un autre programme. Fermez-le et réessayez.",
+  "The file no longer exists.": "Le fichier n'existe plus.",
+  "No access: the file is read-only, or you lack the rights for the folder.": "Pas d'accès : le fichier est en lecture seule, ou vous n'avez pas les droits sur le dossier.",
+  "The drive is full.": "Le disque est plein.",
+  "The new name is too long.": "Le nouveau nom est trop long.",
+  "A file with this name already exists: {1}": "Un fichier portant ce nom existe déjà : {1}",
   "All in order": "Toutes dans l'ordre",
   "Cover source": "Source des pochettes",
   "&Add cover...": "&Ajouter une pochette...",

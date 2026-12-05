@@ -19,6 +19,12 @@ EN_MORE: dict[str, str] = {
     "Bilder (*.jpg *.jpeg *.png *.bmp *.gif *.webp)": "Images (*.jpg *.jpeg *.png *.bmp *.gif *.webp)",
     "Quelle: {1}": "Source: {1}",
     "Alle der Reihe nach": "All in order", "Cover-Quelle": "Cover source",
+    "Eine Datei mit diesem Namen gibt es schon: {1}": "A file with this name already exists: {1}",
+    "Die Datei ist gerade in einem anderen Programm geöffnet. Schließen Sie es und versuchen Sie es noch einmal.": "The file is open in another program. Close it and try again.",
+    "Die Datei gibt es nicht mehr.": "The file no longer exists.",
+    "Kein Zugriff: Die Datei ist schreibgeschützt, oder Ihnen fehlen die Rechte für den Ordner.": "No access: the file is read-only, or you lack the rights for the folder.",
+    "Auf dem Laufwerk ist kein Platz mehr.": "The drive is full.",
+    "Der neue Name ist zu lang.": "The new name is too long.",
 
     # export, extended tags, find, playlists
     "Wert:": "Value:", 
