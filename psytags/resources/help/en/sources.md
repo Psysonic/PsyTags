@@ -26,7 +26,7 @@ The same rules apply to Discogs, and all track lengths must be known as well. On
 
 **Search MusicBrainz** (Ctrl+I) or **Search manually → Discogs …** in the right-click menu open the search form. Then you choose from the results.
 
-In the window **Check the assignment**, the tracks of the source are on the left and your files on the right. Move files into the right row by drag and drop or with Alt+↑/↓; several selected files move together and stay selected. Rows marked in yellow differ by more than 3 seconds. When every file finds a track of its length, the window places them by playing time from the start. If the file names do not fit the sound, **By length** matches the files by their playing time; **By title** matches them by their titles again. On the left you choose which fields are written.
+In the window **Check the assignment**, the tracks of the source are on the left and your files on the right. Move files into the right row by drag and drop or with Alt+↑/↓; several selected files move together and stay selected. Rows marked in yellow differ by more than 3 seconds. When every file finds a track of its length, the window places them by playing time from the start. If the file names do not fit the sound, **By length** matches the files by their playing time; A file whose title fits leaves its track only when another one fits its length clearly better. **By title** matches them by their titles again. When the same songs are on several media, such as a CD and a DVD, the files stay together on the medium most of them fit. On the left you choose which fields are written.
 
 **Search MusicBrainz (Quick)** (Ctrl+Shift+I) skips the search form.
 

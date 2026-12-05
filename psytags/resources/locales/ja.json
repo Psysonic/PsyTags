@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "ファイルが別のプログラムで開かれています。閉じてからもう一度お試しください。",
+  "The file no longer exists.": "ファイルはもう存在しません。",
+  "No access: the file is read-only, or you lack the rights for the folder.": "アクセスできません: ファイルが読み取り専用か、フォルダーへの権限がありません。",
+  "The drive is full.": "ドライブの空き容量がありません。",
+  "The new name is too long.": "新しい名前が長すぎます。",
+  "A file with this name already exists: {1}": "同じ名前のファイルが既にあります: {1}",
   "All in order": "すべて順番に",
   "Cover source": "カバーのソース",
   "&Add cover...": "カバーを追加(&A)...",

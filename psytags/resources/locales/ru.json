@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "Файл открыт в другой программе. Закройте её и попробуйте снова.",
+  "The file no longer exists.": "Файла больше нет.",
+  "No access: the file is read-only, or you lack the rights for the folder.": "Нет доступа: файл только для чтения, или у вас нет прав на папку.",
+  "The drive is full.": "Диск заполнен.",
+  "The new name is too long.": "Новое имя слишком длинное.",
+  "A file with this name already exists: {1}": "Файл с таким именем уже существует: {1}",
   "All in order": "Все по порядку",
   "Cover source": "Источник обложек",
   "&Add cover...": "&Добавить обложку...",

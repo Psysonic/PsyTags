@@ -9,7 +9,7 @@ Under **Options → Automatic → Cover** you switch sources on and off and drag
 ## How to get covers
 
 - In the automatic run this is a step of its own.
-- **Cover** in the bar at the top fetches the covers of the selected albums. In the field below it you choose the source: **All in order** or exactly one, such as only Apple Music. The choice is kept.
+- **Cover** in the bar at the top fetches the covers of the selected albums. In the field below it you choose the source: **All in order** or exactly one, such as only the Cover Art Archive or a source from a plugin. The choice is kept.
 - A right click on the cover in the Tag Panel offers **Load cover from …** for each source. If no match is certain, you pick from the list.
 - The same entries are in the right-click menu of the file list under **Fetch cover**, plus **All sources in order**. With several albums selected, each one gets its own cover.
 

@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "Het bestand is geopend in een ander programma. Sluit het en probeer het opnieuw.",
+  "The file no longer exists.": "Het bestand bestaat niet meer.",
+  "No access: the file is read-only, or you lack the rights for the folder.": "Geen toegang: het bestand is alleen-lezen, of u hebt geen rechten voor de map.",
+  "The drive is full.": "Het station is vol.",
+  "The new name is too long.": "De nieuwe naam is te lang.",
+  "A file with this name already exists: {1}": "Er bestaat al een bestand met deze naam: {1}",
   "All in order": "Alle op volgorde",
   "Cover source": "Hoesbron",
   "&Add cover...": "Hoes &toevoegen...",

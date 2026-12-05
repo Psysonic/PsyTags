@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "Filen er åpen i et annet program. Lukk det og prøv igjen.",
+  "The file no longer exists.": "Filen finnes ikke lenger.",
+  "No access: the file is read-only, or you lack the rights for the folder.": "Ingen tilgang: filen er skrivebeskyttet, eller du mangler rettigheter til mappen.",
+  "The drive is full.": "Stasjonen er full.",
+  "The new name is too long.": "Det nye navnet er for langt.",
+  "A file with this name already exists: {1}": "Det finnes allerede en fil med dette navnet: {1}",
   "All in order": "Alle i rekkefølge",
   "Cover source": "Omslagskilde",
   "&Add cover...": "&Legg til omslag...",

@@ -1,4 +1,10 @@
 {
+  "The file is open in another program. Close it and try again.": "Fișierul este deschis în alt program. Închideți-l și încercați din nou.",
+  "The file no longer exists.": "Fișierul nu mai există.",
+  "No access: the file is read-only, or you lack the rights for the folder.": "Fără acces: fișierul este doar în citire sau nu aveți drepturi pentru dosar.",
+  "The drive is full.": "Unitatea este plină.",
+  "The new name is too long.": "Noul nume este prea lung.",
+  "A file with this name already exists: {1}": "Există deja un fișier cu acest nume: {1}",
   "All in order": "Toate pe rând",
   "Cover source": "Sursa copertelor",
   "&Add cover...": "&Adaugă copertă...",

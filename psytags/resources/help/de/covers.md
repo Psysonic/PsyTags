@@ -9,7 +9,7 @@ Unter **Optionen → Automatik → Cover** schalten Sie Quellen ein und aus und 
 ## So holen Sie Cover
 
 - Beim automatischen Lauf ist das ein eigener Schritt.
-- **Cover** in der Leiste oben holt die Cover der markierten Alben. Im Feld darunter wählen Sie die Quelle: **Alle der Reihe nach** oder genau eine, etwa nur Apple Music. Die Wahl bleibt gespeichert.
+- **Cover** in der Leiste oben holt die Cover der markierten Alben. Im Feld darunter wählen Sie die Quelle: **Alle der Reihe nach** oder genau eine, etwa nur das Cover Art Archive oder eine Quelle aus einem Plugin. Die Wahl bleibt gespeichert.
 - Ein Rechtsklick auf das Cover im Tag-Panel bietet **Cover von … laden** für jede Quelle an. Ist kein Treffer sicher, wählen Sie aus der Liste.
 - Dieselben Einträge stehen im Rechtsklick-Menü der Dateiliste unter **Cover holen**, dazu **Alle Quellen der Reihe nach**. Sind mehrere Alben markiert, bekommt jedes sein eigenes Cover.
 
