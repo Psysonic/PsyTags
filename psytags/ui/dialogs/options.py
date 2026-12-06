@@ -153,6 +153,10 @@ class PanelDialog(_ListEditor):
         self.form.addRow(tr("Name:"), self.name)
         self.form.addRow(tr("Feld:"), self.value)
         self.form.addRow(tr("Größe:"), self.size)
+        from .. import statusbox
+        self.status_box = QCheckBox(tr("Statusmeldungen als Kasten im Tag-Panel zeigen"))
+        self.status_box.setChecked(statusbox.enabled(config.settings()))
+        self.form.addRow(self.status_box)
         self.name.textEdited.connect(self._store)
         self.value.editTextChanged.connect(self._store)
         self.size.currentIndexChanged.connect(self._store)
@@ -376,7 +380,7 @@ class OptionsDialog(QDialog):
     STEPS = ("moods", "musicbrainz", "numbers", "cover", "genres")
     # where every part lives; callers may open the dialog at any of them
     SECTION_PAGE = {**{s: "automatic" for s in STEPS}, "tagsources": "sources", "discogs": "sources",
-                    "lastfm": "sources", "plugins": "sources", "files": "files", "program": "program"}
+                    "lastfm": "sources", "plugins": "sources", "files": "files", "program": "program", "updates": "program"}
 
     def __init__(self, opts: Options, parent=None, section: str = ""):
         super().__init__(parent)
@@ -724,6 +728,24 @@ class OptionsDialog(QDialog):
         self.theme = self._segmented((("Mocha, " + tr("dunkel"), "mocha"), ("Latte, " + tr("hell"), "latte")), o.theme, "mocha")
         self.theme.as_swatches([theme.MOCHA, theme.LATTE])
         area.addWidget(self.theme, 0, Qt.AlignmentFlag.AlignLeft)
+        area, _ = self._card(column, "updates", tr("Updates"), tr("Neue Versionen von GitHub"))
+        self.update_check = self._switch(area, tr("Beim Start nach neuen Versionen suchen (höchstens einmal am Tag)"),
+                                         o.update_check)
+        row = QHBoxLayout()
+        self.update_state = QLabel(update_state_text())
+        self.update_state.setObjectName("DialogSubtitle")
+        self.update_state.setWordWrap(True)
+        check_now = QPushButton(tr("Jetzt suchen"))
+        check_now.clicked.connect(self._check_updates_now)
+        row.addWidget(self.update_state, 1)
+        row.addWidget(check_now)
+        area.addLayout(row)
+
+    def _check_updates_now(self) -> None:
+        from . import update
+        self._update_job = update.check(self, True)
+        self.update_state.setText(tr("Wird gesucht…"))
+        self._update_job.sig.done.connect(lambda *_: self.update_state.setText(update_state_text()))
 
     def move_cover_source(self, step: int) -> None:
         self.cover_list.move(step)
@@ -763,6 +785,7 @@ class OptionsDialog(QDialog):
         o = self.opts
         o.language = self.lang.currentData()
         o.theme = self.theme.currentData()
+        o.update_check = self.update_check.isChecked()
         o.save_on_selection_change = self.autosave.isChecked()
         o.keep_mtime = self.keep_mtime.isChecked()
         o.subfolders = self.subfolders.isChecked()
@@ -786,3 +809,23 @@ def _cover_min_size() -> int:
         return int(config.settings().value("tagsources/cover_min_size", 1000))
     except (TypeError, ValueError):
         return 1000
+
+
+def update_state_text(now: float | None = None) -> str:
+    """"Zuletzt gesucht: …" in the words and date format of the chosen language."""
+    import time
+    from PySide6.QtCore import QDateTime, QLocale
+    from ... import __version__
+    from ...i18n import language
+    from ...update import schedule
+    last = schedule.last_check()
+    if not last:
+        return tr("Noch nie gesucht · Version {1}", __version__)
+    now = time.time() if now is None else now
+    locale = QLocale(language())
+    then = QDateTime.fromSecsSinceEpoch(int(last))
+    if then.date() == QDateTime.fromSecsSinceEpoch(int(now)).date():
+        when = tr("heute, {1}", locale.toString(then.time(), QLocale.FormatType.ShortFormat))
+    else:
+        when = locale.toString(then.date(), QLocale.FormatType.ShortFormat)
+    return tr("Zuletzt gesucht: {1} · Version {2}", when, __version__)

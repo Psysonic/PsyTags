@@ -74,3 +74,16 @@ Name: "{autodesktop}\PsyTags"; Filename: "{app}\PsyTags.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\PsyTags.exe"; Description: "{cm:LaunchProgram,PsyTags}"; Flags: nowait postinstall skipifsilent
+; PsyTags updating itself runs this setup silently with /RELAUNCH: start the new version afterwards.
+Filename: "{app}\PsyTags.exe"; Flags: nowait; Check: WantsRelaunch
+
+[Code]
+function WantsRelaunch: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/RELAUNCH') = 0 then
+      Result := True;
+end;

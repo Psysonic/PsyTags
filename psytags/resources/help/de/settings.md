@@ -16,10 +16,16 @@
 |---|---|
 | Konten und Quellen | Reihenfolge der Tag-Quellen, Discogs-Token, Last.fm-API-Key, [Cover-Plugins](help:plugins) |
 | Dateien | ID3-Version für MP3, zusätzliches ID3v1, Unterordner einlesen, automatisch speichern beim Wechsel der Auswahl, Änderungsdatum der Dateien nicht anfassen |
-| Programm | Sprache und Design, sie gelten sofort |
+| Programm | Sprache und Design, sie gelten sofort; Updates |
 
 Ist **Vorhandene Cover ersetzen** aus, behalten Alben, die schon ein Cover haben, ihr Cover. Ein Cover, das Sie von Hand holen, ersetzt das alte immer.
 
 Hinter dem Last.fm- und dem Discogs-Feld zeigt ein grüner Haken, dass der Server den Schlüssel annimmt. Ein rotes Kreuz heißt: nicht angenommen, oder der Server ist gerade nicht erreichbar.
 
 **Einstellungsordner öffnen** im Menü ≡ zeigt, wo PsyTags seine Einstellungen speichert.
+
+## Updates
+
+PsyTags fragt beim Start höchstens einmal am Tag bei GitHub nach einer neuen Version; Entwürfe und Vorabversionen zählen nicht. Gibt es eine, zeigt ein Fenster, was neu ist. **Jetzt aktualisieren** lädt die Datei, vergleicht sie mit der Prüfsumme, die GitHub zum Release nennt, und startet PsyTags danach neu; ungespeicherte Tags werden vorher abgefragt. Unter Windows installiert sich das Setup ohne Fenster, unter macOS ersetzt sich PsyTags an seinem Ort, ein AppImage ersetzt seine Datei. Pakete (deb, rpm) aktualisiert die Paketverwaltung, das Fenster zeigt dafür den Weg zum Release.
+
+**Version überspringen** meldet genau diese Version nicht mehr, **Später** fragt am nächsten Tag wieder. Ohne Internet bleibt PsyTags still. Unter Optionen → Programm lässt sich die Suche beim Start abschalten; **Jetzt suchen** dort und **Nach Updates suchen…** im Menü ≡ fragen sofort.
