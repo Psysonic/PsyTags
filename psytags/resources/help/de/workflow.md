@@ -14,7 +14,7 @@ Für jedes Album der Liste, in dieser Reihenfolge:
 | Schritt | Was passiert |
 |---|---|
 | [Moods](help:moods) | Jeder Song wird aus dem Audio analysiert. |
-| [MusicBrainz](help:sources) | Das passende Release wird gesucht und die Tags werden geschrieben. Bleibt es offen, wird Discogs gefragt, wenn ein Token eingetragen ist. |
+| [Tags](help:sources) | Das passende Release wird gesucht und die Tags werden geschrieben. Die Quellen werden der Reihe nach gefragt, ab Werk erst MusicBrainz, dann Discogs, wenn ein Token eingetragen ist. Das Auswahlfeld im Schritt bestimmt, welche Quelle zuerst gefragt wird. |
 | [Nummern](help:numbers) | Track- und Discnummern werden geschrieben. |
 | [Cover](help:covers) | Die Cover-Quellen werden der Reihe nach gefragt. |
 | [Genres](help:genres) | Last.fm liefert die Genres. |
@@ -29,6 +29,6 @@ Während des Laufs kann das Fenster im Hintergrund bleiben. Ein Lauf lässt sich
 
 Jeder Schritt lässt sich auch allein ausführen, über die Leiste oben oder die [Tastaturkürzel](help:shortcuts). **Auswahl** nimmt die markierten Dateien, **Alle** jedes Album der Liste, etwa um nur fehlende Cover nachzuholen.
 
-**Alle** bei **MusicBrainz** überspringt Alben, die schon eine MusicBrainz-Album-ID haben, und analysiert keine Moods. Wie beim automatischen Lauf werden nur eindeutige Treffer getaggt, danach zeigt die Übersicht das Ergebnis.
+**Alle** bei **Tags** lässt nur Alben aus, die in dieser Sitzung schon gelaufen sind; nach einem Neustart sind wieder alle dran. Haben Alben schon Tags aus MusicBrainz oder Discogs, fragt PsyTags vorher, ob sie neu abgerufen werden sollen. Moods analysiert dieser Schritt nicht. Wie beim automatischen Lauf werden nur eindeutige Treffer getaggt, danach zeigt die Übersicht das Ergebnis.
 
 In der Dateiliste zeigt jede Album-Zeile rechts den Stand von Album, Cover, Genres und Moods. Ein gelbes **Discogs** heißt: getaggt, aber von dort statt von MusicBrainz.

@@ -258,8 +258,8 @@ class CoverView(QFrame):
         m = QMenu(self)
         has = self._img is not None
         for key, text, enabled in (
-                ("add", tr("Cover hinzu&fügen..."), True),
-                ("replace", tr("Cover er&setzen..."), has or self.varies),
+                ("add", tr("Cover hinzu&fügen…"), True),
+                ("replace", tr("Cover er&setzen…"), has or self.varies),
                 ("remove", tr("Cover entfe&rnen"), has or self.varies),
                 ("preview", tr("Cover ansehen"), has)):
             a = m.addAction(text)

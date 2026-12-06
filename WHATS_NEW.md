@@ -1,0 +1,41 @@
+# What's New
+
+The highlights of each version for people who use PsyTags, ordered by how much they change daily work. The technical details are in [CHANGELOG.md](CHANGELOG.md). The section of a version is written when the release is prepared; PsyTags shows it after an update and attaches it to the release as `whats-new.md`.
+
+## [Unreleased]
+
+## [1.3.0] - 2026-12-06
+
+PsyTags now keeps itself up to date, and you decide which tag source it asks first.
+
+### PsyTags updates itself
+
+When a new version is out, PsyTags tells you at start and shows what is new in it.
+
+- "Update now" downloads the new version, checks it and restarts PsyTags.
+- "Skip this version" and "Later" leave everything as it is.
+- "Check for updates…" in the ≡ menu asks at once; the check can be switched off under Options → Program.
+
+### Choose which tag source comes first
+
+Under Options → Accounts and sources → Tag sources you set the order of MusicBrainz and Discogs. The automatic run asks them from top to bottom, so Discogs can come first and MusicBrainz step in when it finds nothing certain. The Tags step shows the source asked first and lets you change it there.
+
+### What's new after an update
+
+After an update a small "New in …" note at the top right opens this overview, with the highlights and the full changelog. "What's new…" in the ≡ menu opens it at any time.
+
+### Improvements
+
+- In a narrow window the step bar wraps into rows instead of hiding its labels.
+- "Tags for all albums" asks whether albums that already have tags from a database should be fetched again or skipped.
+- When the first source cannot tag an album and the second one does, the summary still offers the first source for it.
+
+### Fixes
+
+- Names with characters such as "!" are found again on MusicBrainz and Discogs.
+- A CD and a DVD of the same concert in one folder: the files now stay together on the medium they fit, and "By length" no longer moves them to other songs of a similar length.
+- Renaming a file that another program has open no longer leaves a copy behind; the message says what went wrong.
+- Errors from MusicBrainz or Discogs appear in plain words instead of codes.
+- When every edition has more tracks than there are files, the summary says so and asks whether a file is missing.
+- Yes, No and Cancel in message boxes follow the language of the app.
+

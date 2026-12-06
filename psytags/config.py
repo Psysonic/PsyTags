@@ -126,13 +126,13 @@ class PanelField:
 
 
 DEFAULT_COLUMNS = [
-    Column("Dateiname", "%_filename_ext%", "%_filename%", "%_filename_ext%", 289),
+    Column("Dateiname", "%_filename_ext%", "%_filename%", "%_filename_ext%", 260),
     Column("Pfad", "%_folderpath%", width=165, enabled=False),
     Column("Tag", "%_tag_read%[ (%_tag%)]", width=217, enabled=False),
-    Column("Titel", "$meta_sep(title,\\\\)", field="%title%", width=256),
-    Column("Interpret", "$meta_sep(artist,\\\\)", field="%artist%", width=262),
-    Column("Album-Interpret", "$meta_sep(albumartist,\\\\)", field="%albumartist%", width=386),
-    Column("Album", "$meta_sep(album,\\\\)", field="%album%", width=377),
+    Column("Titel", "$meta_sep(title,\\\\)", field="%title%", width=240),
+    Column("Interpret", "$meta_sep(artist,\\\\)", field="%artist%", width=220),
+    Column("Album-Interpret", "$meta_sep(albumartist,\\\\)", field="%albumartist%", width=240),
+    Column("Album", "$meta_sep(album,\\\\)", field="%album%", width=280),
     Column("Track", "%track%", "$num(%track%,3)", "%track%", 150, True),
     Column("Disc-Nummer", "%discnumber%", "$num(%discnumber%,3)", "%discnumber%", 150, True),
     Column("Jahr", "%year%", field="%year%", width=150),
@@ -286,6 +286,8 @@ class Options:
     alt_row_colors: bool = True
     language: str = ""                # empty: the language of the system
     theme: str = "mocha"
+    update_check: bool = True         # ask GitHub at start, at most once a day
+    whatsnew_hint: bool = True        # the chip "New in …" after an update
     extensions: list[str] = field(default_factory=list)
 
     @classmethod

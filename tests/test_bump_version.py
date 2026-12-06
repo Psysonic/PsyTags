@@ -88,3 +88,44 @@ class BumpVersionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+WHATS_NEW = """# What's New
+
+Intro.
+
+## [Unreleased]
+
+## Highlights
+
+### Self-update
+
+- PsyTags updates itself.
+
+## [1.2.0] - 2026-01-02
+
+- old highlight
+"""
+
+
+class WhatsNewBumpTests(unittest.TestCase):
+    def test_unreleased_highlights_become_the_section(self):
+        text = bump_version.release_whats_new(WHATS_NEW, "1.3.0", "2026-12-12")
+        self.assertIn("## [Unreleased]\n\n## [1.3.0] - 2026-12-12\n\n## Highlights", text)
+        self.assertIn("## [1.2.0] - 2026-01-02", text)
+
+    def test_empty_unreleased_stays_without_error(self):
+        empty = "# What's New\n\n## [Unreleased]\n"
+        self.assertEqual(bump_version.release_whats_new(empty, "1.3.0", "2026-12-12"), empty)
+
+    def test_existing_section_is_left_alone(self):
+        text = bump_version.release_whats_new(WHATS_NEW, "1.2.0", "2026-12-12")
+        self.assertEqual(text, WHATS_NEW)
+
+    def test_main_gets_the_released_section(self):
+        released = bump_version.release_whats_new(WHATS_NEW, "1.3.0", "2026-12-12")
+        main = bump_version.sync_whats_new(WHATS_NEW, released, "1.3.0")
+        unreleased, _, rest = main.partition("## [1.3.0] - 2026-12-12")
+        self.assertTrue(unreleased.rstrip().endswith("## [Unreleased]"))
+        self.assertIn("### Self-update", rest)
+        self.assertEqual(bump_version.sync_whats_new(main, released, "1.3.0"), main)

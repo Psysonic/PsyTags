@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogBut
 from ... import convert, namescheme
 from ...i18n import tr
 from .. import theme
+from ..controls import dialog_heading, primary, row_button
 from ..persist import remember
 
 ROLE = Qt.ItemDataRole.UserRole
@@ -73,7 +74,7 @@ class SchemeEditor(QWidget):
         item = QListWidgetItem(namescheme.label(token))
         item.setData(ROLE, token)
         if token == namescheme.FOLDER:
-            item.setForeground(QColor(theme.ACCENT))
+            item.setForeground(QColor(theme.ACCENT_INK))
         self.chips.addItem(item)
 
     def fill(self, tokens: list[str]) -> None:
@@ -113,11 +114,13 @@ class RenameDialog(QDialog):
         self.setMinimumWidth(660)
         lay = QVBoxLayout(self)
         lay.setSpacing(10)
+        box, _title, _subtitle = dialog_heading(tr("Umbenennen"), tr("{1} Dateien", len(tracks)))
+        lay.addWidget(box)
         self.scheme = SchemeEditor(tracks)
         lay.addWidget(self.scheme)
 
         row = QHBoxLayout()
-        reset = QPushButton(tr("Vorgabe"))
+        reset = row_button(QPushButton(tr("Vorgabe")))
         reset.setAutoDefault(False)
         reset.clicked.connect(lambda: self.scheme.fill(namescheme.DEFAULT))
         row.addWidget(reset)
@@ -127,7 +130,7 @@ class RenameDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Abbrechen"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
-        self.ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        self.ok = primary(buttons.button(QDialogButtonBox.StandardButton.Ok))
         self.scheme.usable.connect(self.ok.setEnabled)
         row.addWidget(buttons)
         lay.addLayout(row)

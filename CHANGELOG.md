@@ -4,11 +4,38 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-06
+
+### Added
+
+- The order of the tag sources can be chosen: under Options → Accounts and sources → Tag sources, by dragging, with arrow buttons or Alt+Up/Down, and in the assistant at the first start. The automatic run asks the sources from top to bottom, so Discogs can come first and MusicBrainz step in. The second step at the top is now called "Tags" and has a field for the source asked first, like the Cover step; the choice is kept. When the first source finds nothing certain and the next one takes over, the progress window says so; it names the MusicBrainz request limit only when MusicBrainz takes part.
+- What's new, as in Psysonic: after an update a chip "New in …" at the top right opens a window with the tabs Highlights (in plain words) and Changelog. The highlights come from `whats-new.md` attached to the release, without internet from the built-in WHATS_NEW.md; "What's new…" in the ≡ menu opens it at any time, and the chip can be switched off under Options → Program. The update dialog shows the highlights of the new version instead of its changelog. A release now needs a WHATS_NEW.md section; a release candidate may go without.
+- PsyTags updates itself. At start it asks GitHub for a new published version, at most once a day, and shows what is new. "Update now" downloads the file, checks it against the checksum GitHub names for it and restarts PsyTags: on Windows the setup installs without a window, on macOS PsyTags replaces itself where it is, an AppImage replaces its file. deb and rpm packages get a link to the release. "Skip this version" and "Later" are there too; the check can be switched off under Options → Program, and "Check for updates…" in the ≡ menu asks at once.
+- The step bar wraps instead of hiding its labels: in a narrow window the main button gets a row of its own above two rows of three steps, each with its title, shortcut or source field.
+
+### Changed
+
+- Version 1.3.0 instead of 1.2.1, because this release adds features.
+- The summary offers the first source again for an album that the second one tagged, whichever source comes first; before, it always offered MusicBrainz An album tagged by hand from the first source no longer says "From …".
+- "Tags for all albums" leaves out only albums done in this session, not every album with a MusicBrainz ID, so Discogs can tag albums from MusicBrainz again. If albums already have tags from a database, it first asks whether to fetch them again or skip them.
+
+### Fixed
+
+- When no edition has as many tracks as there are files, the summary says so in a sentence ("14 files, but every edition has more tracks (15, 17 or 31). Is a file missing?") instead of "17 tracks / 14 files; …".
+- Discogs found nothing for some artists, often names with a "!" in them: its artist filter misses them. When the search with the artist finds nothing, Discogs is asked once more by the album title alone; the ranking still checks the artist.
+- With Discogs first, albums tagged from MusicBrainz ended in "HTTP 404": their MusicBrainz ID was sent to Discogs as a release. Each source now only gets its own ID.
+- Errors of a server reach the summary in words ("Discogs found nothing for this") instead of a code and an address.
+- Yes, No and Cancel of message boxes follow the language of the app.
+- MusicBrainz found nothing for names with query characters inside, such as "P!nk": the search dropped them and asked for "Pnk". They are now kept and escaped.
+- Check the assignment: with a CD beside a DVD of the same concert, the files were spread over both, and "By length" moved them to other songs of a similar length. The files now stay together on the medium most of them fit, and "By length" keeps a file on its title unless another track fits its length clearly better.
+- The help page on covers named Apple Music as a built-in source; it comes from a plugin.
+- Renaming a file that another program held could leave it twice: in the old folder and as a copy under the new name. The file now stays where it is. Errors when renaming say in plain words what went wrong (the file is open in another program, the name is taken, no access, the drive is full) instead of an error code and two paths.
+
 ## [1.2.0] - 2026-12-04
 
 ### Added
 
-- The Cover step has a field for its source: all sources in their order, or exactly one, such as only Apple Music. The choice is kept.
+- The Cover step has a field for its source: all sources in their order, or exactly one, such as only the Cover Art Archive or a source from a plugin. The choice is kept.
 - A right click on an album heading selects the album and opens the context menu.
 - A click into a field of the Tag Panel selects all of its text, so typing replaces it.
 

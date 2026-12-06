@@ -187,7 +187,15 @@ class Source:
 
     def search(self, values: list[str]) -> list[dict[str, str]]:
         album, artist = (list(values) + ["", ""])[:2]
-        query = urllib.parse.urlencode({"release_title": album, "artist": artist, "type": "release", "per_page": 50})
+        rows = self._search({"release_title": album, "artist": artist})
+        if not rows and artist and album:
+            # the artist filter of Discogs finds nothing for some names, often ones with a "!"
+            # (not even a single word of the name matches); the ranking afterwards checks the artist
+            rows = self._search({"release_title": album})
+        return rows
+
+    def _search(self, fields: dict[str, str]) -> list[dict[str, str]]:
+        query = urllib.parse.urlencode({**fields, "type": "release", "per_page": 50})
         return [_row(r) for r in _get(f"{API}/database/search?{query}", self.token).get("results") or []]
 
     def album(self, row: dict[str, str]) -> Album:

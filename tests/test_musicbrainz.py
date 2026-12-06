@@ -47,6 +47,12 @@ class PrefillTest(unittest.TestCase):
         t = track(ALBUM=['Foo (Live): "Bar"!'], ALBUMARTIST=["Ann & Bob"], ARTIST=["Other"])
         self.assertEqual(musicbrainz.Source().prefill([t]), ["Foo Live Bar", "Ann & Bob"])
 
+    def test_query_syntax_inside_a_word_stays(self):
+        # "P!nk" without its "!" is "Pnk", which MusicBrainz does not know
+        t = track(ALBUM=["Funhouse"], ALBUMARTIST=["P!nk"])
+        self.assertEqual(musicbrainz.Source().prefill([t]), ["Funhouse", "P!nk"])
+        self.assertEqual(musicbrainz.Source().prefill([track(ALBUM=["X"], ARTIST=["AC/DC"])]), ["X", "AC/DC"])
+
     def test_falls_back_to_the_artist(self):
         self.assertEqual(musicbrainz.Source().prefill([track(ALBUM=["A"], ARTIST=["Solo"])]), ["A", "Solo"])
 
@@ -78,6 +84,16 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(fetch.call_args_list[1][0][0],
                          "https://musicbrainz.org/ws/2/release/?fmt=json&limit=50"
                          "&query=release:%28Revelation~+of+Doom~%29%20AND%20artist:%28Vadder~%29")
+
+    def test_query_syntax_is_escaped(self):
+        _rows, fetch = self._search(["Funhouse", "P!nk"], {"releases": []})
+        self.assertEqual(fetch.call_args_list[0][0][0],
+                         "https://musicbrainz.org/ws/2/release/?fmt=json&limit=50"
+                         "&query=release:Funhouse%20AND%20artist:%28P%5C%21nk%29")
+        # with "~" an escaped word finds nothing, so the second question keeps it exact
+        self.assertEqual(fetch.call_args_list[1][0][0],
+                         "https://musicbrainz.org/ws/2/release/?fmt=json&limit=50"
+                         "&query=release:%28Funhouse~%29%20AND%20artist:%28P%5C%21nk%29")
 
     def test_a_hit_needs_no_second_question(self):
         _rows, fetch = self._search(["A", "B"], {"releases": [{"id": "r", "title": "A"}]})

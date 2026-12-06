@@ -1,7 +1,7 @@
 """Raises the version for a release candidate and brings main up to date after a release.
 
     python packaging/bump_version.py next [PUBLISHED ...]
-    python packaging/bump_version.py sync VERSION RELEASED_CHANGELOG
+    python packaging/bump_version.py sync VERSION RELEASED_CHANGELOG [RELEASED_WHATS_NEW]
 
 next: PUBLISHED are the versions that are already released. If the version in
 psytags/__init__.py is one of them, the next free patch version goes into psytags/__init__.py
@@ -11,6 +11,9 @@ Prints the version. Used by the main → next workflow on the next branch only.
 
 sync: after VERSION was released, main gets that version and the section from the released
 CHANGELOG.md; the entries that went into the release leave [Unreleased].
+
+WHATS_NEW.md goes along: its [Unreleased] section, written when the release is prepared,
+becomes the section of the version on next, and main gets that section after the release.
 """
 import datetime
 import pathlib
@@ -22,6 +25,7 @@ HEADING = re.compile(r"^## \[(?P<version>[^\]]+)\].*$", re.MULTILINE)
 INIT = ROOT / "psytags" / "__init__.py"
 PYPROJECT = ROOT / "pyproject.toml"
 CHANGELOG = ROOT / "CHANGELOG.md"
+WHATS_NEW = ROOT / "WHATS_NEW.md"
 
 
 def bump_patch(version: str) -> str:
@@ -118,6 +122,35 @@ def sync_released(text: str, released: str, version: str) -> str:
     return text[:start] + block + text[end:]
 
 
+def release_whats_new(text: str, version: str, date: str) -> str:
+    """The highlights under [Unreleased] become the section of version. Nothing there: unchanged;
+    the release workflow decides whether a release may go without them."""
+    if _find(text, version):
+        return text
+    unreleased = _find(text, "Unreleased")
+    if not unreleased:
+        return text
+    _, start, body_start, end = unreleased
+    body = text[body_start:end].strip()
+    if not body:
+        return text
+    return text[:start] + f"## [Unreleased]\n\n## [{version}] - {date}\n\n{body}\n\n" + text[end:]
+
+
+def sync_whats_new(text: str, released: str, version: str) -> str:
+    """main gets the released section; what was under [Unreleased] went into it."""
+    found = _find(released, version)
+    if _find(text, version) or not found:
+        return text
+    _, r_start, r_body_start, r_end = found
+    block = f"{released[r_start:r_body_start].strip()}\n\n{released[r_body_start:r_end].strip()}\n\n"
+    unreleased = _find(text, "Unreleased")
+    if not unreleased:
+        return text.rstrip() + "\n\n## [Unreleased]\n\n" + block
+    _, start, _, end = unreleased
+    return text[:start] + "## [Unreleased]\n\n" + block + text[end:]
+
+
 def _read(path: pathlib.Path) -> str:
     return path.read_text(encoding="utf-8")
 
@@ -143,14 +176,18 @@ def main(argv: list[str]) -> int:
             today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
             version, changelog = for_next(current, set(argv[2:]), _read(CHANGELOG), today)
             _write(CHANGELOG, changelog)
+            if WHATS_NEW.exists():
+                _write(WHATS_NEW, release_whats_new(_read(WHATS_NEW), version, today))
             if version != current:
                 set_version(version)
             print(version)
             return 0
-        if len(argv) == 4 and argv[1] == "sync":
+        if len(argv) in (4, 5) and argv[1] == "sync":
             version = argv[2]
             released = _read(pathlib.Path(argv[3]))
             _write(CHANGELOG, sync_released(_read(CHANGELOG), released, version))
+            if len(argv) == 5 and WHATS_NEW.exists():
+                _write(WHATS_NEW, sync_whats_new(_read(WHATS_NEW), _read(pathlib.Path(argv[4])), version))
             if _key(current_version()) < _key(version):
                 set_version(version)
             return 0

@@ -1,6 +1,7 @@
 """Target paths and renames, without UI."""
 from __future__ import annotations
 
+import errno
 import os
 import pathlib
 import re
@@ -8,6 +9,7 @@ import sys
 
 from . import longpath
 from .albumorder import album_root
+from .i18n import tr
 
 # What happens to characters in tag values that a file name cannot hold.
 # "/" is dropped: DISCNUMBER "01/01" -> "0101", "AC/DC" -> "ACDC".
@@ -168,8 +170,29 @@ def display_path(new: str, track) -> str:
     return new
 
 
+class RenameError(OSError):
+    """A rename that failed, with a reason a person understands."""
+
+
+def why_not(e: OSError) -> str:
+    """The reason a file operation failed, in words instead of error codes."""
+    win = getattr(e, "winerror", None)
+    if win in (32, 33) or e.errno in (errno.EBUSY, errno.ETXTBSY):
+        return tr("Die Datei ist gerade in einem anderen Programm geöffnet. Schließen Sie es und versuchen Sie es noch einmal.")
+    if isinstance(e, FileNotFoundError):
+        return tr("Die Datei gibt es nicht mehr.")
+    if isinstance(e, PermissionError):
+        return tr("Kein Zugriff: Die Datei ist schreibgeschützt, oder Ihnen fehlen die Rechte für den Ordner.")
+    if e.errno == errno.ENOSPC or win == 112:
+        return tr("Auf dem Laufwerk ist kein Platz mehr.")
+    if e.errno == errno.ENAMETOOLONG or win == 206:
+        return tr("Der neue Name ist zu lang.")
+    return e.strerror or str(e)
+
+
 def rename(track, new_path: str) -> str:
-    """Rename a file (creating folders as needed). Returns the old path."""
+    """Rename a file (creating folders as needed). Returns the old path. Raises RenameError
+    with a readable reason; the file then stays where it was."""
     import shutil
     old = track.path
     if new_path == old:
@@ -178,14 +201,26 @@ def rename(track, new_path: str) -> str:
     # On case-insensitive file systems (Windows) the target "exists" when only the
     # case changes; that is the same file and must still be renamed.
     if os.path.exists(dst) and not _same_file(dst, src):
-        raise FileExistsError(new_path)
-    os.makedirs(longpath.io(os.path.dirname(new_path)), exist_ok=True)
+        raise RenameError(tr("Eine Datei mit diesem Namen gibt es schon: {1}", os.path.basename(new_path)))
     try:
-        os.rename(src, dst)
-    except OSError:
-        if os.path.exists(dst):
-            raise
-        shutil.move(src, dst)                   # e.g. across drives
+        os.makedirs(longpath.io(os.path.dirname(new_path)), exist_ok=True)
+        try:
+            os.rename(src, dst)
+        except OSError as e:
+            if e.errno != errno.EXDEV:              # in use, no access, ...: the file stays where it is
+                raise
+            # Another drive: copy, then remove the original. If that fails (the file is in use),
+            # the copy goes again, so no second file is left behind.
+            shutil.copy2(src, dst)
+            try:
+                os.remove(src)
+            except OSError:
+                os.remove(dst)
+                raise
+    except RenameError:
+        raise
+    except OSError as e:
+        raise RenameError(why_not(e)) from e
     track.path = new_path
     return old
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import copy
 
-from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer, QUrl
+from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
@@ -14,7 +14,7 @@ from ... import config
 from ...config import Column, Options, PanelField
 from ...i18n import tr
 from .. import theme
-from ..controls import SWITCH_SIZE, NumberFormatEditor, Segmented, Switch, add_row, add_switch, language_box, paint_switch
+from ..controls import SWITCH_SIZE, NumberFormatEditor, Segmented, Switch, add_row, add_switch, announce, language_box, paint_switch, primary
 from ..persist import remember
 from ...websources import discogs, lastfm
 from .tagsources import run_async
@@ -23,6 +23,7 @@ from .tagsources import run_async
 def _buttons(dlg) -> QDialogButtonBox:
     bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
     bb.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Abbrechen"))
+    primary(bb.button(QDialogButtonBox.StandardButton.Ok))
     bb.accepted.connect(dlg.accept)
     bb.rejected.connect(dlg.reject)
     return bb
@@ -94,7 +95,7 @@ class _ListEditor(QDialog):
 
 class ColumnsDialog(_ListEditor):
     def __init__(self, columns: list[Column], parent=None):
-        super().__init__(tr("Spalten anpassen..."), columns, parent)
+        super().__init__(tr("Spalten anpassen…"), columns, parent)
         self.name, self.value, self.field, self.sort = QLineEdit(), QLineEdit(), QLineEdit(), QLineEdit()
         self.numeric = QCheckBox(tr("Numerisch"))
         self.form.addRow(tr("Name:"), self.name)
@@ -142,7 +143,7 @@ class ColumnsDialog(_ListEditor):
 
 class PanelDialog(_ListEditor):
     def __init__(self, fields: list[PanelField], parent=None):
-        super().__init__(tr("Tag-Panel anpassen..."), fields, parent)
+        super().__init__(tr("Tag-Panel anpassen…"), fields, parent)
         self.name, self.value = QLineEdit(), QComboBox()
         self.value.setEditable(True)
         from ...config import FIELDS
@@ -242,7 +243,7 @@ class KeyField(QWidget):
 
     def _show(self, state: str) -> None:
         self.state = state
-        text, color, tip = {"ok": ("✓", theme.ICON_POSITIVE, tr("Verbindung klappt")),
+        text, color, tip = {"ok": ("✓", theme.OK_TEXT, tr("Verbindung klappt")),
                             "bad": ("✗", theme.ERROR, tr("Nicht angenommen, oder der Server ist gerade nicht erreichbar")),
                             "": ("", "", "")}[state]
         self.mark.setText(text)
@@ -293,13 +294,93 @@ class _SourceDelegate(QStyledItemDelegate):
 
 
 
+class SourceList(QWidget):
+    """Sources in their order, each with a switch: drag a row, or move the chosen one with the
+    arrow buttons or Alt+Up/Down. After a move a screen reader says the new place.
+    ``changed`` follows every move and switch."""
+    changed = Signal()
+
+    def __init__(self, sources: list[tuple[str, bool]], name: str, parent=None):
+        super().__init__(parent)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(8)
+        self.view = QListWidget()
+        self.view.setObjectName("CoverSources")
+        self.view.setAccessibleName(name)
+        self.view.setItemDelegate(_SourceDelegate(self.view))
+        self.view.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.view.setDefaultDropAction(Qt.DropAction.MoveAction)
+        self.view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.view.setResizeMode(QListWidget.ResizeMode.Adjust)
+        self.view.setToolTip(tr("Zum Sortieren ziehen oder Alt+↑/↓"))
+        for text, on in sources:
+            it = QListWidgetItem(text)
+            it.setFlags((it.flags() | Qt.ItemFlag.ItemIsUserCheckable) & ~Qt.ItemFlag.ItemIsDropEnabled)
+            it.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
+            self.view.addItem(it)
+        self.view.setFixedHeight(max(1, self.view.count()) * _SourceDelegate.ROW + 2)
+        row.addWidget(self.view, 1, Qt.AlignmentFlag.AlignTop)
+        # each button as tall as a row and level with the rows, so the column mirrors the list
+        box = _SourceDelegate.ROW - 6
+        buttons = QVBoxLayout()
+        buttons.setContentsMargins(0, (_SourceDelegate.ROW - box) // 2, 0, 0)
+        buttons.setSpacing(_SourceDelegate.ROW - box)
+        from ..icons import icon
+        self.up = QPushButton()
+        self.down = QPushButton()
+        for button, step, label, key in ((self.up, -1, tr("Nach oben"), "Alt+Up"),
+                                         (self.down, 1, tr("Nach unten"), "Alt+Down")):
+            button.setIcon(icon("move-up" if step < 0 else "move-down"))
+            button.setAccessibleName(label)
+            button.setToolTip(f"{label} ({key.replace('Up', '↑').replace('Down', '↓')})")
+            button.setObjectName("SourceMove")
+            button.setFixedSize(box, box)                   # theme.py: SourceMove, 38 px plus the border
+            button.setAutoDefault(False)
+            button.clicked.connect(lambda _=False, step=step: self.move(step))
+            buttons.addWidget(button)
+            QShortcut(QKeySequence(key), self.view, lambda step=step: self.move(step))
+        buttons.addStretch(1)
+        row.addLayout(buttons)
+        for button in (self.up, self.down):          # one source has nowhere to go
+            button.setVisible(self.view.count() > 1)
+        self.view.currentRowChanged.connect(self._enable)
+        self.view.model().rowsMoved.connect(lambda *_: self._enable(self.view.currentRow()))
+        self.view.model().rowsMoved.connect(lambda *_: self.changed.emit())
+        self.view.itemChanged.connect(lambda *_: self.changed.emit())
+        self._enable(self.view.currentRow())
+
+    def _enable(self, row: int) -> None:
+        self.up.setEnabled(row > 0)
+        self.down.setEnabled(0 <= row < self.view.count() - 1)
+
+    def move(self, step: int) -> None:
+        row = self.view.currentRow()
+        if row < 0 or not 0 <= row + step < self.view.count():
+            return
+        self.view.insertItem(row + step, self.view.takeItem(row))
+        self.view.setCurrentRow(row + step)
+        self.changed.emit()
+        self.announcement = tr("{1}, Platz {2} von {3}", self.view.item(row + step).text(), row + step + 1,
+                               self.view.count())
+        _announce(self.view, self.announcement)
+
+    def arrangement(self) -> list[tuple[str, bool]]:
+        return [(self.view.item(i).text(), self.view.item(i).checkState() == Qt.CheckState.Checked)
+                for i in range(self.view.count())]
+
+
+_announce = announce
+
+
 class OptionsDialog(QDialog):
     """Four pages behind cards: the steps of the automatic run, accounts and sources, files, program."""
     PAGES = ("automatic", "sources", "files", "program")
     STEPS = ("moods", "musicbrainz", "numbers", "cover", "genres")
     # where every part lives; callers may open the dialog at any of them
-    SECTION_PAGE = {**{s: "automatic" for s in STEPS}, "discogs": "sources",
-                    "lastfm": "sources", "plugins": "sources", "files": "files", "program": "program"}
+    SECTION_PAGE = {**{s: "automatic" for s in STEPS}, "tagsources": "sources", "discogs": "sources",
+                    "lastfm": "sources", "plugins": "sources", "files": "files", "program": "program", "updates": "program"}
 
     def __init__(self, opts: Options, parent=None, section: str = ""):
         super().__init__(parent)
@@ -507,7 +588,18 @@ class OptionsDialog(QDialog):
         self._row(area, tr("Menge der Moods"), self.mood_level)
         self._hint(area, tr("Gilt für neue Analysen. Vorhandene Moods ändern sich erst, wenn die Songs neu analysiert werden."))
 
-        area, _ = self._card(column, "musicbrainz", tr("MusicBrainz"), tr("Tags aus der Datenbank"), "2")
+        area, _ = self._card(column, "musicbrainz", tr("Tags"), tr("Aus Datenbanken"), "2")
+        order = QHBoxLayout()
+        order.setSpacing(8)
+        self.tag_order_label = QLabel()
+        self.tag_order_label.setWordWrap(True)
+        order.addWidget(self.tag_order_label, 1)
+        change = QPushButton(tr("Ändern"))
+        change.setAutoDefault(False)
+        change.setAccessibleName(tr("Reihenfolge der Tag-Quellen ändern"))
+        change.clicked.connect(lambda: self.show_section("tagsources"))
+        order.addWidget(change)
+        area.addLayout(order)
         self.drop_comments = self._switch(area, tr("Kommentare standardmäßig löschen"), o.drop_comments)
         self.date_choice = self._segmented(((tr("Nur das Jahr"), "year"), (tr("Volles Datum"), "date")),
                                            "year" if o.year_only else "date", "year")
@@ -515,8 +607,7 @@ class OptionsDialog(QDialog):
         self._hint(area, tr("Gilt für MusicBrainz und Discogs. „Nur das Jahr“ schreibt 2026 statt 2026-10-11."))
         self.prefer_digital = self._switch(area, tr("Digitale Ausgaben bevorzugen"), o.prefer_digital)
         self._hint(area, tr("Passen mehrere Ausgaben gleich gut, nimmt PsyTags die digitale. Ausgeschaltet zählt nur, "
-                            "wie gut Titel und Längen passen. Bleibt ein Album offen, springt Discogs ein, "
-                            "wenn unter „Konten und Quellen“ ein Token steht."))
+                            "wie gut Titel und Längen passen."))
         self.mb_retries = QSpinBox()
         self.mb_retries.setRange(0, 20)
         self.mb_retries.setValue(o.mb_retries)
@@ -560,29 +651,20 @@ class OptionsDialog(QDialog):
     def _cover_list(self, area: QVBoxLayout) -> None:
         from ...websources import coverprovider
         providers, self._provider_problems = coverprovider.discover()
-        self.cover_sources = QListWidget()
-        self.cover_sources.setObjectName("CoverSources")
-        self.cover_sources.setItemDelegate(_SourceDelegate(self.cover_sources))
-        self.cover_sources.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
-        self.cover_sources.setDefaultDropAction(Qt.DropAction.MoveAction)
-        self.cover_sources.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.cover_sources.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.cover_sources.setResizeMode(QListWidget.ResizeMode.Adjust)
-        self.cover_sources.setToolTip(tr("Zum Sortieren ziehen oder Alt+↑/↓"))
-        for name, on in coverprovider.arranged(providers):
-            it = QListWidgetItem(name)
-            it.setFlags((it.flags() | Qt.ItemFlag.ItemIsUserCheckable) & ~Qt.ItemFlag.ItemIsDropEnabled)
-            it.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
-            self.cover_sources.addItem(it)
-        self.cover_sources.setFixedHeight(self.cover_sources.count() * _SourceDelegate.ROW + 2)
-        area.addWidget(self.cover_sources)
-        for key, step in (("Alt+Up", -1), ("Alt+Down", 1)):
-            QShortcut(QKeySequence(key), self.cover_sources, lambda step=step: self.move_cover_source(step))
+        self.cover_list = SourceList(coverprovider.arranged(providers), tr("Cover-Quellen"))
+        self.cover_sources = self.cover_list.view
+        area.addWidget(self.cover_list)
 
     def _sources(self, column: QVBoxLayout) -> None:
-        area, _ = self._card(column, "discogs", tr("Discogs"), tr("Wenn MusicBrainz ein Album offen lässt"))
-        self._hint(area, tr("Bleibt ein Album bei MusicBrainz offen, sieht PsyTags mit diesem Token bei Discogs nach. "
-                            "Von dort kommen nur Texte, keine Cover."))
+        from ...websources import tagorder
+        area, _ = self._card(column, "tagsources", tr("Tag-Quellen"), tr("Reihenfolge für die Automatik"))
+        self._blocks["discogs"] = self._blocks["tagsources"]
+        self._hint(area, tr("Die Automatik fragt die Quellen von oben nach unten. Findet die erste ein Album nicht "
+                            "sicher, fragt sie die nächste. Von Discogs kommen nur Texte, keine Cover."))
+        self.tag_list = SourceList(tagorder.arranged(), tr("Tag-Quellen"))
+        self.tag_sources = self.tag_list.view
+        area.addWidget(self.tag_list)
+        self.tag_list.changed.connect(self._show_tag_order)
         link = QLabel(tr("Discogs-Token (kostenlos unter <a href='https://www.discogs.com/settings/developers'>"
                          "discogs.com/settings/developers</a>):"))
         link.setOpenExternalLinks(True)
@@ -591,6 +673,9 @@ class OptionsDialog(QDialog):
         self.discogs_field = KeyField(config.settings().value("discogs/token", ""), lambda key: discogs.verify_token(key))
         self.discogs_token = self.discogs_field.input
         area.addWidget(self.discogs_field)
+        self._hint(area, tr("Ohne Token fragt die Automatik Discogs nicht."))
+        self.discogs_token.textChanged.connect(self._show_tag_order)
+        self._show_tag_order()
 
         area, _ = self._card(column, "lastfm", tr("Last.fm"), tr("Genres"))
         link = QLabel(tr("API-Key (mit Last.fm Pro unter <a href='https://www.last.fm/api/account/create'>"
@@ -643,13 +728,37 @@ class OptionsDialog(QDialog):
         self.theme = self._segmented((("Mocha, " + tr("dunkel"), "mocha"), ("Latte, " + tr("hell"), "latte")), o.theme, "mocha")
         self.theme.as_swatches([theme.MOCHA, theme.LATTE])
         area.addWidget(self.theme, 0, Qt.AlignmentFlag.AlignLeft)
+        area, _ = self._card(column, "updates", tr("Updates"), tr("Neue Versionen von GitHub"))
+        self.update_check = self._switch(area, tr("Beim Start nach neuen Versionen suchen (höchstens einmal am Tag)"),
+                                         o.update_check)
+        self.whatsnew_hint = self._switch(area, tr("Nach einem Update zeigen, was neu ist"), o.whatsnew_hint)
+        row = QHBoxLayout()
+        self.update_state = QLabel(update_state_text())
+        self.update_state.setObjectName("DialogSubtitle")
+        self.update_state.setWordWrap(True)
+        check_now = QPushButton(tr("Jetzt suchen"))
+        check_now.clicked.connect(self._check_updates_now)
+        row.addWidget(self.update_state, 1)
+        row.addWidget(check_now)
+        area.addLayout(row)
+
+    def _check_updates_now(self) -> None:
+        from . import update
+        self._update_job = update.check(self, True)
+        self.update_state.setText(tr("Wird gesucht…"))
+        self._update_job.sig.done.connect(lambda *_: self.update_state.setText(update_state_text()))
 
     def move_cover_source(self, step: int) -> None:
-        row = self.cover_sources.currentRow()
-        if row < 0 or not 0 <= row + step < self.cover_sources.count():
-            return
-        self.cover_sources.insertItem(row + step, self.cover_sources.takeItem(row))
-        self.cover_sources.setCurrentRow(row + step)
+        self.cover_list.move(step)
+
+    def tag_order(self) -> list[str]:
+        """The tag sources the automatic will ask with what is entered now, in order."""
+        token = self.discogs_token.text().strip()
+        return [n for n, on in self.tag_list.arrangement() if on and (n != "Discogs" or token)]
+
+    def _show_tag_order(self, *_args) -> None:
+        names = self.tag_order() or ["MusicBrainz"]
+        self.tag_order_label.setText(tr("Reihenfolge: {1}", ", ".join(names)))
 
     def _open_plugin_guide(self) -> None:
         from .. import help as uihelp
@@ -664,10 +773,9 @@ class OptionsDialog(QDialog):
 
     # ------------------------------------------------------------------ values
     def accept(self):
-        from ...websources import coverprovider
-        coverprovider.save_arrangement([(self.cover_sources.item(i).text(),
-                                         self.cover_sources.item(i).checkState() == Qt.CheckState.Checked)
-                                        for i in range(self.cover_sources.count())])
+        from ...websources import coverprovider, tagorder
+        coverprovider.save_arrangement(self.cover_list.arrangement())
+        tagorder.save_arrangement(self.tag_list.arrangement())
         self.numbers.format().save()
         s = config.settings()
         key = self.lastfm_key.text().strip()
@@ -678,6 +786,8 @@ class OptionsDialog(QDialog):
         o = self.opts
         o.language = self.lang.currentData()
         o.theme = self.theme.currentData()
+        o.update_check = self.update_check.isChecked()
+        o.whatsnew_hint = self.whatsnew_hint.isChecked()
         o.save_on_selection_change = self.autosave.isChecked()
         o.keep_mtime = self.keep_mtime.isChecked()
         o.subfolders = self.subfolders.isChecked()
@@ -701,3 +811,23 @@ def _cover_min_size() -> int:
         return int(config.settings().value("tagsources/cover_min_size", 1000))
     except (TypeError, ValueError):
         return 1000
+
+
+def update_state_text(now: float | None = None) -> str:
+    """"Zuletzt gesucht: …" in the words and date format of the chosen language."""
+    import time
+    from PySide6.QtCore import QDateTime, QLocale
+    from ... import __version__
+    from ...i18n import language
+    from ...update import schedule
+    last = schedule.last_check()
+    if not last:
+        return tr("Noch nie gesucht · Version {1}", __version__)
+    now = time.time() if now is None else now
+    locale = QLocale(language())
+    then = QDateTime.fromSecsSinceEpoch(int(last))
+    if then.date() == QDateTime.fromSecsSinceEpoch(int(now)).date():
+        when = tr("heute, {1}", locale.toString(then.time(), QLocale.FormatType.ShortFormat))
+    else:
+        when = locale.toString(then.date(), QLocale.FormatType.ShortFormat)
+    return tr("Zuletzt gesucht: {1} · Version {2}", when, __version__)

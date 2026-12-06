@@ -62,7 +62,7 @@ class SetupDialog(QDialog):
         self._pages = (("welcome", tr("Willkommen bei PsyTags"), self._welcome, None),
                        ("appearance", tr("Design"), self._appearance, None),
                        ("lastfm", tr("Genres von Last.fm"), self._lastfm, self._save_lastfm),
-                       ("discogs", tr("Zweite Quelle: Discogs"), self._discogs, self._save_discogs),
+                       ("sources", tr("Woher sollen die Tags kommen?"), self._sources, self._save_sources),
                        ("date", tr("Erscheinungsdatum"), self._date, self._save_date),
                        ("moods", tr("Mood-Analyse"), self._moods, None),
                        ("rename", tr("Umbenennen"), self._rename, lambda: self.scheme.save()),
@@ -130,7 +130,7 @@ class SetupDialog(QDialog):
         self.skip_button.clicked.connect(self.skip)
         row.addWidget(self.skip_button)
         row.addStretch(1)
-        self.back_button = QPushButton(tr("< &Zurück").replace("&", ""))
+        self.back_button = QPushButton(tr("&Zurück").replace("&", ""))
         self.back_button.setAutoDefault(False)
         self.back_button.clicked.connect(self.previous_page)
         row.addWidget(self.back_button)
@@ -157,7 +157,7 @@ class SetupDialog(QDialog):
         self.step_label.setText(tr("Schritt {1} von {2}", index + 1, len(self._pages)))
         self.back_button.setEnabled(index > 0)
         self.skip_button.setVisible(index > 0)
-        self.next_button.setText(tr("Fertig") if index == len(self._pages) - 1 else tr("&Weiter >").replace("&", ""))
+        self.next_button.setText(tr("Fertig") if index == len(self._pages) - 1 else tr("&Weiter").replace("&", ""))
 
     def _advance(self) -> None:
         index = self.stack.currentIndex()
@@ -250,7 +250,7 @@ class SetupDialog(QDialog):
             return good
 
         button.setEnabled(False)
-        result.setText(tr("Wird geprüft ..."))
+        result.setText(tr("Wird geprüft …"))
 
         def finished(message) -> None:
             button.setEnabled(True)
@@ -272,15 +272,21 @@ class SetupDialog(QDialog):
         s.setValue("lastfm/api_key", key)
         s.setValue("lastfm/enabled", bool(lastfm.key(key)))
 
-    def _discogs(self, area: QVBoxLayout) -> None:
-        self._text(area, tr("Findet MusicBrainz ein Album nicht, kann PsyTags bei Discogs nachsehen. Von dort kommen nur "
-                            "Texte, keine Cover. Dafür brauchen Sie einen eigenen, kostenlosen Token."))
+    def _sources(self, area: QVBoxLayout) -> None:
+        from ...websources import tagorder
+        from .options import SourceList
+        self._text(area, tr("PsyTags fragt die Quellen von oben nach unten. Findet die erste ein Album nicht sicher, "
+                            "fragt es die nächste. Ziehen Sie eine Quelle nach oben, wenn sie zuerst gefragt werden soll."))
+        self.tag_list = SourceList(tagorder.arranged(), tr("Tag-Quellen"))
+        area.addWidget(self.tag_list)
+        self._text(area, tr("MusicBrainz ist frei und sehr genau bei Discs und Titeln. Discogs ist stark bei Vinyl und "
+                            "Pressungen; von dort kommen nur Texte, keine Cover."), "DialogSubtitle")
         link = self._text(area, tr("Discogs-Token (kostenlos unter <a href='https://www.discogs.com/settings/developers'>"
                                    "discogs.com/settings/developers</a>):"))
         link.setOpenExternalLinks(True)
         self.discogs_token, self.discogs_check, self.discogs_result = self._secret_row(
             area, config.settings().value(discogs.SETTING, ""), self.check_discogs_token)
-        self._text(area, tr("Ohne Token bleibt es bei MusicBrainz. Sie können ihn später in den Optionen eintragen."),
+        self._text(area, tr("Ohne Token fragt PsyTags nur MusicBrainz. Sie können ihn später in den Optionen eintragen."),
                    "DialogSubtitle")
 
     def check_discogs_token(self) -> None:
@@ -292,7 +298,9 @@ class SetupDialog(QDialog):
                         tr("Der Token funktioniert."),
                         tr("Der Token wurde nicht angenommen, oder Discogs ist gerade nicht erreichbar."))
 
-    def _save_discogs(self) -> None:
+    def _save_sources(self) -> None:
+        from ...websources import tagorder
+        tagorder.save_arrangement(self.tag_list.arrangement())
         config.settings().setValue(discogs.SETTING, self.discogs_token.text().strip())
 
     def _date(self, area: QVBoxLayout) -> None:
@@ -350,7 +358,7 @@ class SetupDialog(QDialog):
                 state["error"] = str(e)
 
         self.model_button.setEnabled(False)
-        self.model_status.setText(tr("Modelle werden geladen ..."))
+        self.model_status.setText(tr("Modelle werden geladen …"))
         self.model_progress.setValue(0)
         self.model_progress.show()
         self.download_thread = threading.Thread(target=work, daemon=True)

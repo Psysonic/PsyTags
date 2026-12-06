@@ -8,7 +8,7 @@ from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication
 
 from . import config
-from .i18n import set_language
+from .i18n import language, set_language
 from .ui.theme import apply_theme
 
 
@@ -107,6 +107,8 @@ def main(argv: list[str] | None = None) -> int:
     opts = config.Options.load()
     config.settings().remove("beatport")               # the source is gone: no sign-in or token stays behind
     set_language(config.ui_language(opts))
+    from .ui import qtlang
+    qtlang.apply(app, language())                      # Yes/No/Cancel of Qt in the same language
     apply_theme(app, opts.theme)
     f = QFont(app.font())
     if "Inter" in QFontDatabase.families():
@@ -120,6 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     from .ui.dialogs.setup import is_first_start
     first_start = is_first_start()                     # before the window stores anything
+    if first_start:                                    # a new installation has nothing "new"
+        from .whatsnew import notes
+        notes.mark_seen(config.settings())
     w = MainWindow(paths)
     w.show()
     MainWindow.current = w
@@ -141,6 +146,18 @@ def main(argv: list[str] | None = None) -> int:
     wake = QTimer()
     wake.start(500)
     wake.timeout.connect(lambda: None)
+    from .update import download as update_download
+    QTimer.singleShot(10000, update_download.forget_downloads)   # the setup of the last update
     if first_start:
         QTimer.singleShot(0, w.show_setup)
+    elif _update_due():
+        QTimer.singleShot(3000, lambda: MainWindow.current.check_updates(by_hand=False))
     return app.exec()
+
+
+def _update_due() -> bool:
+    """Only an installed PsyTags asks by itself; a run from the source never does."""
+    from .config import Options
+    from .update import schedule
+    return (Options.load().update_check and getattr(sys, "frozen", False)
+            and schedule.due(schedule.last_check()))

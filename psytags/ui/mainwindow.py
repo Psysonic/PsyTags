@@ -18,6 +18,7 @@ from ..config import Options
 from ..i18n import tr
 from ..track import Track, fmt_size
 from ..undo import Recorder, UndoStack
+from ..websources import tagorder
 from .filelist import FileListModel, FileListView
 from .topbar import TopBar
 from .icons import icon
@@ -64,6 +65,11 @@ def _front_covers(tracks) -> list:
 def statusbox_setting() -> str:
     from .statusbox import SETTING
     return SETTING
+
+
+def _from_database(track) -> bool:
+    """Tagged from MusicBrainz or Discogs: the release is written into the file."""
+    return bool(track.get("MUSICBRAINZ_ALBUMID") or track.get("DISCOGS_RELEASE_ID"))
 
 
 def duration_text(seconds: float) -> str:
@@ -209,7 +215,7 @@ class _StayingProgress(QDialog):
     def request_stop(self):
         self.stop.set()
         self.cancel_button.setEnabled(False)
-        self.setLabelText(tr("Wird abgebrochen ..."))
+        self.setLabelText(tr("Wird abgebrochen …"))
 
     def closeEvent(self, event):
         event.ignore()
@@ -385,6 +391,7 @@ class MainWindow(QMainWindow):
         self._search_timer.setInterval(200)
         self._search_timer.timeout.connect(self.apply_filter)
         self.search.textChanged.connect(lambda _: self._search_timer.start())
+        self.refresh_whats_new()
 
     def _build_app_menu(self):
         m = self.app_menu = QMenu(self)
@@ -398,7 +405,7 @@ class MainWindow(QMainWindow):
         self.sources_menu = m.addMenu(tr("&Taggen"))
         self.sources_menu.aboutToShow.connect(self._fill_sources_menu)
         m.addSeparator()
-        for a in (self.act_open_cfg, self.act_help, self.act_about):
+        for a in (self.act_open_cfg, self.act_help, self.act_whats_new, self.act_update, self.act_about):
             m.addAction(a)
         m.addSeparator()
         m.addAction(self.act_exit)
@@ -450,7 +457,7 @@ class MainWindow(QMainWindow):
             a.setShortcutContext(Qt.ShortcutContext.WindowShortcut)
         if tip:
             a.setStatusTip(tr(tip))
-            a.setToolTip(tr(text).replace("&", "").replace("...", ""))
+            a.setToolTip(tr(text).replace("&", "").replace("…", ""))
         a.setCheckable(checkable)
         if slot is not None:
             a.triggered.connect(slot)
@@ -462,10 +469,10 @@ class MainWindow(QMainWindow):
         # File
         self.act_save = A("Tag &speichern", self.save_by_user, "Ctrl+S", "Schreibt die Änderungen in die markierten Dateien.", "save")
         self.act_remove = A("Tag ent&fernen", self.remove_tags, "Ctrl+R", "Löscht alle Tags der markierten Dateien.", "remove")
-        self.act_dir = A("Ordner öffnen...", self.choose_directory, "Ctrl+D", "Ersetzt die Liste durch einen anderen Ordner.", "folder-open")
-        self.act_add_dir = A("Ordner hinzufügen...", self.add_directory, "Ctrl+H", "Lädt einen weiteren Ordner in die Liste.", "folder-add")
-        self.act_options = A("&Optionen...", self.show_options, "Ctrl+O", "Öffnet die Einstellungen.", "options")
-        self.act_setup = A("&Einrichtung...", self.show_setup)
+        self.act_dir = A("Ordner öffnen…", self.choose_directory, "Ctrl+D", "Ersetzt die Liste durch einen anderen Ordner.", "folder-open")
+        self.act_add_dir = A("Ordner hinzufügen…", self.add_directory, "Ctrl+H", "Lädt einen weiteren Ordner in die Liste.", "folder-add")
+        self.act_options = A("&Optionen…", self.show_options, "Ctrl+O", "Öffnet die Einstellungen.", "options")
+        self.act_setup = A("&Einrichtung…", self.show_setup)
         self.act_open_cfg = A("Einstellungsordner öffnen", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(config.config_dir())))
         self.act_exit = A("&Beenden", self.close, "Alt+F4", "Schließt PsyTags.")
         self.act_refresh = A("&Aktualisieren", self.refresh, "F5", "Liest die Dateien der Liste neu ein.", "refresh")
@@ -475,29 +482,29 @@ class MainWindow(QMainWindow):
         self.act_redo = A("&Wiederholen", self.do_redo, "Ctrl+Y", "Holt den zuletzt zurückgenommenen Schritt zurück.", "redo")
         self.act_copy = A("K&opieren", self.copy, "Ctrl+C", "Legt den markierten Text oder die Tags der Datei in die Zwischenablage.")
         self.act_paste = A("&Einfügen", self.paste, "Ctrl+V", "Fügt den Inhalt der Zwischenablage ein.")
-        self.act_find = A("S&uchen...", self.focus_search, "Ctrl+F", "Sucht in allen Spalten der Dateiliste.",
+        self.act_find = A("S&uchen…", self.focus_search, "Ctrl+F", "Sucht in allen Spalten der Dateiliste.",
                           extra_shortcuts=["F3"])
         self.act_remove_files = A("E&ntfernen", self.remove_from_list, "Del", "Nimmt die markierten Dateien aus der Liste. Auf der Festplatte bleiben sie.")
         self.act_select_all = A("&Alle Dateien auswählen", self.view.selectAll, "Ctrl+A", "Markiert jede Datei in der Liste.")
         # Cover
-        self.act_cover_add = A("Cover hinzu&fügen...", lambda: self._cover_command("add"), "Ctrl+Alt+A")
+        self.act_cover_add = A("Cover hinzu&fügen…", lambda: self._cover_command("add"), "Ctrl+Alt+A")
         self.act_cover_fetch = A("Cover holen", lambda: self.fetch_covers(source=self.cover_step_source()), None,
                                  "Holt die Cover der ausgewählten Alben aus dem Cover Art Archive.")
         self.act_cover_fetch_all = A("Cover aller Alben holen",
                                      lambda: self.fetch_covers(list(self.model.rows), self.cover_step_source()),
                                      None, "Holt die Cover aller Alben der Liste über die Cover-Quellen.")
         # View
-        self.act_ext_tags = A("&Alle Felder...", self.extended_tags, "Alt+T", "Zeigt alle Felder der markierten Datei.", "extended")
+        self.act_ext_tags = A("&Alle Felder…", self.extended_tags, "Alt+T", "Zeigt alle Felder der markierten Datei.", "extended")
         self.act_panel = self.panel_dock.toggleViewAction()
         self.act_panel.setText(tr("&Tag-Panel"))
         self.act_panel.setShortcut(QKeySequence(mac_keys("Ctrl+Q")))
         self.addAction(self.act_panel)
-        self.act_customize_cols = A("Spalten anpassen...", self.customize_columns)
-        self.act_customize_panel = A("Tag-Panel anpassen...", self.customize_panel)
+        self.act_customize_cols = A("Spalten anpassen…", self.customize_columns)
+        self.act_customize_panel = A("Tag-Panel anpassen…", self.customize_panel)
         # Workflow
-        self.act_ttf = A("Umbenennen...", self.rename_files, "Alt+1",
+        self.act_ttf = A("Umbenennen…", self.rename_files, "Alt+1",
                          "Benennt die ausgewählten Dateien nach dem eingestellten Schema um.", "tag-filename")
-        self.act_ttf_all = A("Alle Dateien umbenennen...", self.rename_all_files, None,
+        self.act_ttf_all = A("Alle Dateien umbenennen…", self.rename_all_files, None,
                              "Benennt alle Dateien der Liste nach dem eingestellten Schema um.", "tag-filename")
         self.act_numbers = A("Nummern schreiben", lambda: self.number_selected(), "Ctrl+K",
                              "Schreibt Track- und Discnummern der ausgewählten Alben.", "numbering")
@@ -519,22 +526,26 @@ class MainWindow(QMainWindow):
                            "Ermittelt die Moods der ausgewählten Dateien aus dem Audio.", "moods")
         self.act_moods_all = A("Moods aller Dateien analysieren", self.analyze_all_moods, "Ctrl+Alt+M",
                                "Ermittelt die Moods aller Dateien in der Liste aus dem Audio.", "moods")
-        self.act_auto_mb = A("MusicBrainz automatisch", self.auto_musicbrainz, "Ctrl+Shift+B",
+        self.act_auto_mb = A("Tags automatisch", self.auto_musicbrainz, "Ctrl+Shift+B",
                              "Taggt das markierte Album, wenn es sicher erkannt wird, sonst öffnet sich die Trefferliste.",
                              "auto-album")
-        self.act_auto_mb_all = A("MusicBrainz für alle Alben", self.musicbrainz_all, None,
+        self.act_auto_mb_all = A("Tags für alle Alben", self.musicbrainz_all, None,
                                  "Taggt alle Alben der Liste ohne MusicBrainz-Album-ID, wenn sie sicher erkannt "
                                  "werden; Moods bleiben außen vor.", "auto-album")
         self.act_auto_all = A("Alle Alben automatisch", self.auto_all_albums, "Ctrl+Alt+B",
                               "Analysiert die Moods und taggt alle Alben der Liste; unsichere Alben bleiben unverändert.",
                               "auto-all")
-        self.act_batch_summary = A("Übersicht des letzten Laufs...", self.show_batch_summary, None,
+        self.act_batch_summary = A("Übersicht des letzten Laufs…", self.show_batch_summary, None,
                                    "Zeigt das Ergebnis des letzten automatischen Laufs.", "batch-summary")
         # Tools / misc
         self.act_play = A("Abspielen", self.play, "F4", "Öffnet die markierten Dateien im Standard-Player.", extra_shortcuts=["Ctrl+Shift+T"])
         # Help
         self.act_help = A("&Hilfe", self.show_help, "F1", "", "help")
-        self.act_about = A("Über PsyTags...", self.about)
+        self.act_about = A("Über PsyTags…", self.about)
+        self.act_whats_new = A("Was ist neu…", lambda: self.show_whats_new(), None,
+                               "Zeigt, was diese Version von PsyTags mitbringt.")
+        self.act_update = A("Nach Updates suchen…", lambda: self.check_updates(True), None,
+                            "Fragt bei GitHub nach einer neuen Version von PsyTags.")
         # Focus cycling between panes
         QShortcut(QKeySequence(mac_keys("Ctrl+Tab")), self, lambda: self._cycle_focus(1))
         QShortcut(QKeySequence(mac_keys("Ctrl+Shift+Tab")), self, lambda: self._cycle_focus(-1))
@@ -715,7 +726,7 @@ class MainWindow(QMainWindow):
             self.load_paths([d], False)
 
     def add_directory(self):
-        d = QFileDialog.getExistingDirectory(self, tr("Ordner hinzufügen..."), self.current_dir
+        d = QFileDialog.getExistingDirectory(self, tr("Ordner hinzufügen…"), self.current_dir
                                              or os.path.expanduser("~"))
         if d:
             self.load_paths([d], True)
@@ -1032,6 +1043,16 @@ class MainWindow(QMainWindow):
         out = [("", tr("Alle der Reihe nach")), ("fetch_mb", coverart.NAME)]
         return out + [(f"provider:{s.name}", s.name) for s in self._cover_sources() if hasattr(s, "name")]
 
+    def tag_step_choices(self) -> list[tuple[str, str]]:
+        """(key, text) for the source field of the Tags step: the sources that are on and set up."""
+        return [(n, n) for n in tagorder.ready()] or [(tagorder.MUSICBRAINZ, tagorder.MUSICBRAINZ)]
+
+    def tag_step_key(self) -> str:
+        return self.tag_step_choices()[0][0]
+
+    def set_tag_step_key(self, key: str) -> None:
+        tagorder.put_first(key)
+
     def cover_step_key(self) -> str:
         return str(config.settings().value(COVER_STEP_KEY, "") or "")
 
@@ -1181,7 +1202,7 @@ class MainWindow(QMainWindow):
         several = len(albums) > 1
         dlg = None
         if several:
-            dlg = _StayingProgress(tr("Cover holen ..."), len(albums), self)
+            dlg = _StayingProgress(tr("Cover holen …"), len(albums), self)
             dlg.setWindowTitle("PsyTags")
             dlg.follow_activity()
         results = []
@@ -1538,7 +1559,7 @@ class MainWindow(QMainWindow):
         except (ma.MoodError, ImportError, OSError) as e:
             QMessageBox.warning(self, "PsyTags", str(e))
             return False
-        dlg = _StayingProgress(tr("Moods analysieren ..."), len(tracks), self)
+        dlg = _StayingProgress(tr("Moods analysieren …"), len(tracks), self)
         dlg.setWindowTitle("PsyTags")
         progress, box = [0], {}
         level = self.opts.mood_level
@@ -1574,7 +1595,7 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------ automatic album choice
     def auto_musicbrainz(self) -> None:
         """Tag the selected album without dialogs when it is certain, else show the results."""
-        from ..websources import albumauto, musicbrainz
+        from ..websources import albumauto
         from ..websources import http as wshttp
         tracks = self.view.selected_tracks()
         if not tracks:
@@ -1582,9 +1603,9 @@ class MainWindow(QMainWindow):
         groups = albumauto.group_albums(tracks)
         if len(groups) > 1 and len({albumauto.album_folder(g) for g in groups}) == len(groups):
             # several albums selected: one after the other, like the run over all albums
-            self._run_albums(groups, tr("MusicBrainz für die Auswahl"), time.monotonic())
+            self._run_albums(groups, tr("Tags für die Auswahl"), time.monotonic())
             return
-        src = musicbrainz.Source()
+        src, second = tagorder.sources()
         if len({(t.get("ALBUM") or [""])[0] for t in tracks}) != 1:
             self.run_source()
             return
@@ -1593,24 +1614,24 @@ class MainWindow(QMainWindow):
             self.message(filled.detail, 10000)
             return
         try:
-            second = self._tag_fallback()
-            used, res = self._background(tr("MusicBrainz durchsuchen: {1}", albumauto.album_title(tracks)),
+            used, res = self._background(tr("{1} durchsuchen: {2}", src.name, albumauto.album_title(tracks)),
                                          lambda: albumauto.find_with_fallback(src, second, tracks, self.opts.prefer_digital))
         except (wshttp.FetchError, OSError) as e:
-            QMessageBox.warning(self, "MusicBrainz", str(e))
+            QMessageBox.warning(self, src.name, str(e))
             return
         if res.match is None:
-            self.run_source(quick=True, note=tr("Nicht sicher erkannt: {1}", res.reason))
+            self.run_source(quick=True, note=tr("Nicht sicher erkannt: {1}", res.reason), src=src)
             return
         self._import_match(used, res.match, interactive=True)
         self._auto_done.update({id(t): t for t in tracks})
         self.message(tr("{1}: {2} ({3}) automatisch gewählt, {4} Dateien", used.name,
                         res.album.value("ALBUM", 0), albumauto.release_year(res.match), len(res.match.mapping)), 10000)
 
-    def _tag_fallback(self) -> list:
-        """The sources for albums MusicBrainz leaves open, in order; only those set up."""
-        from ..websources import discogs
-        return [s for s in (discogs.from_settings(),) if s is not None]
+    def _tag_fallback(self, src=None) -> list:
+        """The sources for albums ``src`` leaves open, in the order of the options; only those set up."""
+        first, rest = tagorder.sources()
+        name = getattr(src, "name", first.name)
+        return [s for s in [first] + rest if s.name != name]
 
     def _import_match(self, src, match, interactive: bool) -> tuple[str | None, str | None]:
         """Write a certain match; returns the outcome of the cover and genre steps."""
@@ -1682,7 +1703,8 @@ class MainWindow(QMainWindow):
             entry.ok, (entry.cover, entry.genres), entry.source = True, outcome, name
             entry.leftovers = [t for t in leftovers if any(t is e for e in entry.tracks)
                                and os.path.exists(longpath.io(t.path))]
-            origin = [tr("Von {1}", name)] if name != "MusicBrainz" else []
+            from .dialogs.tagsources import first_source
+            origin = [tr("Von {1}", name)] if name != first_source() else []     # only a source besides the first
             entry.detail = " · ".join([tr("Manuell getaggt")] + origin + [n for n in outcome if n])
             _remember_covers(entry)
             self._auto_done.update({id(t): t for t in entry.tracks})
@@ -1770,25 +1792,50 @@ class MainWindow(QMainWindow):
         self._run_albums(todo, tr("Alle Alben automatisch"), started)
 
     def musicbrainz_all(self) -> None:
-        """The MusicBrainz step for every album of the list that has no release yet; added
-        files of a tagged album take its values. No moods, no dialog during the run."""
+        """The tag step for every album of the list not done in this session; after a restart
+        every album can be fetched again. Albums with tags from a database are fetched again only
+        if the user says so. Added files of a tagged album take its values. No moods, no dialog
+        during the run."""
         from ..websources import albumauto
-        todo = [g for g in albumauto.group_albums(list(self.model.rows))
-                if id(g[0]) not in self._auto_done and not all(t.get("MUSICBRAINZ_ALBUMID") for t in g)]
+        todo = [g for g in albumauto.group_albums(list(self.model.rows)) if id(g[0]) not in self._auto_done]
         if not todo:
-            self.message(tr("Alle Alben dieser Liste haben schon eine MusicBrainz-Album-ID."), 6000)
+            self.message(tr("Alle Alben dieser Liste sind in dieser Sitzung schon erledigt."), 6000)
             return
-        self._run_albums(todo, tr("MusicBrainz für alle Alben"), time.monotonic())
+        tagged = [g for g in todo if all(_from_database(t) for t in g)]
+        if tagged:
+            again = self._ask_fetch_again(len(tagged), len(todo))
+            if again is None:
+                return
+            if not again:
+                todo = [g for g in todo if not any(g is t for t in tagged)]
+                if not todo:
+                    self.message(tr("Alle übrigen Alben haben schon Tags aus einer Datenbank."), 6000)
+                    return
+        self._run_albums(todo, tr("Tags für alle Alben"), time.monotonic())
+
+    def _ask_fetch_again(self, tagged: int, total: int) -> bool | None:
+        """True: fetch those albums again, False: leave them, None: do nothing."""
+        box = QMessageBox(QMessageBox.Icon.Question, "PsyTags",
+                          tr("{1} von {2} Alben haben schon Tags aus einer Datenbank.", tagged, total), parent=self)
+        box.setInformativeText(tr("Sollen sie neu abgerufen werden? Mit „Überspringen“ kommen nur die übrigen dran."))
+        again = box.addButton(tr("Neu abrufen"), QMessageBox.ButtonRole.YesRole)
+        skip = box.addButton(tr("Überspringen"), QMessageBox.ButtonRole.NoRole)
+        box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(skip)
+        box.exec()
+        clicked = box.clickedButton()
+        return True if clicked is again else False if clicked is skip else None
 
     def _run_albums(self, todo: list, title: str, started: float) -> None:
         """Album by album with a progress window, then the statistics and the summary."""
-        from ..websources import albumauto, musicbrainz
-        src = musicbrainz.Source()
+        from ..websources import albumauto
+        src, _rest = tagorder.sources()
         dlg = _StayingProgress("", len(todo), self)
         dlg.follow_activity()
         dlg.setWindowTitle(title)
-        dlg.set_hint(tr("MusicBrainz lässt nur eine Anfrage pro Sekunde zu. Je nach Tageszeit kann der Abruf "
-                        "deshalb länger dauern."))
+        if tagorder.MUSICBRAINZ in tagorder.ready():      # asked first or when the first finds nothing
+            dlg.set_hint(tr("MusicBrainz lässt nur eine Anfrage pro Sekunde zu. Je nach Tageszeit kann der Abruf "
+                            "deshalb länger dauern."))
         entries = []
         try:
             for i, tracks in enumerate(todo):
@@ -1831,15 +1878,17 @@ class MainWindow(QMainWindow):
         from ..websources import albumauto
         title = albumauto.album_title(tracks)
         try:
-            second = self._tag_fallback()
-            used, res = self._background(tr("MusicBrainz durchsuchen: {1}", title),
+            second = self._tag_fallback(src)
+            used, res = self._background(tr("{1} durchsuchen: {2}", src.name, title),
                                          lambda: albumauto.find_with_fallback(src, second, tracks, self.opts.prefer_digital))
             if res.match is None:
                 return albumauto.BatchEntry(title, tracks, False, res.reason)
             with self._undo_group(title):
                 cover, genres = self._import_match(used, res.match, interactive=False)
         except Exception as e:                      # one album must not end the whole run
-            return albumauto.BatchEntry(title, tracks, False, (str(e) or type(e).__name__).splitlines()[0])
+            from ..websources import http as wshttp
+            reason = e.plain if isinstance(e, wshttp.FetchError) else (str(e) or type(e).__name__).splitlines()[0]
+            return albumauto.BatchEntry(title, tracks, False, reason)
         if self._group_errors:
             return albumauto.BatchEntry(title, tracks, False, tr("Schreibfehler: {1}", " · ".join(self._group_errors[:3])))
         self._auto_done.update({id(t): t for t in tracks})
@@ -1869,8 +1918,9 @@ class MainWindow(QMainWindow):
             if action in ("cover", "genres"):       # back to the list afterwards
                 (self._retry_cover if action == "cover" else self._retry_genres)(entry)
                 continue
-            if action == "musicbrainz":             # an album from Discogs: look at MusicBrainz once more
-                self.run_source(quick=True, note=tr("Bisher von {1}", entry.source))
+            if action == "first":                   # from the second source: look at the first once more
+                src, _rest = tagorder.sources()
+                self.run_source(quick=True, note=tr("Bisher von {1}", entry.source), src=src)
                 return
             self.run_source(quick=True, note=entry.detail)     # a saved album updates its row
             return
@@ -1963,7 +2013,7 @@ class MainWindow(QMainWindow):
             # A cover image usually lies next to the files: start in the folder of the selection
             folders = {t.folder for t in self.panel.tracks}
             start = folders.pop() if len(folders) == 1 else self.current_dir
-            p, _ = QFileDialog.getOpenFileName(self, tr("Cover hinzu&fügen...").replace("&", ""),
+            p, _ = QFileDialog.getOpenFileName(self, tr("Cover hinzu&fügen…").replace("&", ""),
                                                start,
                                                tr("Bilder (*.jpg *.jpeg *.png *.bmp *.gif *.webp)"))
             if not p:
@@ -2035,6 +2085,8 @@ class MainWindow(QMainWindow):
         d.exec()
         self.opts = d.opts
         self.opts.save()
+        self._refill_step_sources()
+        self.refresh_whats_new()
         self.apply_appearance(config.ui_language(self.opts), self.opts.theme)
 
     def _open_options(self, tab: str = ""):
@@ -2044,19 +2096,28 @@ class MainWindow(QMainWindow):
             self.opts = d.opts
             self.opts.save()
             self.panel.blank_comments = self.opts.drop_comments
+            self._refill_step_sources()
+            self.refresh_whats_new()
             self.apply_appearance(config.ui_language(self.opts), self.opts.theme)
+
+    def _refill_step_sources(self) -> None:
+        """The source fields of the steps show what the options now say."""
+        for box in (getattr(self.topbar, "tag_source", None), getattr(self.topbar, "cover_source", None)):
+            if box is not None:
+                box.refill()
 
     def apply_appearance(self, language: str, theme_name: str) -> "MainWindow":
         """Language and theme take effect at once. Every text is set when a widget is built,
         so a successor window is built and takes over the loaded files, the selection,
         the search and the undo history. Returns the window now in charge."""
-        from ..i18n import set_language
-        from . import icons, theme
+        from ..i18n import language as current_language, set_language
+        from . import icons, qtlang, theme
         if (language, theme_name) == self.built_with:
             return self
         if self.panel.dirty and self.panel.tracks and not self._save_or_drop(self.panel.tracks):
             return self                       # stored anyway, so it applies at the next start
         set_language(language)
+        qtlang.apply(QApplication.instance(), current_language())
         if theme_name != theme.CURRENT:
             theme.apply_theme(QApplication.instance(), theme_name)
             icons.refresh_colors()
@@ -2110,6 +2171,29 @@ class MainWindow(QMainWindow):
     def about(self):
         from .dialogs.about import AboutDialog
         AboutDialog(self).exec()
+
+    def refresh_whats_new(self) -> None:
+        """The chip "New in …" after an update, until it is opened or dismissed."""
+        from .. import __version__
+        from ..whatsnew import notes
+        due = notes.hint_due(self.settings, enabled=self.opts.whatsnew_hint)
+        self.topbar.set_whats_new(__version__ if due else "")
+
+    def show_whats_new(self):
+        from ..whatsnew import notes
+        from .dialogs.whatsnew import WhatsNewDialog
+        notes.mark_seen(self.settings)
+        self.topbar.set_whats_new("")
+        WhatsNewDialog(self).exec()
+
+    def dismiss_whats_new(self):
+        from ..whatsnew import notes
+        notes.mark_seen(self.settings)
+        self.topbar.set_whats_new("")
+
+    def check_updates(self, by_hand: bool = True):
+        from .dialogs import update
+        self._update_job = update.check(self, by_hand)
 
 
 def QStandardPathsMusic() -> str:

@@ -68,8 +68,47 @@ class FoldingTests(unittest.TestCase):
         bar = self.bar.header_bar
         heights = {w.height() for w in bar.findChildren(QPushButton) + bar.findChildren(QLineEdit)
                    + [b for b in bar.findChildren(QToolButton) if b.objectName() == "MenuButton"]
-                   if w.parent() is not self.bar.live_chip}     # the chip's button sits inside it
+                   if w.parent() not in (self.bar.live_chip, self.bar.news_chip)}     # chip buttons sit inside them
         self.assertEqual(len(heights), 1, heights)
+
+    def test_a_narrower_window_wraps_the_steps_and_keeps_their_labels(self):
+        from psytags.ui import theme
+        self.window.setStyleSheet(theme.style_sheet())
+        self.window.resize(1280, 800)
+        self.window.show()
+        self.addCleanup(self.window.hide)
+        QApplication.processEvents()
+        self.bar._fit(1280)
+        self.assertTrue(self.bar.wrapped)
+        grid = self.bar.step_bar.layout()
+        primary, steps = self.bar.step_widgets[0], self.bar.step_widgets[1:]
+        self.assertEqual(grid.getItemPosition(grid.indexOf(primary)), (0, 0, 1, 3))
+        self.assertEqual([grid.getItemPosition(grid.indexOf(s))[:2] for s in steps],
+                         [(1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2)])
+        for step in steps:
+            self.assertFalse(step.title_label.isHidden())
+            self.assertFalse(step.hint_label.isHidden())       # shortcut or source field
+        self.assertTrue(self.bar._divider.isHidden())
+
+    def test_a_new_height_alone_does_not_refit_the_bar(self):
+        # wrapping makes the bar higher; refitting on that resize again never ended
+        from PySide6.QtCore import QSize
+        from PySide6.QtGui import QResizeEvent
+        self.window.show()
+        self.addCleanup(self.window.hide)
+        with mock.patch.object(self.bar, "_fit") as fit:
+            self.bar.resizeEvent(QResizeEvent(QSize(900, 246), QSize(900, 136)))
+            fit.assert_not_called()
+            self.bar.resizeEvent(QResizeEvent(QSize(1000, 246), QSize(900, 246)))
+            fit.assert_called_once_with(1000)
+
+    def test_a_wide_window_keeps_one_row(self):
+        self.bar._fit(1280)
+        self.bar._fit(3000)
+        self.assertFalse(self.bar.wrapped)
+        grid = self.bar.step_bar.layout()
+        self.assertEqual({grid.getItemPosition(grid.indexOf(s))[0] for s in self.bar.step_widgets}, {0})
+        self.assertFalse(self.bar._divider.isHidden())
 
     def test_the_bars_do_not_hold_the_window_wide(self):
         self.assertEqual(self.bar.minimumSizeHint().width(), 0)

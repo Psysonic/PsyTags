@@ -18,7 +18,10 @@ API = "https://musicbrainz.org/ws/2/release/"
 _INC = "?inc=artists+artist-credits+labels+recordings+release-groups+isrcs&fmt=json"
 _INTERVAL = 1.1                         # MusicBrainz allows one request per second
 _LONGEST_WAIT = 60                      # seconds: no pause before a new try is longer
-_QUERY_SYNTAX = re.compile(r'[+!(){}\[\]^"~*?:\\]')
+_SYNTAX_CHARS = r'+!(){}\[\]^"~*?:\\/'
+_QUERY_SYNTAX = re.compile(f"[{_SYNTAX_CHARS}]")
+# query syntax at the edge of a word, not inside it like the "!" of "P!nk"
+_QUERY_SYNTAX_AT_EDGE = re.compile(rf"(?<!\w)[{_SYNTAX_CHARS}]+|[{_SYNTAX_CHARS}]+(?!\w)")
 # Media that carry a film: their tracks are no audio files
 _VIDEO_FORMATS = {"dvd", "dvd-video", "blu-ray", "blu-ray-r", "hd-dvd", "vhs", "betamax", "vcd", "svcd",
                   "laserdisc", "ced", "vhd", "umd"}
@@ -83,17 +86,29 @@ def _get(url: str) -> dict:
     return data
 
 
+def _clean(value: str) -> str:
+    """Query syntax between words goes ("Foo (Live)" becomes "Foo Live"); inside a word it stays,
+    so "P!nk" is still searched as "P!nk" and not as "Pnk", which finds nothing."""
+    return " ".join(_QUERY_SYNTAX_AT_EDGE.sub(" ", value).split())
+
+
+def _quote(word: str) -> str:
+    """One word for the query: its query syntax escaped with a backslash, then URL-encoded."""
+    escaped = _QUERY_SYNTAX.sub(lambda m: "\\" + m.group(0), word)
+    return urllib.parse.quote(escaped, safe="-_.~", encoding="utf-8", errors="replace")
+
+
 def _encode(value: str) -> str:
     words = unicodedata.normalize("NFC", value.strip()).split()
-    return "+".join(urllib.parse.quote(w, safe="-_.~", encoding="utf-8", errors="replace") for w in words)
+    return "+".join(_quote(w) for w in words)
 
 
 def _loose(value: str) -> str:
     """Like _encode, with "~" (a letter or two may differ) behind every word of four letters
     or more; shorter words would match too much."""
     words = unicodedata.normalize("NFC", value.strip()).split()
-    return "+".join(urllib.parse.quote(w, safe="-_.~", encoding="utf-8", errors="replace") + ("~" if len(w) >= 4 else "")
-                    for w in words)
+    # a word with query syntax inside ("P!nk") finds nothing with "~": it stays exact
+    return "+".join(_quote(w) + ("~" if len(w) >= 4 and not _QUERY_SYNTAX.search(w) else "") for w in words)
 
 
 def _text(value) -> str:
@@ -227,7 +242,7 @@ class Source:
         t = tracks[0]
         title = (t.field("ALBUM") or [""])[0] if album is None else album
         artist = (t.field("ALBUMARTIST") or t.field("ARTIST") or [""])[0]
-        return [_QUERY_SYNTAX.sub("", title).strip(), _QUERY_SYNTAX.sub("", artist).strip()]
+        return [_clean(title), _clean(artist)]
 
     def search(self, values: list[str]) -> list[dict[str, str]]:
         album, artist = (list(values) + ["", ""])[:2]

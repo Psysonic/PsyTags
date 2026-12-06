@@ -425,6 +425,58 @@ class PlanAndAlignTests(unittest.TestCase):
         files = self._timed(["Two", "One"], [300.0, 200.0])
         self.assertEqual(albumauto.initial_align(files, album), [files[1], files[0]])
 
+    @staticmethod
+    def _cd_and_dvd():
+        # A CD with highlights beside the whole concert on DVD: most songs are on both media.
+        album = _album(["Opener", "Song A", "Song B", "Song C",
+                        "Intro", "Song A", "Song B", "Song C", "Song D", "Bonus"])
+        album.fields["DISCNUMBER"] = ["1/2"] * 4 + ["2/2"] * 6
+        album.per_track.add("DISCNUMBER")
+        album.lengths = ["1:35", "3:54", "3:50", "5:51", "4:25", "3:48", "4:09", "5:53", "6:20", "3:58"]
+        return album
+
+    def test_titles_on_two_media_keep_the_files_together(self):
+        album = self._cd_and_dvd()
+        files = self._timed(["Song A", "Song B", "Song C", "Song D", "Bonus"], [234.0, 230.0, 351.0, 380.0, 240.0])
+        got = albumauto.prealign(files, album)
+        self.assertEqual(got[5:10], files)            # all on the DVD, the medium where most fit
+        self.assertEqual(got[:5], [None] * 5)
+
+    def test_a_song_only_on_the_cd_still_goes_there(self):
+        album = self._cd_and_dvd()
+        files = self._timed(["Opener", "Song A", "Song D", "Bonus"], [178.0, 234.0, 380.0, 240.0])
+        got = albumauto.prealign(files, album)
+        self.assertIs(got[0], files[0])
+        self.assertIs(got[5], files[1])                # three of the files are on the DVD, two on the CD
+        self.assertIs(got[8], files[2])
+        self.assertIs(got[9], files[3])
+
+    def test_with_as_many_on_each_medium_the_first_one_wins(self):
+        album = self._cd_and_dvd()
+        files = self._timed(["Opener", "Song A", "Song D"], [178.0, 234.0, 380.0])
+        got = albumauto.prealign(files, album)
+        self.assertEqual([got[0], got[1], got[8]], files)
+
+    def test_by_length_leaves_a_live_recording_on_its_titles(self):
+        # Every length is a few seconds off; "Song A" (3:54) has exactly the length of "Song A"
+        # on the CD and "Song B" (3:50) that of "Song B" on the CD, but the files are one concert.
+        album = self._cd_and_dvd()
+        files = self._timed(["Song A", "Song B", "Song C", "Song D", "Bonus"], [234.0, 230.0, 351.0, 380.0, 240.0])
+        self.assertEqual(albumauto.align_by_length(files, album), albumauto.prealign(files, album))
+
+    def test_by_length_moves_a_file_only_for_a_clear_gain(self):
+        album = _album(["One", "Two"])
+        album.lengths = ["3:00", "3:06"]
+        files = self._timed(["One", "Other"], [186.0, 100.0])     # 6 s closer to "Two": not enough
+        self.assertIs(albumauto.align_by_length(files, album)[0], files[0])
+
+    def test_titles_on_several_discs_without_repeats_are_matched_as_one(self):
+        album = _album(["One", "Two", "Three", "Four"])
+        album.fields["DISCNUMBER"] = ["1/2", "1/2", "2/2", "2/2"]
+        album.per_track.add("DISCNUMBER")
+        files = self._timed(["Four", "One", "Three"], [0, 0, 0])
+        self.assertEqual(albumauto.prealign(files, album), [files[1], None, files[2], files[0]])
+
     def test_plan_respects_disabled_fields(self):
         a, b = _track("a.mp3", "One"), _track("b.mp3", "Two")
         album = _album(["One", "Two"])
@@ -486,6 +538,41 @@ class OrderTests(unittest.TestCase):
         self.assertEqual(loaded_order([a, b], ["x.m3u8"]), [a, b])
         self.assertEqual(loaded_order([a, b], ["folder"]), [b, a])
 
+
+
+class CountReasonTests(unittest.TestCase):
+    """Editions that cannot fit by their number of tracks are told in one sentence."""
+
+    def setUp(self):
+        from psytags.i18n import language, set_language
+        self.addCleanup(set_language, language())
+        set_language("de")
+
+    def _reason(self, n_files, track_counts):
+        files = [F(t) for t in TITLES[:n_files]]
+        releases = [R([f"Song {i}" for i in range(n)]) for n in track_counts]
+        return decide(files, releases).reason
+
+    def test_more_tracks_everywhere_asks_for_a_missing_file(self):
+        self.assertEqual(self._reason(10, [17, 15, 31]),
+                         "10 Dateien, aber jede Ausgabe hat mehr Tracks (15, 17 oder 31). Fehlt eine Datei?")
+
+    def test_fewer_tracks_everywhere_asks_for_files_too_many(self):
+        self.assertEqual(self._reason(12, [6, 5]),
+                         "12 Dateien, aber jede Ausgabe hat weniger Tracks (5 oder 6). Liegen Dateien zu viel im Ordner?")
+
+    def test_one_edition_is_named_without_or(self):
+        self.assertEqual(self._reason(10, [11]),
+                         "10 Dateien, aber jede Ausgabe hat mehr Tracks (11). Fehlt eine Datei?")
+
+    def test_the_old_shorthand_is_gone(self):
+        self.assertNotIn("Tracks /", self._reason(10, [17, 15, 31]))
+
+    def test_english(self):
+        from psytags.i18n import set_language
+        set_language("en")
+        self.assertEqual(self._reason(10, [17, 15]),
+                         "10 files, but every edition has more tracks (15 or 17). Is a file missing?")
 
 if __name__ == "__main__":
     unittest.main()
@@ -1207,13 +1294,14 @@ class ManualFromSummaryTests(unittest.TestCase):
 class SummaryNoteTests(unittest.TestCase):
     """Any manual import of an album from the last run updates its row, wherever it was started."""
 
-    def _note(self, name, outcome, other=False):
+    def _note(self, name, outcome, other=False, order=("MusicBrainz", "Discogs")):
         from unittest import mock
         from psytags.ui import mainwindow as mw
         t, u = _track("a.mp3", "One"), _track("b.mp3", "Two")
         e = albumauto.BatchEntry("A", [t], False, "Titel passt nicht: X")
         win = mock.MagicMock(_last_batch=[e], _auto_done={})
-        mw.MainWindow._note_in_summary(win, name, [u] if other else [t], outcome)
+        with mock.patch("psytags.websources.tagorder.ready", return_value=list(order)):
+            mw.MainWindow._note_in_summary(win, name, [u] if other else [t], outcome)
         return e, win, t
 
     def test_saving_marks_the_album_done(self):
@@ -1226,6 +1314,13 @@ class SummaryNoteTests(unittest.TestCase):
     def test_another_source_is_named(self):
         e, _win, _t = self._note("Discogs", ("", ""))
         self.assertEqual(e.detail, "Manuell getaggt · Von Discogs")
+
+    def test_the_first_source_is_not_named(self):
+        # with Discogs on top, an album tagged by hand from Discogs is simply done
+        e, _win, _t = self._note("Discogs", ("", ""), order=("Discogs", "MusicBrainz"))
+        self.assertEqual(e.detail, "Manuell getaggt")
+        e, _win, _t = self._note("MusicBrainz", ("", ""), order=("Discogs", "MusicBrainz"))
+        self.assertEqual(e.detail, "Manuell getaggt · Von MusicBrainz")
 
     def test_other_albums_stay_as_they_were(self):
         e, win, _t = self._note("MusicBrainz", ("", ""), other=True)

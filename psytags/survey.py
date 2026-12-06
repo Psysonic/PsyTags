@@ -141,9 +141,9 @@ def find_issues(folder: str) -> dict:
 # What the automatic would do
 
 def default_sources():
-    """(MusicBrainz, the second sources) as the app sets them up."""
-    from .websources import discogs, musicbrainz
-    return musicbrainz.Source(), [s for s in (discogs.from_settings(),) if s is not None]
+    """(first source, the others) in the order the options set."""
+    from .websources import tagorder
+    return tagorder.sources()
 
 
 def _probe_one(src, fallbacks, tracks: list[Track], prefer_digital: bool) -> albumauto.BatchEntry:

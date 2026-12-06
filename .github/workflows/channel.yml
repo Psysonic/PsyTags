@@ -96,7 +96,7 @@ jobs:
                       --jq '.[] | select(.isDraft | not) | .tagName | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")) | ltrimstr("v")')
           # shellcheck disable=SC2086
           version=$(python3 packaging/bump_version.py next $published)
-          git add psytags/__init__.py pyproject.toml CHANGELOG.md
+          git add psytags/__init__.py pyproject.toml CHANGELOG.md WHATS_NEW.md
           if git rev-parse -q --verify MERGE_HEAD > /dev/null || ! git diff --cached --quiet; then
             git commit -q -m "Version $version for the next channel"
           fi
@@ -111,6 +111,15 @@ jobs:
         run: |
           version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' psytags/__init__.py)
           python3 packaging/release_notes.py "$version" > /dev/null
+          # the highlights for users: a release may not go out without them, a release candidate may
+          if ! python3 packaging/release_notes.py --whats-new "$version" > /dev/null; then
+            if [ "$CHANNEL" = next ]; then
+              echo "::warning::WHATS_NEW.md has no section for $version; the RC goes out without whats-new.md"
+            else
+              echo "::error::WHATS_NEW.md has no section for $version (required for a release); write it under [Unreleased] on main first"
+              exit 1
+            fi
+          fi
           releases=$(gh release list --limit 200 --json tagName,isDraft)
           published=$(jq -r --arg t "v$version" '.[] | select(.tagName == $t and (.isDraft | not)) | .tagName' <<< "$releases")
           if [ -n "$published" ]; then
@@ -180,6 +189,10 @@ jobs:
           files=(assets/PsyTags-Setup-"$VERSION".exe assets/PsyTags-"$VERSION"-x86_64.AppImage
                  assets/psytags_"$VERSION"_amd64.deb assets/psytags-"$VERSION"-1.x86_64.rpm
                  assets/PsyTags-"$VERSION"-macOS-arm64.dmg assets/PsyTags-"$VERSION"-macOS-x86_64.dmg)
+          # whats-new.md: the highlights PsyTags shows after the update (checked in "Tag bestimmen")
+          if python3 packaging/release_notes.py --whats-new "$VERSION" > whats-new.md; then
+            files+=(whats-new.md)
+          fi
           ls -l "${files[@]}"
           pre=()
           if [ "$PRERELEASE" = true ]; then
