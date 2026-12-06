@@ -4,6 +4,8 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-06
+
 PsyTags now keeps itself up to date, and you decide which tag source it asks first.
 
 ### PsyTags updates itself
@@ -36,3 +38,4 @@ After an update a small "New in …" note at the top right opens this overview, 
 - Errors from MusicBrainz or Discogs appear in plain words instead of codes.
 - When every edition has more tracks than there are files, the summary says so and asks whether a file is missing.
 - Yes, No and Cancel in message boxes follow the language of the app.
+

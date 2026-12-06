@@ -4,6 +4,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-06
+
 ### Added
 
 - The order of the tag sources can be chosen: under Options → Accounts and sources → Tag sources, by dragging, with arrow buttons or Alt+Up/Down, and in the assistant at the first start. The automatic run asks the sources from top to bottom, so Discogs can come first and MusicBrainz step in. The second step at the top is now called "Tags" and has a field for the source asked first, like the Cover step; the choice is kept. When the first source finds nothing certain and the next one takes over, the progress window says so; it names the MusicBrainz request limit only when MusicBrainz takes part.
