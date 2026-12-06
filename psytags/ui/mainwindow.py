@@ -62,6 +62,11 @@ def _front_covers(tracks) -> list:
     return [[hash(c.data) for c in t.data.covers if c.type == 3] for t in tracks]
 
 
+def statusbox_setting() -> str:
+    from .statusbox import SETTING
+    return SETTING
+
+
 def _from_database(track) -> bool:
     """Tagged from MusicBrainz or Discogs: the release is written into the file."""
     return bool(track.get("MUSICBRAINZ_ALBUMID") or track.get("DISCOGS_RELEASE_ID"))
@@ -369,6 +374,7 @@ class MainWindow(QMainWindow):
         head.addWidget(self.panel_count)
         column.addLayout(head)
         column.addWidget(self.panel, 1)
+        self._panel_column = column             # the status box joins it with the status bar
         self.panel_dock = QDockWidget(tr("Tag-Panel"), self)
         self.panel_dock.setObjectName("TagPanel")
         self.panel_dock.setWidget(host)
@@ -398,7 +404,7 @@ class MainWindow(QMainWindow):
         self.sources_menu = m.addMenu(tr("&Taggen"))
         self.sources_menu.aboutToShow.connect(self._fill_sources_menu)
         m.addSeparator()
-        for a in (self.act_open_cfg, self.act_help, self.act_about):
+        for a in (self.act_open_cfg, self.act_help, self.act_update, self.act_about):
             m.addAction(a)
         m.addSeparator()
         m.addAction(self.act_exit)
@@ -406,18 +412,33 @@ class MainWindow(QMainWindow):
     def _build_statusbar(self):
         sb = QStatusBar()
         self.setStatusBar(sb)
-        # message and progress on the left; a click shows the last messages above it
-        from .statusbox import StatusButton
-        self.status_button = StatusButton()
-        self.status_msg = self.status_button.text
-        self.progress = self.status_button.bar
-        self.status_box = self.status_button.box
+        self.status_msg = QLabel(tr("Bereit"))
+        self.progress = QProgressBar()
+        self.progress.setMaximumWidth(200)
+        self.progress.setMaximumHeight(8)
+        self.progress.setTextVisible(False)
+        self.progress.hide()
         self.status_sel = QLabel()
         self.status_all = QLabel()
-        sb.addWidget(self.status_button, 1)
+        sb.addWidget(self.status_msg, 1)
+        sb.addPermanentWidget(self.progress)
         sb.addPermanentWidget(self.status_sel)
         sb.addPermanentWidget(self.status_all)
+        from .statusbox import StatusBox, holder
+        self.status_box = StatusBox(self.progress)
+        self._status_holder = holder(self.status_box)
+        self._panel_column.addWidget(self._status_holder)
+        self.apply_status_box()
         self._update_status()
+
+    def apply_status_box(self) -> None:
+        """Messages in the box of the tag panel, or as before in the status bar."""
+        from . import statusbox
+        on = statusbox.enabled(self.settings)
+        self._status_holder.setVisible(on)
+        self.status_box.timer.start() if on else self.status_box.timer.stop()
+        self.status_msg.setVisible(not on)
+        self.progress.setMaximumWidth(0 if on else 200)     # the box shows the progress then
 
     # ------------------------------------------------------------------ actions
     def _act(self, text, slot=None, shortcut=None, tip="", icon_name=None, checkable=False,
@@ -520,6 +541,8 @@ class MainWindow(QMainWindow):
         # Help
         self.act_help = A("&Hilfe", self.show_help, "F1", "", "help")
         self.act_about = A("Über PsyTags…", self.about)
+        self.act_update = A("Nach Updates suchen…", lambda: self.check_updates(True), None,
+                            "Fragt bei GitHub nach einer neuen Version von PsyTags.")
         # Focus cycling between panes
         QShortcut(QKeySequence(mac_keys("Ctrl+Tab")), self, lambda: self._cycle_focus(1))
         QShortcut(QKeySequence(mac_keys("Ctrl+Shift+Tab")), self, lambda: self._cycle_focus(-1))
@@ -1927,7 +1950,9 @@ class MainWindow(QMainWindow):
         d = PanelDialog(config.load_panel(), self)
         if d.exec():
             config.save_panel(d.fields)
+            self.settings.setValue(statusbox_setting(), d.status_box.isChecked())
             self._rebuild_panel()
+            self.apply_status_box()
 
     def extended_tags(self):
         from .dialogs.extended import ExtendedTagsDialog
@@ -2141,6 +2166,10 @@ class MainWindow(QMainWindow):
     def about(self):
         from .dialogs.about import AboutDialog
         AboutDialog(self).exec()
+
+    def check_updates(self, by_hand: bool = True):
+        from .dialogs import update
+        self._update_job = update.check(self, by_hand)
 
 
 def QStandardPathsMusic() -> str:

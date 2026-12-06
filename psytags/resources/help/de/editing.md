@@ -11,7 +11,7 @@
 
 ## Das Tag-Panel
 
-Rechts stehen die Felder der markierten Dateien. Sind mehrere Dateien markiert und die Werte verschieden, steht das im Feld, und eine Änderung gilt für alle markierten. Ein Klick in ein Feld markiert seinen ganzen Inhalt, sodass Sie ihn gleich überschreiben. **Tag speichern** (Strg+S) schreibt sie. Das Panel blenden Sie mit Strg+Q aus und ein, **Tag-Panel anpassen…** im Menü ≡ bestimmt die Felder. Links in der Statusleiste am unteren Fensterrand steht, was gerade läuft, mit Fortschritt. Ein Klick darauf zeigt darüber die letzten drei Meldungen; Escape oder ein Klick daneben schließt sie wieder.
+Rechts stehen die Felder der markierten Dateien. Sind mehrere Dateien markiert und die Werte verschieden, steht das im Feld, und eine Änderung gilt für alle markierten. Ein Klick in ein Feld markiert seinen ganzen Inhalt, sodass Sie ihn gleich überschreiben. **Tag speichern** (Strg+S) schreibt sie. Das Panel blenden Sie mit Strg+Q aus und ein, **Tag-Panel anpassen…** im Menü ≡ bestimmt die Felder. Unten im Panel zeigt der Kasten **Aktivität**, was gerade läuft, mit Fortschritt und den letzten drei Meldungen. Im selben Fenster lässt er sich abschalten; dann stehen die Meldungen wie früher unten in der Statusleiste.
 
 **Alle Felder** (Alt+T) zeigt alle Felder einer Datei, auch seltene.
 

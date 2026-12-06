@@ -11,7 +11,7 @@
 
 ## The Tag Panel
 
-On the right are the fields of the selected files. If several files are selected and their values differ, the field says so, and a change applies to all selected files. A click into a field selects all of its text, so you can type over it right away. **Save tag** (Ctrl+S) writes it. Ctrl+Q hides and shows the panel, **Customize Tag Panel…** in the ≡ menu decides which fields it has. At the left of the status bar at the bottom of the window you see what is running, with its progress. A click there shows the last three messages above it; Escape or a click outside closes them.
+On the right are the fields of the selected files. If several files are selected and their values differ, the field says so, and a change applies to all selected files. A click into a field selects all of its text, so you can type over it right away. **Save tag** (Ctrl+S) writes it. Ctrl+Q hides and shows the panel, **Customize Tag Panel…** in the ≡ menu decides which fields it has. At the foot of the panel, the **Activity** box shows what is running, with progress and the last three messages. It can be switched off in the same window; the messages then appear in the status bar as before.
 
 **All fields** (Alt+T) shows all fields of a file, even rare ones.
 

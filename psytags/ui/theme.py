@@ -250,13 +250,6 @@ QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 4px; }
 QStatusBar { background: $CHROME; border-top: 1px solid $BORDER; color: $SECONDARY; }
 QStatusBar::item { border: none; }
 QStatusBar QLabel { color: $SECONDARY; padding: 0 6px; }
-QPushButton#StatusButton { background: transparent; border: 1px solid transparent; border-radius: 5px;
-    min-width: 0; min-height: 22px; max-height: 22px; padding: 0; text-align: left; }
-QPushButton#StatusButton:hover { background: $HOVER; }
-QPushButton#StatusButton:checked { background: $BUTTON; border-color: $FIELD_BORDER; }
-QPushButton#StatusButton:focus { border-color: $ACCENT; }
-QStatusBar QLabel#StatusButtonText { color: $TEXT; padding: 0; }
-QFrame#StatusPopup { background: transparent; border: none; }
 QScrollArea { background: transparent; border: none; }
 QScrollBar:vertical { background: transparent; width: 12px; margin: 0; }
 QScrollBar:horizontal { background: transparent; height: 12px; margin: 0; }

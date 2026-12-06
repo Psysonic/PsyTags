@@ -143,6 +143,18 @@ def main(argv: list[str] | None = None) -> int:
     wake = QTimer()
     wake.start(500)
     wake.timeout.connect(lambda: None)
+    from .update import download as update_download
+    QTimer.singleShot(10000, update_download.forget_downloads)   # the setup of the last update
     if first_start:
         QTimer.singleShot(0, w.show_setup)
+    elif _update_due():
+        QTimer.singleShot(3000, lambda: MainWindow.current.check_updates(by_hand=False))
     return app.exec()
+
+
+def _update_due() -> bool:
+    """Only an installed PsyTags asks by itself; a run from the source never does."""
+    from .config import Options
+    from .update import schedule
+    return (Options.load().update_check and getattr(sys, "frozen", False)
+            and schedule.due(schedule.last_check()))

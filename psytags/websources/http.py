@@ -131,6 +131,10 @@ def describe(url: str) -> str:
         return tr("Cover Art Archive: Cover")
     if host.endswith("audioscrobbler.com"):
         return tr("Last.fm: Genres")
+    if host == "api.github.com":
+        return tr("GitHub: nach Updates suchen")
+    if host == "github.com" or host.endswith("githubusercontent.com"):
+        return tr("GitHub: Update laden")
     if host.endswith("discogs.com"):
         return tr("Discogs: Suche") if "/search" in parts.path else tr("Discogs: Album-Daten")
     return host

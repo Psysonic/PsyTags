@@ -7,13 +7,13 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Added
 
 - The order of the tag sources can be chosen: under Options → Accounts and sources → Tag sources, by dragging, with arrow buttons or Alt+Up/Down, and in the assistant at the first start. The automatic run asks the sources from top to bottom, so Discogs can come first and MusicBrainz step in. The second step at the top is now called "Tags" and has a field for the source asked first, like the Cover step; the choice is kept. When the first source finds nothing certain and the next one takes over, the progress window says so; it names the MusicBrainz request limit only when MusicBrainz takes part.
+- PsyTags updates itself. At start it asks GitHub for a new published version, at most once a day, and shows what is new. "Update now" downloads the file, checks it against the checksum GitHub names for it and restarts PsyTags: on Windows the setup installs without a window, on macOS PsyTags replaces itself where it is, an AppImage replaces its file. deb and rpm packages get a link to the release. "Skip this version" and "Later" are there too; the check can be switched off under Options → Program, and "Check for updates…" in the ≡ menu asks at once.
 - The step bar wraps instead of hiding its labels: in a narrow window the main button gets a row of its own above two rows of three steps, each with its title, shortcut or source field.
 
 ### Changed
 
 - The summary offers the first source again for an album that the second one tagged, whichever source comes first; before, it always offered MusicBrainz An album tagged by hand from the first source no longer says "From …".
 - "Tags for all albums" leaves out only albums done in this session, not every album with a MusicBrainz ID, so Discogs can tag albums from MusicBrainz again. If albums already have tags from a database, it first asks whether to fetch them again or skip them.
-- The activity box no longer covers the last fields of the Tag Panel. What is running and its progress now stand at the left of the status bar; a click there shows the last messages above it. The switch under Customize Tag Panel is gone.
 
 ### Fixed
 
