@@ -11,6 +11,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- Version 1.4.0 instead of 1.3.1, because this release adds features.
 - What's new shows cards: one card per topic, short lists such as improvements and fixes side by side, the lead under the title and the release date at the bottom. The update dialog shows the highlights the same way. Before, the Markdown ran without spacing, with large headings and deeply indented lists.
 
 ## [1.3.0] - 2026-12-06
