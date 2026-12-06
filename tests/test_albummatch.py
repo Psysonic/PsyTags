@@ -539,6 +539,41 @@ class OrderTests(unittest.TestCase):
         self.assertEqual(loaded_order([a, b], ["folder"]), [b, a])
 
 
+
+class CountReasonTests(unittest.TestCase):
+    """Editions that cannot fit by their number of tracks are told in one sentence."""
+
+    def setUp(self):
+        from psytags.i18n import language, set_language
+        self.addCleanup(set_language, language())
+        set_language("de")
+
+    def _reason(self, n_files, track_counts):
+        files = [F(t) for t in TITLES[:n_files]]
+        releases = [R([f"Song {i}" for i in range(n)]) for n in track_counts]
+        return decide(files, releases).reason
+
+    def test_more_tracks_everywhere_asks_for_a_missing_file(self):
+        self.assertEqual(self._reason(10, [17, 15, 31]),
+                         "10 Dateien, aber jede Ausgabe hat mehr Tracks (15, 17 oder 31). Fehlt eine Datei?")
+
+    def test_fewer_tracks_everywhere_asks_for_files_too_many(self):
+        self.assertEqual(self._reason(12, [6, 5]),
+                         "12 Dateien, aber jede Ausgabe hat weniger Tracks (5 oder 6). Liegen Dateien zu viel im Ordner?")
+
+    def test_one_edition_is_named_without_or(self):
+        self.assertEqual(self._reason(10, [11]),
+                         "10 Dateien, aber jede Ausgabe hat mehr Tracks (11). Fehlt eine Datei?")
+
+    def test_the_old_shorthand_is_gone(self):
+        self.assertNotIn("Tracks /", self._reason(10, [17, 15, 31]))
+
+    def test_english(self):
+        from psytags.i18n import set_language
+        set_language("en")
+        self.assertEqual(self._reason(10, [17, 15]),
+                         "10 files, but every edition has more tracks (15 or 17). Is a file missing?")
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -1259,13 +1294,14 @@ class ManualFromSummaryTests(unittest.TestCase):
 class SummaryNoteTests(unittest.TestCase):
     """Any manual import of an album from the last run updates its row, wherever it was started."""
 
-    def _note(self, name, outcome, other=False):
+    def _note(self, name, outcome, other=False, order=("MusicBrainz", "Discogs")):
         from unittest import mock
         from psytags.ui import mainwindow as mw
         t, u = _track("a.mp3", "One"), _track("b.mp3", "Two")
         e = albumauto.BatchEntry("A", [t], False, "Titel passt nicht: X")
         win = mock.MagicMock(_last_batch=[e], _auto_done={})
-        mw.MainWindow._note_in_summary(win, name, [u] if other else [t], outcome)
+        with mock.patch("psytags.websources.tagorder.ready", return_value=list(order)):
+            mw.MainWindow._note_in_summary(win, name, [u] if other else [t], outcome)
         return e, win, t
 
     def test_saving_marks_the_album_done(self):
@@ -1278,6 +1314,13 @@ class SummaryNoteTests(unittest.TestCase):
     def test_another_source_is_named(self):
         e, _win, _t = self._note("Discogs", ("", ""))
         self.assertEqual(e.detail, "Manuell getaggt · Von Discogs")
+
+    def test_the_first_source_is_not_named(self):
+        # with Discogs on top, an album tagged by hand from Discogs is simply done
+        e, _win, _t = self._note("Discogs", ("", ""), order=("Discogs", "MusicBrainz"))
+        self.assertEqual(e.detail, "Manuell getaggt")
+        e, _win, _t = self._note("MusicBrainz", ("", ""), order=("Discogs", "MusicBrainz"))
+        self.assertEqual(e.detail, "Manuell getaggt · Von MusicBrainz")
 
     def test_other_albums_stay_as_they_were(self):
         e, win, _t = self._note("MusicBrainz", ("", ""), other=True)

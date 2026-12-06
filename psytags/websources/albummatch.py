@@ -302,6 +302,35 @@ def _without_last_track(files: list[FileInfo], release: Release) -> Match | None
     return Match(release, files, mapping, [], min(s for _f, _t, s in pairs), missing_last=True)
 
 
+class CountReason(str):
+    """The reason of an edition whose number of tracks cannot fit the files."""
+
+    def __new__(cls, tracks: int, files: int):
+        reason = super().__new__(cls, tr("{1} Tracks / {2} Dateien", tracks, files))
+        reason.tracks, reason.files = tracks, files
+        return reason
+
+
+def _or_list(numbers: list[int]) -> str:
+    """15, 17 oder 31"""
+    words = [str(n) for n in numbers]
+    return words[0] if len(words) == 1 else tr("{1} oder {2}", ", ".join(words[:-1]), words[-1])
+
+
+def count_text(reasons: list[CountReason]) -> str:
+    """Every edition has another number of tracks than there are files: one sentence for people."""
+    files = reasons[0].files
+    tracks = sorted({r.tracks for r in reasons if r.tracks})
+    if not tracks:
+        return tr("Keine passende Ausgabe gefunden")
+    if all(t > files for t in tracks):
+        return tr("{1} Dateien, aber jede Ausgabe hat mehr Tracks ({2}). Fehlt eine Datei?", files, _or_list(tracks))
+    if all(t < files for t in tracks):
+        return tr("{1} Dateien, aber jede Ausgabe hat weniger Tracks ({2}). Liegen Dateien zu viel im Ordner?",
+                  files, _or_list(tracks))
+    return tr("{1} Dateien passen zu keiner Ausgabe ({2} Tracks)", files, _or_list(tracks))
+
+
 def match_release(files: list[FileInfo], release: Release) -> Match | str:
     """A Match if the release fits, otherwise the reason it does not."""
     n = len(release.titles)
@@ -309,7 +338,7 @@ def match_release(files: list[FileInfo], release: Release) -> Match | str:
     if without_last is not None:
         return without_last
     if not n or len(files) < n or not _leftovers_allowed(len(files) - n, len(files)):
-        return tr("{1} Tracks / {2} Dateien", n, len(files))
+        return CountReason(n, len(files))
     pairs = align(files, release)
     weak = [p for p in pairs if p[2] < THRESHOLD]
     shortened = [p for p in weak if _is_shortened(files, release, p[0], p[1])]
@@ -354,7 +383,10 @@ def decide(files: list[FileInfo], releases: list[Release], year: str = "") -> De
     results = [match_release(files, r) for r in releases]
     good = [r for r in results if isinstance(r, Match)]
     if not good:
-        reasons = list(dict.fromkeys(r for r in results if isinstance(r, str)))
+        counts = [r for r in results if isinstance(r, CountReason)]
+        reasons = list(dict.fromkeys(r for r in results if isinstance(r, str) and not isinstance(r, CountReason)))
+        if counts:
+            reasons = [count_text(counts)] + reasons[:2]
         return Decision(None, "; ".join(reasons[:3]) or tr("Keine passende Ausgabe gefunden"))
     good = [m for m in good if not m.missing_last] or good
     pool = [m for m in good if not m.leftovers] or good

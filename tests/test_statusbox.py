@@ -1,4 +1,4 @@
-"""Status messages as a box in the tag panel, switchable in "Customize Tag Panel"."""
+"""Status messages at the left of the status bar; a click there shows the last ones in a box above it."""
 import os
 import tempfile
 import unittest
@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication, QLabel, QProgressBar
 
 from psytags import config
 from psytags.i18n import set_language
-from psytags.ui import statusbox, theme
+from psytags.ui import theme
 from psytags.ui.statusbox import StatusBox
 
 
@@ -83,13 +83,47 @@ class WindowTests(Base):
         self.addCleanup(w.deleteLater)
         return w
 
-    def test_on_by_default_messages_go_to_the_box(self):
+    def test_messages_and_progress_stand_in_the_status_bar_not_in_the_panel(self):
         w = self._window()
-        self.assertTrue(statusbox.enabled(config.settings()))
         w.message("Suche bei MusicBrainz")
+        self.assertEqual(w.status_msg.text(), "Suche bei MusicBrainz")
         self.assertEqual(w.status_box.now.text(), "Suche bei MusicBrainz")
-        self.assertFalse(w._status_holder.isHidden())
-        self.assertTrue(w.status_msg.isHidden())
+        self.assertEqual(w.status_button.accessibleName(), "Aktivität: Suche bei MusicBrainz")
+        self.assertIs(w.progress.parent(), w.status_button)       # the bar next to the message
+        self.assertFalse(w.panel_dock.widget().isAncestorOf(w.status_box))
+        self.assertTrue(w.statusBar().isAncestorOf(w.status_button))
+
+    def test_a_click_opens_the_last_messages_and_closing_them_unchecks(self):
+        w = self._window()
+        w.show()
+        self.addCleanup(w.close)
+        for text in ("eins", "zwei"):
+            w.message(text)
+        btn = w.status_button
+        self.assertFalse(btn.popup.isVisible())
+        btn.click()
+        self.assertTrue(btn.popup.isVisible())
+        self.assertTrue(btn.isChecked())
+        self.assertEqual([text for _when, text in w.status_box.history], ["eins"])
+        btn.popup.hide()                                    # Escape or a click outside
+        self.assertFalse(btn.isChecked())
+        btn.click()                                         # the click that closed it does not reopen
+        self.assertFalse(btn.popup.isVisible())
+        btn.popup.closed_at = 0
+        btn.click()
+        self.assertTrue(btn.popup.isVisible())
+        btn.popup.hide()
+
+    def test_the_popup_sits_above_the_status_bar(self):
+        w = self._window()
+        w.resize(1200, 800)
+        w.show()
+        self.addCleanup(w.close)
+        btn = w.status_button
+        btn.click()
+        self.addCleanup(btn.popup.hide)
+        top = btn.mapToGlobal(btn.rect().topLeft()).y()
+        self.assertLessEqual(btn.popup.geometry().bottom(), top)
 
     def test_a_change_of_language_or_theme_keeps_the_messages(self):
         w = self._window()
@@ -125,26 +159,11 @@ class WindowTests(Base):
         QCoreApplication.sendEvent(w, QStatusTipEvent(""))
         self.assertEqual(w.statusBar().currentMessage(), "")
 
-    def test_switched_off_the_status_bar_shows_them_as_before(self):
-        config.settings().setValue(statusbox.SETTING, False)
-        w = self._window()
-        w.message("Suche bei MusicBrainz")
-        self.assertEqual(w.status_msg.text(), "Suche bei MusicBrainz")
-        self.assertTrue(w._status_holder.isHidden())
-        self.assertFalse(w.status_msg.isHidden())
-
-    def test_the_panel_dialog_switches_it(self):
+    def test_the_panel_dialog_has_no_switch_for_it_any_more(self):
         from psytags.ui.dialogs.options import PanelDialog
-        w = self._window()
         d = PanelDialog(config.load_panel())
         self.addCleanup(d.deleteLater)
-        self.assertTrue(d.status_box.isChecked())
-        d.status_box.setChecked(False)
-        with mock.patch("psytags.ui.dialogs.options.PanelDialog", return_value=d), \
-                mock.patch.object(d, "exec", return_value=1):
-            w.customize_panel()
-        self.assertFalse(statusbox.enabled(config.settings()))
-        self.assertTrue(w._status_holder.isHidden())
+        self.assertFalse(hasattr(d, "status_box"))
 
 
 if __name__ == "__main__":

@@ -4,8 +4,24 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Added
+
+- The order of the tag sources can be chosen: under Options → Accounts and sources → Tag sources, by dragging, with arrow buttons or Alt+Up/Down, and in the assistant at the first start. The automatic run asks the sources from top to bottom, so Discogs can come first and MusicBrainz step in. The second step at the top is now called "Tags" and has a field for the source asked first, like the Cover step; the choice is kept. When the first source finds nothing certain and the next one takes over, the progress window says so; it names the MusicBrainz request limit only when MusicBrainz takes part.
+- The step bar wraps instead of hiding its labels: in a narrow window the main button gets a row of its own above two rows of three steps, each with its title, shortcut or source field.
+
+### Changed
+
+- The summary offers the first source again for an album that the second one tagged, whichever source comes first; before, it always offered MusicBrainz An album tagged by hand from the first source no longer says "From …".
+- "Tags for all albums" leaves out only albums done in this session, not every album with a MusicBrainz ID, so Discogs can tag albums from MusicBrainz again. If albums already have tags from a database, it first asks whether to fetch them again or skip them.
+- The activity box no longer covers the last fields of the Tag Panel. What is running and its progress now stand at the left of the status bar; a click there shows the last messages above it. The switch under Customize Tag Panel is gone.
+
 ### Fixed
 
+- When no edition has as many tracks as there are files, the summary says so in a sentence ("14 files, but every edition has more tracks (15, 17 or 31). Is a file missing?") instead of "17 tracks / 14 files; …".
+- Discogs found nothing for some artists, often names with a "!" in them: its artist filter misses them. When the search with the artist finds nothing, Discogs is asked once more by the album title alone; the ranking still checks the artist.
+- With Discogs first, albums tagged from MusicBrainz ended in "HTTP 404": their MusicBrainz ID was sent to Discogs as a release. Each source now only gets its own ID.
+- Errors of a server reach the summary in words ("Discogs found nothing for this") instead of a code and an address.
+- Yes, No and Cancel of message boxes follow the language of the app.
 - MusicBrainz found nothing for names with query characters inside, such as "P!nk": the search dropped them and asked for "Pnk". They are now kept and escaped.
 - Check the assignment: with a CD beside a DVD of the same concert, the files were spread over both, and "By length" moved them to other songs of a similar length. The files now stay together on the medium most of them fit, and "By length" keeps a file on its title unless another track fits its length clearly better.
 - The help page on covers named Apple Music as a built-in source; it comes from a plugin.

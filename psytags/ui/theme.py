@@ -10,22 +10,24 @@ from PySide6.QtWidgets import QAbstractItemView, QApplication, QProxyStyle, QSty
 
 MOCHA = {
     "BACKGROUND": "#1e1e2e", "CHROME": "#181825", "PANEL": "#181825", "FIELD": "#11111b",
-    "BUTTON": "#313244", "HOVER": "#45475a", "BORDER": "#45475a", "FIELD_BORDER": "#585b70",
+    "BUTTON": "#313244", "HOVER": "#45475a", "BORDER": "#45475a", "FIELD_BORDER": "#7f849c",
     "ALTERNATE": "#232334", "DISABLED": "#7f849c",
     "TEXT": "#cdd6f4", "SECONDARY": "#a6adc8", "ACCENT": "#cba6f7", "ACCENT_2": "#89b4fa", "ACCENT_HOVER": "#dfc8fb",
     "ACCENT_TEXT": "#1e1e2e", "SELECTION": "#45385c", "VISITED_LINK": "#b4befe",
     "ICON_INK": "#cdd6f4", "ICON_POSITIVE": "#a6e3a1", "ICON_MUTED": "#7f849c",
-    "ERROR": "#f38ba8", "WARNING": "#f9e2af", "WARNING_BACKGROUND": "#4a4030",
+    "ERROR": "#f38ba8", "WARNING": "#f9e2af", "WARNING_BACKGROUND": "#4a4030", "WARNING_TEXT": "#f9e2af",
+    "ACCENT_INK": "#cba6f7",
     "OK_BACKGROUND": "#2a3b32", "OK_TEXT": "#a6e3a1", "BAD_BACKGROUND": "#4b2c36", "BAD_TEXT": "#fbb4c6",
 }
 LATTE = {
     "BACKGROUND": "#eff1f5", "CHROME": "#e6e9ef", "PANEL": "#e6e9ef", "FIELD": "#dce0e8",
-    "BUTTON": "#ccd0da", "HOVER": "#bcc0cc", "BORDER": "#bcc0cc", "FIELD_BORDER": "#acb0be",
+    "BUTTON": "#ccd0da", "HOVER": "#bcc0cc", "BORDER": "#bcc0cc", "FIELD_BORDER": "#6c6f85",
     "ALTERNATE": "#e9ecf1", "DISABLED": "#8c8fa1",
     "TEXT": "#4c4f69", "SECONDARY": "#5c5f77", "ACCENT": "#8839ef", "ACCENT_2": "#1e66f5", "ACCENT_HOVER": "#7a2fd8",
     "ACCENT_TEXT": "#eff1f5", "SELECTION": "#d8c9f4", "VISITED_LINK": "#7287fd",
     "ICON_INK": "#4c4f69", "ICON_POSITIVE": "#40a02b", "ICON_MUTED": "#8c8fa1",
-    "ERROR": "#d20f39", "WARNING": "#df8e1d", "WARNING_BACKGROUND": "#f6e6c8",
+    "ERROR": "#d20f39", "WARNING": "#df8e1d", "WARNING_BACKGROUND": "#f6e6c8", "WARNING_TEXT": "#7c5208",
+    "ACCENT_INK": "#6a24c4",
     "OK_BACKGROUND": "#cfe9cc", "OK_TEXT": "#2b6e1c", "BAD_BACKGROUND": "#f6ccd6", "BAD_TEXT": "#9c0b2b",
 }
 THEMES = {"mocha": MOCHA, "latte": LATTE}
@@ -86,6 +88,7 @@ QPushButton#Primary {
     background: $ACCENT; color: $ACCENT_TEXT; border: none; border-radius: 8px;
     min-height: 56px; min-width: 0; padding: 0;
 }
+QPushButton#Primary[wrapped="true"] { min-height: 40px; max-height: 40px; }
 QPushButton#Primary:hover { background: $ACCENT_HOVER; }
 QPushButton#Primary:disabled { background: $BUTTON; }
 QLabel#PrimaryTitle { color: $ACCENT_TEXT; background: transparent; font-size: 14px; font-weight: 700; }
@@ -100,19 +103,19 @@ QPushButton#Step:disabled { background: $CHROME; }
 QPushButton#Step QLabel, QFrame#StepSplit QLabel { background: transparent; }
 QFrame#StepSplit { background: $BUTTON; border: 1px solid $BORDER; border-radius: 8px; min-height: 56px; }
 QPushButton#StepChoice {
-    background: $HOVER; color: $TEXT; border: none; border-radius: 5px;
+    background: $FIELD; color: $TEXT; border: 1px solid $FIELD_BORDER; border-radius: 5px;
     min-height: 22px; min-width: 0; padding: 0 12px; font-size: 11px; font-weight: 500;
 }
 QPushButton#StepChoice:hover { background: $ACCENT; color: $ACCENT_TEXT; }
-QPushButton#StepChoice:disabled { background: transparent; color: $DISABLED; }
+QPushButton#StepChoice:disabled { background: transparent; color: $DISABLED; border-color: transparent; }
 QComboBox#StepSource {
-    background: $HOVER; color: $TEXT; border: 1px solid transparent; border-radius: 5px;
+    background: $FIELD; color: $TEXT; border: 1px solid $FIELD_BORDER; border-radius: 5px;
     min-height: 18px; padding: 0 4px 0 6px; font-size: 11px;
 }
 QComboBox#StepSource:focus { border-color: $ACCENT; }
 QLabel#StepNumber {
     min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px;
-    border: 1px solid $ACCENT; border-radius: 12px; color: $ACCENT; font-weight: 600;
+    border: 1px solid $ACCENT; border-radius: 12px; color: $ACCENT_INK; font-weight: 600;
     qproperty-alignment: AlignCenter;
 }
 QLabel#StepNumber:disabled { color: $DISABLED; border-color: $DISABLED; }
@@ -130,6 +133,7 @@ QLabel#CoverBox { background: $FIELD; border: 1px solid $BORDER; border-radius: 
 QSplitter::handle { background: transparent; }
 QDialogButtonBox { button-layout: 0; }  /* the Windows order on every system: < Back, Next >, Cancel */
 QDialogButtonBox QPushButton { min-height: 26px; min-width: 84px; }
+QPushButton[row="true"] { min-height: 26px; }
 QPushButton#DialogPrimary { background: $ACCENT; color: $ACCENT_TEXT; border: none; font-weight: 600; }
 QPushButton#DialogPrimary:hover { background: $ACCENT_HOVER; }
 QPushButton#DialogPrimary:disabled { background: $BUTTON; color: $DISABLED; }
@@ -144,7 +148,7 @@ QListWidget#SchemeChips::item:hover { background: $HOVER; }
 QWidget#PanelHost { background: $CHROME; }
 QFrame#StepDivider { background: $BORDER; }
 QFrame#LiveChip { background: $SELECTION; border: 1px solid $ACCENT; border-radius: 15px; }
-QLabel#LiveChipText { color: $ACCENT; background: transparent; font-weight: 600; }
+QLabel#LiveChipText { color: $ACCENT_INK; background: transparent; font-weight: 600; }
 QPushButton#LiveChipButton {
     background: $ACCENT; color: $ACCENT_TEXT; border: none; border-radius: 11px;
     min-height: 22px; min-width: 0; padding: 0 10px; font-weight: 600;
@@ -194,6 +198,8 @@ QPushButton:hover { background: $HOVER; }
 QPushButton:pressed { background: $SELECTION; }
 QPushButton:default { border-color: $ACCENT; }
 QPushButton:focus { border-color: $ACCENT; }
+QPushButton#SourceMove { min-width: 38px; max-width: 38px; min-height: 38px; max-height: 38px;
+    padding: 0; font-size: 16px; }
 QPushButton:disabled { color: $DISABLED; }
 QPushButton#RowAction { background: transparent; color: $ACCENT; border: 1px solid $ACCENT;
     border-radius: 5px; padding: 0 8px; margin: 3px 4px; min-width: 0; }
@@ -202,7 +208,7 @@ QTabWidget::pane { border: 1px solid $BORDER; border-radius: 6px; }
 QTabBar::tab { background: transparent; color: $SECONDARY; padding: 6px 12px;
     border-bottom: 2px solid transparent; }
 QTabBar::tab:selected { color: $TEXT; border-bottom-color: $ACCENT; }
-QFrame#Segmented { background: $FIELD; border: 1px solid $BORDER; border-radius: 6px; }
+QFrame#Segmented { background: $FIELD; border: 1px solid $FIELD_BORDER; border-radius: 6px; }
 QPushButton#SegmentButton { background: transparent; color: $SECONDARY; border: none; border-radius: 4px;
     padding: 0 13px; min-height: 26px; min-width: 0; font-weight: 500; }
 QPushButton#SegmentButton:hover { color: $TEXT; background: transparent; }
@@ -232,7 +238,7 @@ QProgressBar#StatusBar { background: $FIELD; border: none; border-radius: 2px; m
 QProgressBar#StatusBar::chunk { background: $ACCENT; border-radius: 2px; }
 QFrame#OptionsCard { background: $BUTTON; border: 1px solid $BORDER; border-radius: 8px; }
 QFrame#OptionsCard QLabel, QFrame#OptionsCard > QWidget { background: transparent; }
-QLabel#StepBadge { background: $BUTTON; color: $ACCENT; border-radius: 11px; font-size: 12px; font-weight: 700;
+QLabel#StepBadge { background: $BUTTON; color: $ACCENT_INK; border-radius: 11px; font-size: 12px; font-weight: 700;
     min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px; }
 QListWidget#HelpNav { background: $CHROME; border: none; padding: 12px 10px; outline: none; }
 QListWidget#HelpNav::item { padding-left: 10px; border-radius: 6px; }
@@ -244,6 +250,13 @@ QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 4px; }
 QStatusBar { background: $CHROME; border-top: 1px solid $BORDER; color: $SECONDARY; }
 QStatusBar::item { border: none; }
 QStatusBar QLabel { color: $SECONDARY; padding: 0 6px; }
+QPushButton#StatusButton { background: transparent; border: 1px solid transparent; border-radius: 5px;
+    min-width: 0; min-height: 22px; max-height: 22px; padding: 0; text-align: left; }
+QPushButton#StatusButton:hover { background: $HOVER; }
+QPushButton#StatusButton:checked { background: $BUTTON; border-color: $FIELD_BORDER; }
+QPushButton#StatusButton:focus { border-color: $ACCENT; }
+QStatusBar QLabel#StatusButtonText { color: $TEXT; padding: 0; }
+QFrame#StatusPopup { background: transparent; border: none; }
 QScrollArea { background: transparent; border: none; }
 QScrollBar:vertical { background: transparent; width: 12px; margin: 0; }
 QScrollBar:horizontal { background: transparent; height: 12px; margin: 0; }

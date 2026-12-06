@@ -18,7 +18,7 @@ SHORTCUTS = [
     ("Arbeitsschritte", [
         ("Strg+Alt+B", "Alle Alben automatisch"), ("Strg+Shift+M", "Moods der Auswahl analysieren"),
         ("Strg+Alt+M", "Moods aller Dateien analysieren"),
-        ("Strg+Shift+B", "MusicBrainz automatisch"), ("Strg+K", "Nummern schreiben"),
+        ("Strg+Shift+B", "Tags automatisch"), ("Strg+K", "Nummern schreiben"),
         ("Strg+Shift+L", "Genres von Last.fm holen"), ("Alt+1", "Umbenennen"),
     ]),
     ("Allgemein", [
@@ -264,7 +264,7 @@ class HelpDialog(QDialog):
                     font = QFont(item.font())
                     font.setBold(True)
                     item.setFont(font)
-                    item.setForeground(QBrush(QColor(theme.ACCENT)))
+                    item.setForeground(QBrush(QColor(theme.ACCENT_INK)))
                 self.nav.addItem(item)
 
     def _footer(self) -> QWidget:

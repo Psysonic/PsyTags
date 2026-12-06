@@ -70,7 +70,7 @@ class FirstStartTests(Base):
 class NavigationTests(Base):
     def test_the_pages_follow_the_plan(self):
         self.assertEqual(self._dialog().page_keys(),
-                         ["welcome", "appearance", "lastfm", "discogs", "date", "moods", "rename", "numbers"])
+                         ["welcome", "appearance", "lastfm", "sources", "date", "moods", "rename", "numbers"])
 
     def test_it_starts_with_the_warning_about_copies(self):
         d = self._dialog()
@@ -106,7 +106,7 @@ class PageTests(Base):
         self.assertEqual((d.opts.language, language()), ("en", "en"))
         self.assertEqual(d.current_page(), "welcome")
         self.assertEqual(d.title_label.text(), "Welcome to PsyTags")
-        self.assertEqual(d.next_button.text(), "Next >")
+        self.assertEqual(d.next_button.text(), "Next")
 
     def test_the_theme_applies_at_once_and_the_page_stays(self):
         d = self._dialog("appearance")
@@ -171,19 +171,19 @@ class PageTests(Base):
         self.assertIn("nicht angenommen", d.lastfm_result.text())
 
     def test_a_discogs_token_is_saved(self):
-        d = self._dialog("discogs")
+        d = self._dialog("sources")
         d.discogs_token.setText(" abc ")
         d.next_page()
         self.assertEqual(config.settings().value("discogs/token"), "abc")
 
     def test_skipping_leaves_the_discogs_token_alone(self):
-        d = self._dialog("discogs")
+        d = self._dialog("sources")
         d.discogs_token.setText("abc")
         d.skip()
         self.assertFalse(config.settings().value("discogs/token", ""))
 
     def test_the_token_check_reports_success(self):
-        d = self._dialog("discogs")
+        d = self._dialog("sources")
         d.discogs_token.setText("abc")
         with mock.patch.object(discogs, "verify_token") as verify:
             d.check_discogs_token()
@@ -193,7 +193,7 @@ class PageTests(Base):
         self.assertEqual(d.discogs_result.text(), "Der Token funktioniert.")
 
     def test_the_token_check_reports_failure(self):
-        d = self._dialog("discogs")
+        d = self._dialog("sources")
         d.discogs_token.setText("abc")
         with mock.patch.object(discogs, "verify_token", side_effect=http.FetchError("nein")):
             d.check_discogs_token()
