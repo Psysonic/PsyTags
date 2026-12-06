@@ -4,6 +4,22 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
+PsyTags now puts finished albums where you want them, and the summary takes you straight to an album.
+
+### Your own folder for finished albums
+
+Rename can move finished albums to a folder of their own, such as your collection, instead of leaving them next to the old folder. Tick "Move finished albums to a folder of their own" and choose the folder. The preview shows the whole path, and PsyTags remembers the folder.
+
+### From the summary straight to the album
+
+After an automatic run, a click on an album name in the summary selects that album in the list. A click on a file left over selects exactly that file.
+
+### Improvements
+
+- "What's new" and the update window show each topic as a card, so they are easier to read.
+
 ## [1.3.0] - 2026-12-06
 
 PsyTags now keeps itself up to date, and you decide which tag source it asks first.

@@ -19,6 +19,10 @@ The default is `Album artist - (Year) - Album / Track-Disc - Artist - Title`.
 
 With **Move old folders and leftovers such as images to the recycle bin** on, PsyTags puts the new albums next to the old folders and moves the old ones to the recycle bin once no audio file is left in them. If an album sits in a folder of the same name that holds nothing else (many programs unpack archives this way), that outer folder counts as the old folder. Leave this off for your first attempts.
 
+## A target folder of your own
+
+With **Move finished albums to a folder of their own** the renamed albums do not land next to the old folders but in the folder you choose, such as your collection. The preview shows the whole path. PsyTags remembers the folder, also while the tick is off. **Move old folders and leftovers …** clears the old folders as usual.
+
 ## Good to know
 
 Characters that are not allowed in file names are replaced. If a path gets too long on Windows, the file name is shortened. On Linux and macOS the limit applies to each single name, 255 bytes.

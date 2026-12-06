@@ -617,5 +617,12 @@
   "What's new…": "Що нового…",
   "Loading…": "Завантаження…",
   "Shows what this version of PsyTags brings.": "Показує, що нового в цій версії PsyTags.",
-  "There is no entry for this version yet.": "Для цієї версії ще немає запису."
+  "There is no entry for this version yet.": "Для цієї версії ще немає запису.",
+  "Move finished albums to a folder of their own": "Переміщувати готові альбоми в окрему теку",
+  "Target folder": "Тека призначення",
+  "Choose a folder…": "Виберіть теку…",
+  "Choose…": "Вибрати…",
+  "Choose the target folder": "Виберіть теку призначення",
+  "Without the tick the album stays next to the old folder. The folder is remembered.": "Без позначки альбом залишається поруч зі старою текою. Теку буде запам'ятовано.",
+  "The target folder is missing.": "Не вказано теку призначення."
 }

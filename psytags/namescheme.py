@@ -88,8 +88,9 @@ def segments(track, tokens: list[str]) -> list[str]:
     return out
 
 
-def target_path(track, tokens: list[str]) -> str:
-    return convert.place(track, segments(track, tokens))
+def target_path(track, tokens: list[str], base: str = "") -> str:
+    """Where a file goes; ``base`` is the target folder, empty for next to the old album."""
+    return convert.place(track, segments(track, tokens), base)
 
 
 # ---------------------------------------------------------------------------
@@ -117,3 +118,19 @@ def cleanup_enabled() -> bool:
 
 def set_cleanup(on: bool) -> None:
     config.settings().setValue("rename/cleanup", on)
+
+
+def target_folder() -> str:
+    """The folder finished albums go to; empty when the box is off."""
+    on = config.settings().value("rename/target_on", False) in (True, "true")
+    return saved_target_folder() if on else ""
+
+
+def saved_target_folder() -> str:
+    """The folder last chosen, also while the box is off, so ticking it again needs no search."""
+    return str(config.settings().value("rename/target_dir", "") or "").strip()
+
+
+def set_target(on: bool, folder: str) -> None:
+    config.settings().setValue("rename/target_on", bool(on and folder.strip()))
+    config.settings().setValue("rename/target_dir", folder.strip())

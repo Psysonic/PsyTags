@@ -7,6 +7,8 @@ The summary opens by itself at the end of a run. The **Summary** button at the t
 
 Everything that still needs work comes first: open albums, then albums with files left over, then albums from Discogs, then albums with a missing cover or missing genres. Finished albums follow below.
 
+A click on an album name leads to that album in the list of the main window, a click on a file left over to exactly that file. The summary closes; the **Summary** button brings it back.
+
 ## What the columns mean
 
 | Column | Meaning |
@@ -18,7 +20,7 @@ Everything that still needs work comes first: open albums, then albums with file
 
 ## What you correct here
 
-**Open albums:** the **Edit** button or a double click opens the MusicBrainz results, with the reason the album stayed open above them. You choose and adjust the assignment yourself. Afterwards it says "Tagged manually".
+**Open albums:** the **Edit** button opens the MusicBrainz results, with the reason the album stayed open above them. You choose and adjust the assignment yourself. Afterwards it says "Tagged manually".
 
 If MusicBrainz finds nothing, it pays to play with the album title in the search form: leave out the last word or an addition such as "Remastered", and check that title and artist are spelled correctly. A single typo in the album tag is enough for the database to find nothing.
 

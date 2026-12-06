@@ -4,6 +4,18 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
+### Added
+
+- Rename can move the finished albums to a target folder of their own instead of next to the old folders: tick "Move finished albums to a folder of their own" and choose the folder; the preview shows the whole path and the folder is remembered. Requested by Lincoln on Discord.
+- The summary after an automatic run leads to the album: a click on an album name selects that album in the main list, a click on a file left over selects exactly that file. A click on a check box still only ticks it. The cover and genre retries stay on their buttons.
+
+### Changed
+
+- Version 1.4.0 instead of 1.3.1, because this release adds features.
+- What's new shows cards: one card per topic, short lists such as improvements and fixes side by side, the lead under the title and the release date at the bottom. The update dialog shows the highlights the same way. Before, the Markdown ran without spacing, with large headings and deeply indented lists.
+
 ## [1.3.0] - 2026-12-06
 
 ### Added

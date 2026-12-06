@@ -605,5 +605,12 @@
   "What's new…": "Какво ново…",
   "Loading…": "Зареждане…",
   "Shows what this version of PsyTags brings.": "Показва какво носи тази версия на PsyTags.",
-  "There is no entry for this version yet.": "За тази версия все още няма запис."
+  "There is no entry for this version yet.": "За тази версия все още няма запис.",
+  "Move finished albums to a folder of their own": "Готовите албуми в отделна папка",
+  "Target folder": "Целева папка",
+  "Choose a folder…": "Изберете папка…",
+  "Choose…": "Избор…",
+  "Choose the target folder": "Изберете целевата папка",
+  "Without the tick the album stays next to the old folder. The folder is remembered.": "Без отметка албумът остава до старата папка. Папката се запомня.",
+  "The target folder is missing.": "Липсва целева папка."
 }

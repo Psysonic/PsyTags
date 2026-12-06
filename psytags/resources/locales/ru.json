@@ -617,5 +617,12 @@
   "What's new…": "Что нового…",
   "Loading…": "Загрузка…",
   "Shows what this version of PsyTags brings.": "Показывает, что нового в этой версии PsyTags.",
-  "There is no entry for this version yet.": "Для этой версии пока нет записи."
+  "There is no entry for this version yet.": "Для этой версии пока нет записи.",
+  "Move finished albums to a folder of their own": "Перемещать готовые альбомы в отдельную папку",
+  "Target folder": "Папка назначения",
+  "Choose a folder…": "Выберите папку…",
+  "Choose…": "Выбрать…",
+  "Choose the target folder": "Выберите папку назначения",
+  "Without the tick the album stays next to the old folder. The folder is remembered.": "Без отметки альбом остаётся рядом со старой папкой. Папка запоминается.",
+  "The target folder is missing.": "Не указана папка назначения."
 }

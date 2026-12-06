@@ -1744,10 +1744,10 @@ class MainWindow(QMainWindow):
         d = RenameDialog(tracks, self)
         if not d.exec():
             return
-        tokens, cleanup = d.tokens(), d.cleanup() and namescheme.FOLDER in d.tokens()
+        tokens, cleanup, base = d.tokens(), d.cleanup() and namescheme.FOLDER in d.tokens(), d.target()
 
         def run() -> None:
-            self._rename([(t, namescheme.target_path(t, tokens)) for t in tracks_of()], tr("Umbenennen"),
+            self._rename([(t, namescheme.target_path(t, tokens, base)) for t in tracks_of()], tr("Umbenennen"),
                          remove_old_albums=cleanup)
         run()
         self.last_action = run
@@ -1913,6 +1913,10 @@ class MainWindow(QMainWindow):
             entry, action = d.chosen, d.action
             d.deleteLater()
             if not accepted or entry is None:
+                return
+            if action == "show":                    # to the album or the file left over in the list
+                self.view.select_tracks(d.show_tracks, current=d.show_current)
+                self.view.setFocus()
                 return
             self.view.select_tracks(entry.tracks)
             if action in ("cover", "genres"):       # back to the list afterwards
