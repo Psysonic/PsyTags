@@ -439,7 +439,6 @@ EN_MORE: dict[str, str] = {
     "{1} antwortet gerade nicht, später noch einmal versuchen": "{1} is not answering right now, try again later",
     "{1} hat dazu nichts gefunden": "{1} found nothing for this",
     "{1} hat die Anfrage abgelehnt": "{1} turned the request down",
-    "Überspringen": "Skip",
     # live control (ui/remote.py)
     "Ferngesteuert": "Remote control",
     "Fernsteuerung (MCP)": "Remote control (MCP)",
