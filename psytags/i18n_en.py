@@ -553,4 +553,11 @@ EN_MORE: dict[str, str] = {
     'Wird geladen…': 'Loading…',
     'Zeigt, was diese Version von PsyTags mitbringt.': 'Shows what this version of PsyTags brings.',
     'Zu dieser Version gibt es noch keinen Eintrag.': 'There is no entry for this version yet.',
+    'Fertige Alben in einen eigenen Ordner verschieben': 'Move finished albums to a folder of their own',
+    'Zielordner': 'Target folder',
+    'Ordner wählen…': 'Choose a folder…',
+    'Wählen…': 'Choose…',
+    'Zielordner wählen': 'Choose the target folder',
+    'Ohne Haken bleibt das Album neben dem alten Ordner. Der Ordner wird gemerkt.': 'Without the tick the album stays next to the old folder. The folder is remembered.',
+    'Zielordner fehlt.': 'The target folder is missing.',
 }

@@ -617,5 +617,12 @@
   "What's new…": "Co nowego…",
   "Loading…": "Wczytywanie…",
   "Shows what this version of PsyTags brings.": "Pokazuje, co przynosi ta wersja PsyTags.",
-  "There is no entry for this version yet.": "Dla tej wersji nie ma jeszcze wpisu."
+  "There is no entry for this version yet.": "Dla tej wersji nie ma jeszcze wpisu.",
+  "Move finished albums to a folder of their own": "Przenieś gotowe albumy do osobnego folderu",
+  "Target folder": "Folder docelowy",
+  "Choose a folder…": "Wybierz folder…",
+  "Choose…": "Wybierz…",
+  "Choose the target folder": "Wybierz folder docelowy",
+  "Without the tick the album stays next to the old folder. The folder is remembered.": "Bez zaznaczenia album zostaje obok starego folderu. Folder zostanie zapamiętany.",
+  "The target folder is missing.": "Brak folderu docelowego."
 }

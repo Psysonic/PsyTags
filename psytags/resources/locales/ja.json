@@ -587,5 +587,12 @@
   "What's new…": "新機能…",
   "Loading…": "読み込み中…",
   "Shows what this version of PsyTags brings.": "このバージョンの PsyTags の新機能を表示します。",
-  "There is no entry for this version yet.": "このバージョンの記載はまだありません。"
+  "There is no entry for this version yet.": "このバージョンの記載はまだありません。",
+  "Move finished albums to a folder of their own": "完成したアルバムを専用フォルダーへ移動",
+  "Target folder": "移動先フォルダー",
+  "Choose a folder…": "フォルダーを選択…",
+  "Choose…": "選択…",
+  "Choose the target folder": "移動先フォルダーを選択",
+  "Without the tick the album stays next to the old folder. The folder is remembered.": "チェックがなければ、アルバムは元のフォルダーの隣に置かれます。フォルダーは記憶されます。",
+  "The target folder is missing.": "移動先フォルダーがありません。"
 }

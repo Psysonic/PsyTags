@@ -587,5 +587,12 @@
   "What's new…": "新功能…",
   "Loading…": "正在加载…",
   "Shows what this version of PsyTags brings.": "显示此版本 PsyTags 带来的新内容。",
-  "There is no entry for this version yet.": "此版本尚无记录。"
+  "There is no entry for this version yet.": "此版本尚无记录。",
+  "Move finished albums to a folder of their own": "将完成的专辑移到单独的文件夹",
+  "Target folder": "目标文件夹",
+  "Choose a folder…": "选择文件夹…",
+  "Choose…": "选择…",
+  "Choose the target folder": "选择目标文件夹",
+  "Without the tick the album stays next to the old folder. The folder is remembered.": "不勾选时，专辑留在旧文件夹旁边。文件夹会被记住。",
+  "The target folder is missing.": "缺少目标文件夹。"
 }

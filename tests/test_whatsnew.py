@@ -168,6 +168,17 @@ class DialogTests(Base):
         self.assertIn("Self-update from GitHub releases.", d.body.toPlainText())
         self.assertIn("2026", " ".join(label.text() for label in d.findChildren(type(d.source))))
 
+    def test_cards_with_the_lead_under_the_title(self):
+        from psytags.ui.dialogs.whatsnew import WhatsNewDialog
+        d = WhatsNewDialog(None, "1.3.0", mock.Mock(return_value="Short lead.\n\n### One\n\n- a\n\n### Two\n\n- b"))
+        settle()
+        self.assertEqual(d.lead.text(), "Short lead.")
+        self.assertFalse(d.lead.isHidden())
+        self.assertEqual(len(d.body.cards), 2)
+        self.assertIn("2026", d.source.text())
+        d.tabs.buttons[1].click()
+        self.assertTrue(d.lead.isHidden())
+
     def test_date_in_words(self):
         from psytags.ui.dialogs.whatsnew import local_date
         self.assertIn("Dezember", local_date("2026-12-12"))

@@ -19,6 +19,10 @@ Vorgegeben ist `Albuminterpret - (Jahr) - Album / Track-Disc - Interpret - Titel
 
 Ist **Alte Ordner und Reste wie Bilder in den Papierkorb verschieben** eingeschaltet, legt PsyTags die neuen Alben neben die alten Ordner und räumt die alten danach in den Papierkorb, sobald keine Audiodatei mehr darin liegt. Liegt ein Album in einem gleichnamigen Ordner, der sonst nichts enthält (so entpacken viele Programme ein Archiv), gilt dieser äußere Ordner als der alte Ordner. Lassen Sie das bei den ersten Versuchen aus.
 
+## Eigener Zielordner
+
+Mit **Fertige Alben in einen eigenen Ordner verschieben** landen die umbenannten Alben nicht neben den alten Ordnern, sondern im gewählten Ordner, etwa in Ihrer Sammlung. Die Vorschau zeigt den ganzen Pfad. PsyTags merkt sich den Ordner, auch wenn der Haken aus ist. Die alten Ordner räumt **Alte Ordner und Reste …** genauso weg wie sonst.
+
 ## Gut zu wissen
 
 Zeichen, die in Dateinamen nicht erlaubt sind, werden ersetzt. Wird ein Pfad unter Windows zu lang, wird der Dateiname gekürzt. Unter Linux und macOS gilt die Grenze für jeden einzelnen Namen, 255 Bytes.

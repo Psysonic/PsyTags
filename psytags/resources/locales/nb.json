@@ -605,5 +605,12 @@
   "What's new…": "Hva er nytt…",
   "Loading…": "Laster…",
   "Shows what this version of PsyTags brings.": "Viser hva denne versjonen av PsyTags har med seg.",
-  "There is no entry for this version yet.": "Det finnes ingen oppføring for denne versjonen ennå."
+  "There is no entry for this version yet.": "Det finnes ingen oppføring for denne versjonen ennå.",
+  "Move finished albums to a folder of their own": "Flytt ferdige album til en egen mappe",
+  "Target folder": "Målmappe",
+  "Choose a folder…": "Velg en mappe…",
+  "Choose…": "Velg…",
+  "Choose the target folder": "Velg målmappen",
+  "Without the tick the album stays next to the old folder. The folder is remembered.": "Uten haken blir albumet liggende ved siden av den gamle mappen. Mappen huskes.",
+  "The target folder is missing.": "Målmappen mangler."
 }

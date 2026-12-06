@@ -104,6 +104,17 @@ class WiringTests(unittest.TestCase):
         self._summary(win, [closed])
         win._notice_new_covers.assert_called_once()
 
+    def test_the_jump_selects_the_album_in_the_list(self):
+        t, left = track(), track()
+        e = albumauto.BatchEntry("A", [t], True, "A (2001)", [left], "", "")
+        win = mock.MagicMock(_last_batch=[e])
+        jumped = mock.MagicMock(chosen=e, action="show", show_tracks=[left], show_current=left)
+        jumped.exec.return_value = 1
+        self._summary(win, [jumped])
+        win.view.select_tracks.assert_called_once_with([left], current=left)
+        win.run_source.assert_not_called()
+        win.view.setFocus.assert_called_once()
+
     def test_a_manually_tagged_album_is_recorded_too(self):
         t = track()
         e = albumauto.BatchEntry("A", [t], False, "offen", [], None, None)

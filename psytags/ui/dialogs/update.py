@@ -6,12 +6,13 @@ import os
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, QTimer, QUrl, Qt, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QProgressBar, QPushButton,
-                               QStackedWidget, QTextBrowser, QToolButton, QVBoxLayout, QWidget)
+                               QStackedWidget, QToolButton, QVBoxLayout, QWidget)
 
 from ... import __version__
 from ...i18n import tr
 from ...update import download, install, release, schedule
 from ..controls import announce, dialog_heading
+from ..newscards import NewsCards
 
 RESTART_SECONDS = 5
 
@@ -104,11 +105,10 @@ class UpdateDialog(QDialog):
         self.notes_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.notes_toggle.setArrowType(Qt.ArrowType.DownArrow)
         self.notes_toggle.setAutoRaise(True)
-        self.notes = QTextBrowser()
-        self.notes.setOpenExternalLinks(True)
+        self.notes = NewsCards(show_lead=True)
         self.notes.setMarkdown((self.found.highlights or self.found.notes).strip() or tr("Keine Angaben im Release."))
         self.notes.setAccessibleName(tr("Was ist neu"))
-        self.notes.setMaximumHeight(220)
+        self.notes.setMaximumHeight(280)
         self.notes_toggle.toggled.connect(self._toggle_notes)
         col.addWidget(self.notes_toggle, 0, Qt.AlignmentFlag.AlignLeft)
         col.addWidget(self.notes)

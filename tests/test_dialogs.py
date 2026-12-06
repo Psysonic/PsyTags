@@ -172,6 +172,44 @@ class SummaryButtonTests(unittest.TestCase):
         close = d.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Close)
         self.assertEqual(close.text(), "Schließen")
 
+    def test_a_click_on_the_album_leads_to_it(self):
+        from psytags.ui.dialogs.tagsources import summary_action
+        e = self._entry(cover="zu klein")
+        e.tracks = self._files("01 a.flac")
+        d = self._dialog(e)
+        d.table.itemClicked.emit(d.table.topLevelItem(0), 0)
+        self.assertEqual((d.chosen, d.action, d.result()), (e, "show", 1))
+        self.assertEqual((d.show_tracks, d.show_current), (e.tracks, None))
+        self.assertEqual(summary_action(self._entry(ok=False), 0), "show")
+
+    def test_a_click_on_a_file_left_over_leads_to_that_file(self):
+        files = self._files("01 a.flac", "02 b.flac")
+        e = self._entry(leftovers=files)
+        d = self._dialog(e)
+        d.table.itemClicked.emit(d.table.topLevelItem(0).child(2), 0)
+        self.assertEqual((d.chosen, d.action), (e, "show"))
+        self.assertEqual((d.show_tracks, d.show_current), ([files[1]], files[1]))
+
+    def test_tick_all_leads_to_the_album(self):
+        e = self._entry(leftovers=self._files("01 a.flac"))
+        d = self._dialog(e)
+        d.table.itemClicked.emit(d.table.topLevelItem(0).child(0), 0)
+        self.assertEqual(d.show_tracks, e.tracks)
+
+    def test_ticking_a_box_stays_in_the_summary(self):
+        e = self._entry(leftovers=self._files("01 a.flac"))
+        d = self._dialog(e)
+        row = d.table.topLevelItem(0).child(1)
+        row.setCheckState(0, Qt.CheckState.Unchecked)       # a click on the box ticks first, then "clicked"
+        d.table.itemClicked.emit(row, 0)
+        self.assertIsNone(d.chosen)
+        self.assertTrue(d.isVisible())
+
+    def test_other_columns_do_not_jump(self):
+        d = self._dialog(self._entry())
+        d.table.itemClicked.emit(d.table.topLevelItem(0), 4)
+        self.assertIsNone(d.chosen)
+
     def test_double_click_is_no_longer_explained(self):
         from PySide6.QtWidgets import QLabel
         d = self._dialog(self._entry(cover="zu klein"))

@@ -7,6 +7,8 @@ Die Übersicht öffnet sich am Ende des Laufs von selbst. Mit dem Knopf **Übers
 
 Alles, was noch Arbeit braucht, steht oben: zuerst offene Alben, dann Alben mit übrigen Dateien, dann Alben von Discogs, dann Alben mit fehlendem Cover oder fehlenden Genres. Fertige Alben folgen darunter.
 
+Ein Klick auf den Albumnamen führt zu diesem Album in der Liste des Hauptfensters, ein Klick auf eine übrige Datei zu genau dieser Datei. Die Übersicht schließt sich dabei; der Knopf **Übersicht** holt sie zurück.
+
 ## Was die Spalten bedeuten
 
 | Spalte | Bedeutung |
@@ -18,7 +20,7 @@ Alles, was noch Arbeit braucht, steht oben: zuerst offene Alben, dann Alben mit 
 
 ## Was Sie hier korrigieren
 
-**Offene Alben:** Der Knopf **Bearbeiten** oder ein Doppelklick öffnet die Trefferliste von MusicBrainz, darüber steht, warum das Album offen blieb. Sie wählen selbst und passen die Zuordnung an. Danach steht dort „Manuell getaggt“.
+**Offene Alben:** Der Knopf **Bearbeiten** öffnet die Trefferliste von MusicBrainz, darüber steht, warum das Album offen blieb. Sie wählen selbst und passen die Zuordnung an. Danach steht dort „Manuell getaggt“.
 
 Findet MusicBrainz nichts, lohnt es sich, im Suchformular mit dem Albumtitel zu spielen: das letzte Wort oder einen Zusatz wie „Remastered“ weglassen und prüfen, ob Titel und Interpret richtig geschrieben sind. Ein einziger Tippfehler im Album-Tag reicht, dass die Datenbank nichts findet.
 
