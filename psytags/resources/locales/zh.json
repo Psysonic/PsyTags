@@ -572,5 +572,20 @@
   "macOS: PsyTags downloads the update for this Mac, checks it and replaces itself where it is. Then PsyTags restarts, nothing to drag.": "macOS：PsyTags 下载适用于此 Mac 的更新，进行校验并在原位置替换自身。之后 PsyTags 重新启动，无需拖动。",
   "{1} MB · {2}": "{1} MB · {2}",
   "{1} of {2} MB · {3}": "{1} / {2} MB · {3}",
-  "Show status messages as a box in the tag panel": "在标签面板中以方框显示状态消息"
+  "Show status messages as a box in the tag panel": "在标签面板中以方框显示状态消息",
+  "Release notes view": "新功能视图",
+  "Changelog": "更新日志",
+  "Released on {1}": "发布于 {1}",
+  "Highlights": "亮点",
+  "Dismiss": "隐藏",
+  "Show what's new after an update": "更新后显示新功能",
+  "New in {1}": "{1} 新功能",
+  "Release notes": "新功能",
+  "Technical part, in English, as on GitHub": "技术部分，英文，与 GitHub 相同",
+  "Text from the release on GitHub; without internet the built-in one": "来自 GitHub 发布的文本；无网络时使用内置版本",
+  "What's new in PsyTags {1}": "PsyTags {1} 新功能",
+  "What's new…": "新功能…",
+  "Loading…": "正在加载…",
+  "Shows what this version of PsyTags brings.": "显示此版本 PsyTags 带来的新内容。",
+  "There is no entry for this version yet.": "此版本尚无记录。"
 }

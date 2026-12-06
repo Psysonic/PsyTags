@@ -572,5 +572,20 @@
   "macOS: PsyTags downloads the update for this Mac, checks it and replaces itself where it is. Then PsyTags restarts, nothing to drag.": "macOS: a PsyTags letölti a frissítést ehhez a Machez, ellenőrzi, és a helyén lecseréli önmagát. Ezután a PsyTags újraindul, semmit sem kell áthúzni.",
   "{1} MB · {2}": "{1} MB · {2}",
   "{1} of {2} MB · {3}": "{1} / {2} MB · {3}",
-  "Show status messages as a box in the tag panel": "Állapotüzenetek dobozként a címkepanelen"
+  "Show status messages as a box in the tag panel": "Állapotüzenetek dobozként a címkepanelen",
+  "Release notes view": "Újdonságok nézete",
+  "Changelog": "Változásnapló",
+  "Released on {1}": "Megjelent: {1}",
+  "Highlights": "Kiemelések",
+  "Dismiss": "Elrejtés",
+  "Show what's new after an update": "Frissítés után mutassa az újdonságokat",
+  "New in {1}": "Új a(z) {1} verzióban",
+  "Release notes": "Újdonságok",
+  "Technical part, in English, as on GitHub": "Technikai rész, angolul, mint a GitHubon",
+  "Text from the release on GitHub; without internet the built-in one": "A kiadás szövege a GitHubról; internet nélkül a beépített",
+  "What's new in PsyTags {1}": "A PsyTags {1} újdonságai",
+  "What's new…": "Újdonságok…",
+  "Loading…": "Betöltés…",
+  "Shows what this version of PsyTags brings.": "Megmutatja, mit hoz a PsyTags ezen verziója.",
+  "There is no entry for this version yet.": "Ehhez a verzióhoz még nincs bejegyzés."
 }

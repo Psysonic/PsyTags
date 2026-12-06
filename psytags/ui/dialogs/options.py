@@ -731,6 +731,7 @@ class OptionsDialog(QDialog):
         area, _ = self._card(column, "updates", tr("Updates"), tr("Neue Versionen von GitHub"))
         self.update_check = self._switch(area, tr("Beim Start nach neuen Versionen suchen (höchstens einmal am Tag)"),
                                          o.update_check)
+        self.whatsnew_hint = self._switch(area, tr("Nach einem Update zeigen, was neu ist"), o.whatsnew_hint)
         row = QHBoxLayout()
         self.update_state = QLabel(update_state_text())
         self.update_state.setObjectName("DialogSubtitle")
@@ -786,6 +787,7 @@ class OptionsDialog(QDialog):
         o.language = self.lang.currentData()
         o.theme = self.theme.currentData()
         o.update_check = self.update_check.isChecked()
+        o.whatsnew_hint = self.whatsnew_hint.isChecked()
         o.save_on_selection_change = self.autosave.isChecked()
         o.keep_mtime = self.keep_mtime.isChecked()
         o.subfolders = self.subfolders.isChecked()
