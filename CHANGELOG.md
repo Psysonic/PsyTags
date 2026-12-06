@@ -13,6 +13,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- Version 1.3.0 instead of 1.2.1, because this release adds features.
 - The summary offers the first source again for an album that the second one tagged, whichever source comes first; before, it always offered MusicBrainz An album tagged by hand from the first source no longer says "From …".
 - "Tags for all albums" leaves out only albums done in this session, not every album with a MusicBrainz ID, so Discogs can tag albums from MusicBrainz again. If albums already have tags from a database, it first asks whether to fetch them again or skip them.
 
