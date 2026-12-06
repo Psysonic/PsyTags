@@ -986,8 +986,9 @@ class GenreRetryTests(unittest.TestCase):
         both = self._entry(cover="kein Treffer")
         self.assertEqual(action(both, 2), "cover")
         self.assertEqual(action(both, 3), "genres")
-        self.assertEqual(action(both, 0), "cover")
-        self.assertEqual(action(self._entry(), 0), "genres")
+        self.assertEqual(action(both, 0), "show")                # the album name leads to the album
+        self.assertEqual(action(both, None), "cover")
+        self.assertEqual(action(self._entry(), None), "genres")
         self.assertEqual(action(self._entry(), 2), "")          # this box is fine
         self.assertEqual(action(self._entry(ok=False, genres=None), 3), "manual")
         self.assertEqual(action(self._entry(genres=""), 4), "")

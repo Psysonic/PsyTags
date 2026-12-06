@@ -1,10 +1,13 @@
 """Rename: the naming scheme is put together from chips, nothing has to be typed."""
 from __future__ import annotations
 
+import os
+
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
-                               QListView, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
+                               QLabel, QLineEdit, QListView, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout,
+                               QWidget)
 
 from ... import convert, namescheme
 from ...i18n import tr
@@ -56,7 +59,57 @@ class SchemeEditor(QWidget):
         self.cleanup_box = QCheckBox(tr("Alte Ordner und Reste wie Bilder in den Papierkorb verschieben"))
         self.cleanup_box.setChecked(namescheme.cleanup_enabled())
         lay.addWidget(self.cleanup_box)
+        lay.addWidget(self._target_part())
         self.fill(namescheme.load())
+
+    def _target_part(self) -> QWidget:
+        """Optional: finished albums go to a folder of their own instead of next to the old one."""
+        part = QWidget()
+        column = QVBoxLayout(part)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(6)
+        self.target_box = QCheckBox(tr("Fertige Alben in einen eigenen Ordner verschieben"))
+        self.target_box.setChecked(bool(namescheme.target_folder()))
+        column.addWidget(self.target_box)
+        self.target_row = QWidget()
+        rows = QVBoxLayout(self.target_row)
+        rows.setContentsMargins(26, 0, 0, 0)            # under the text of the box
+        rows.setSpacing(4)
+        line = QHBoxLayout()
+        self.target_edit = QLineEdit(namescheme.saved_target_folder())
+        self.target_edit.setAccessibleName(tr("Zielordner"))
+        self.target_edit.setPlaceholderText(tr("Ordner wählen…"))
+        line.addWidget(self.target_edit, 1)
+        choose = QPushButton(tr("Wählen…"))
+        choose.setAutoDefault(False)
+        choose.setAccessibleName(tr("Zielordner wählen"))
+        choose.clicked.connect(self._choose_target)
+        line.addWidget(choose)
+        rows.addLayout(line)
+        hint = QLabel(tr("Ohne Haken bleibt das Album neben dem alten Ordner. Der Ordner wird gemerkt."))
+        hint.setObjectName("SmallPrint")
+        hint.setWordWrap(True)
+        rows.addWidget(hint)
+        column.addWidget(self.target_row)
+        self.target_row.setVisible(self.target_box.isChecked())
+        self.target_box.toggled.connect(self._target_toggled)
+        self.target_edit.textChanged.connect(self._changed)
+        return part
+
+    def _target_toggled(self, on: bool) -> None:
+        self.target_row.setVisible(on)
+        if on:
+            self.target_edit.setFocus()
+        self._changed()
+
+    def _choose_target(self) -> None:
+        folder = QFileDialog.getExistingDirectory(self, tr("Zielordner wählen"), self.target_edit.text().strip())
+        if folder:
+            self.target_edit.setText(os.path.normpath(folder))
+
+    def target(self) -> str:
+        """The chosen target folder; empty when the box is off or no folder is given."""
+        return self.target_edit.text().strip() if self.target_box.isChecked() else ""
 
     def _palette(self, tokens: list[str]) -> QHBoxLayout:
         row = QHBoxLayout()
@@ -97,14 +150,19 @@ class SchemeEditor(QWidget):
 
     def update_preview(self) -> None:
         t = self.tracks[0] if self.tracks else None
-        target = namescheme.target_path(t, self.tokens()) if t is not None else ""
-        usable = t is not None and bool(namescheme.segments(t, self.tokens()))
-        self.usable.emit(usable)
-        self.preview.setText(f"{t.filename}\n→ {convert.display_path(target, t)}" if usable else tr("Noch kein Name."))
+        target = namescheme.target_path(t, self.tokens(), self.target()) if t is not None else ""
+        named = t is not None and bool(namescheme.segments(t, self.tokens()))
+        missing = self.target_box.isChecked() and not self.target()
+        self.usable.emit(named and not missing)
+        if named and not missing:
+            self.preview.setText(f"{t.filename}\n→ {convert.display_path(target, t)}")
+        else:
+            self.preview.setText(tr("Zielordner fehlt.") if named else tr("Noch kein Name."))
 
     def save(self) -> None:
         namescheme.save(self.tokens())
         namescheme.set_cleanup(self.cleanup())
+        namescheme.set_target(self.target_box.isChecked(), self.target_edit.text())
 
 
 class RenameDialog(QDialog):
@@ -138,6 +196,9 @@ class RenameDialog(QDialog):
 
     def tokens(self) -> list[str]:
         return self.scheme.tokens()
+
+    def target(self) -> str:
+        return self.scheme.target()
 
     def cleanup(self) -> bool:
         return self.scheme.cleanup()

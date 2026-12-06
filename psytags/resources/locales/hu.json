@@ -587,5 +587,12 @@
   "What's new…": "Újdonságok…",
   "Loading…": "Betöltés…",
   "Shows what this version of PsyTags brings.": "Megmutatja, mit hoz a PsyTags ezen verziója.",
-  "There is no entry for this version yet.": "Ehhez a verzióhoz még nincs bejegyzés."
+  "There is no entry for this version yet.": "Ehhez a verzióhoz még nincs bejegyzés.",
+  "Move finished albums to a folder of their own": "Kész albumok áthelyezése saját mappába",
+  "Target folder": "Célmappa",
+  "Choose a folder…": "Mappa kiválasztása…",
+  "Choose…": "Kiválasztás…",
+  "Choose the target folder": "Célmappa kiválasztása",
+  "Without the tick the album stays next to the old folder. The folder is remembered.": "Pipa nélkül az album a régi mappa mellett marad. A mappát megjegyzi.",
+  "The target folder is missing.": "Hiányzik a célmappa."
 }

@@ -43,14 +43,16 @@ def album_home(folder: str) -> str:
     return home
 
 
-def place(track, parts: list[str]) -> str:
+def place(track, parts: list[str], base: str = "") -> str:
     """Absolute target for name parts (folders, then the file name); the extension is kept.
-    With folders the new album goes next to the old one, which then goes away."""
+    With folders the new album goes next to the old one, which then goes away; with ``base``
+    (the target folder of the user) everything goes there instead."""
     parts = [p.strip().rstrip(". ") or "_" for p in parts if p.strip()]
     if not parts:
         return track.path
     rel = os.path.join(*parts) + os.path.splitext(track.path)[1]
-    target = os.path.normpath(os.path.join(os.path.dirname(album_home(track.folder)) if len(parts) > 1 else track.folder, rel))
+    home = base or (os.path.dirname(album_home(track.folder)) if len(parts) > 1 else track.folder)
+    target = os.path.normpath(os.path.join(home, rel))
     return fit_path(target) if sys.platform == "win32" else fit_names(target)
 
 

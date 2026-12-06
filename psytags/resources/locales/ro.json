@@ -615,5 +615,12 @@
   "What's new…": "Ce este nou…",
   "Loading…": "Se încarcă…",
   "Shows what this version of PsyTags brings.": "Arată ce aduce această versiune PsyTags.",
-  "There is no entry for this version yet.": "Încă nu există o intrare pentru această versiune."
+  "There is no entry for this version yet.": "Încă nu există o intrare pentru această versiune.",
+  "Move finished albums to a folder of their own": "Mută albumele terminate într-un dosar separat",
+  "Target folder": "Dosar țintă",
+  "Choose a folder…": "Alegeți un dosar…",
+  "Choose…": "Alege…",
+  "Choose the target folder": "Alegeți dosarul țintă",
+  "Without the tick the album stays next to the old folder. The folder is remembered.": "Fără bifă, albumul rămâne lângă dosarul vechi. Dosarul este reținut.",
+  "The target folder is missing.": "Lipsește dosarul țintă."
 }

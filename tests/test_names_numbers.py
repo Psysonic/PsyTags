@@ -90,6 +90,16 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(namescheme.target_path(self.t, ["title"]),
                          os.path.join(self.root, "Old Name", "CD1", "Siberian Khatru.flac"))
 
+    def test_a_target_folder_takes_the_new_album(self):
+        target = os.path.abspath(os.path.join(os.sep, "done"))
+        got = namescheme.target_path(self.t, ["album", namescheme.FOLDER, "track", " ", "title"], target)
+        self.assertEqual(got, os.path.join(target, "Close to the Edge", "03 Siberian Khatru.flac"))
+
+    def test_a_target_folder_without_a_folder_chip_takes_the_files(self):
+        target = os.path.abspath(os.path.join(os.sep, "done"))
+        self.assertEqual(namescheme.target_path(self.t, ["title"], target),
+                         os.path.join(target, "Siberian Khatru.flac"))
+
     def test_nothing_to_build_keeps_the_path(self):
         self.assertEqual(namescheme.target_path(self.t, []), self.t.path)
         self.assertEqual(convert.place(self.t, []), self.t.path)
@@ -112,6 +122,15 @@ class SettingsTests(unittest.TestCase):
         namescheme.set_cleanup(True)
         self.assertEqual(namescheme.load(), ["title", " ", "artist"])
         self.assertTrue(namescheme.cleanup_enabled())
+
+    def test_the_target_folder_is_remembered_and_off_by_default(self):
+        self.assertEqual(namescheme.target_folder(), "")
+        namescheme.set_target(True, "D:/Musik/Fertig")
+        self.assertEqual(namescheme.target_folder(), "D:/Musik/Fertig")
+        self.assertEqual(namescheme.saved_target_folder(), "D:/Musik/Fertig")
+        namescheme.set_target(False, "D:/Musik/Fertig")
+        self.assertEqual(namescheme.target_folder(), "")            # off: next to the old folder
+        self.assertEqual(namescheme.saved_target_folder(), "D:/Musik/Fertig")   # the folder stays for next time
 
     def test_a_broken_scheme_falls_back_to_the_default(self):
         config.settings().setValue("rename/scheme", '["nonsense"]')
@@ -273,8 +292,9 @@ class DialogTests(unittest.TestCase):
         dialog.return_value.exec.return_value = 1
         dialog.return_value.tokens.return_value = namescheme.DEFAULT
         dialog.return_value.cleanup.return_value = False
+        dialog.return_value.target.return_value = ""
         with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog), \
-                mock.patch.object(namescheme, "target_path", lambda t, _tokens: t.path + ".neu"), \
+                mock.patch.object(namescheme, "target_path", lambda t, _tokens, _base="": t.path + ".neu"), \
                 mock.patch.object(w, "_rename") as rename:
             w.rename_all_files()
         self.assertEqual(dialog.call_args.args[0], rows)
@@ -483,6 +503,46 @@ class DialogTests(unittest.TestCase):
         d.accept()
         self.assertEqual(namescheme.load(), ["title"])
         self.assertTrue(namescheme.cleanup_enabled())
+
+    def test_the_target_folder_field_appears_with_its_box(self):
+        d = self._rename()
+        self.assertFalse(d.scheme.target_box.isChecked())
+        self.assertTrue(d.scheme.target_row.isHidden())
+        d.scheme.target_box.setChecked(True)
+        self.assertFalse(d.scheme.target_row.isHidden())
+        self.assertEqual(d.scheme.target_edit.accessibleName(), "Zielordner")
+
+    def test_a_target_folder_shows_in_the_preview_and_is_saved(self):
+        target = os.path.join(tempfile.gettempdir(), "psytags-done")
+        d = self._rename()
+        d.scheme.target_box.setChecked(True)
+        d.scheme.target_edit.setText(target)
+        d.scheme.update_preview()
+        self.assertIn("psytags-done", d.scheme.preview.text())
+        self.assertEqual(d.target(), target)
+        d.accept()
+        self.assertEqual(namescheme.target_folder(), target)
+
+    def test_a_ticked_box_needs_a_folder(self):
+        d = self._rename()
+        d.scheme.target_box.setChecked(True)
+        d.scheme.target_edit.setText("  ")
+        d.scheme.update_preview()
+        self.assertFalse(d.ok.isEnabled())
+        self.assertEqual(d.target(), "")
+
+    def test_rename_hands_the_target_folder_on(self):
+        w = self._window()
+        rows = [Fake(path="/music/A/1.mp3")]
+        w.model.rows = rows
+        dialog = mock.MagicMock()
+        dialog.return_value.exec.return_value = 1
+        dialog.return_value.tokens.return_value = namescheme.DEFAULT
+        dialog.return_value.cleanup.return_value = False
+        dialog.return_value.target.return_value = "/done"
+        with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog),                 mock.patch.object(namescheme, "target_path", lambda t, _tokens, base="": base + "/x.mp3"),                 mock.patch.object(w, "_rename") as rename:
+            w.rename_all_files()
+        self.assertEqual(rename.call_args.args[0][0][1], "/done/x.mp3")
 
 
 if __name__ == "__main__":

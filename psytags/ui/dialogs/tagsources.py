@@ -1,7 +1,7 @@
 """Tag source dialogs: search, result list, adjust tag information."""
 from __future__ import annotations
 
-from PySide6.QtCore import QItemSelectionModel, QObject, QRunnable, QThreadPool, QUrl, Qt, Signal
+from PySide6.QtCore import QItemSelectionModel, QObject, QRunnable, QThreadPool, QTimer, QUrl, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QDesktopServices, QImage, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
                                QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel,
@@ -567,9 +567,11 @@ def summary_rank(entry) -> int:
 
 
 def summary_action(entry, column: int | None) -> str:
-    """What opening a summary row does: "manual", "cover", "genres", "first" (the first source
-    once more) or "" for
-    nothing. A click on the cover or genre box only concerns that step."""
+    """What opening a summary row does: "show" (the album in the main window), "manual", "cover",
+    "genres", "first" (the first source once more) or "" for nothing. The album name leads to the
+    album; a click on the cover or genre box only concerns that step."""
+    if column == 0:
+        return "show"
     if not entry.ok:
         return "manual"
     if column == 4 and from_second_source(entry):
@@ -612,7 +614,9 @@ class BatchSummaryDialog(QDialog):
         self.trash = trash                 # callable(tracks) -> tracks still on disk
         self.chosen = None
         self.action = ""
+        self.show_tracks, self.show_current = [], None     # for "show": what to select in the main window
         self._ticking = False
+        self._just_ticked = None
         self.setWindowTitle(tr("Ergebnis des automatischen Laufs"))
         self.resize(900, 600)
         lay = QVBoxLayout(self)
@@ -641,6 +645,7 @@ class BatchSummaryDialog(QDialog):
             self._add_buttons(it, e)
             self._add_leftovers(it, e)
         self.table.itemDoubleClicked.connect(lambda _it, column: self._open(column))
+        self.table.itemClicked.connect(self._jump)
         self.table.itemChanged.connect(self._tick)
         lay.addWidget(self.table, 1)
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
@@ -687,7 +692,31 @@ class BatchSummaryDialog(QDialog):
             child.setFirstColumnSpanned(True)
         item.setExpanded(True)
 
+    def _jump(self, item, column: int) -> None:
+        """A click on an album name or on a file left over leads to it in the main window;
+        a click on a check box only ticks it (Qt ticks before it reports the click)."""
+        if column != 0 or item is self._just_ticked:
+            self._just_ticked = None
+            return
+        album = item.parent() or item
+        entry = album.data(0, Qt.ItemDataRole.UserRole)
+        if entry is None:
+            return
+        file = item.data(0, _LEFTOVER) if item is not album else None
+        if file is not None and file != _ALL:
+            self.show_tracks, self.show_current = [file], file
+        else:
+            self.show_tracks, self.show_current = list(entry.tracks), None
+        self.chosen, self.action = entry, "show"
+        self.accept()
+
+    def _forget_tick(self) -> None:
+        self._just_ticked = None
+
     def _tick(self, item, column: int) -> None:
+        if column == 0 and item.parent() is not None and not self._ticking:
+            self._just_ticked = item
+            QTimer.singleShot(0, self._forget_tick)
         if self._ticking or column != 0 or item.parent() is None:
             return
         self._ticking = True

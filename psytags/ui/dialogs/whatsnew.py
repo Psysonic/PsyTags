@@ -1,12 +1,14 @@
 """The window "What's new": the highlights of this version and its changelog, in two tabs."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QTextBrowser, QVBoxLayout
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 from ... import __version__
 from ...i18n import tr
 from ...whatsnew import notes
 from ..controls import Segmented, announce, dialog_heading
+from ..newscards import NewsCards
 from . import update
 
 HIGHLIGHTS, CHANGELOG = "highlights", "changelog"
@@ -32,18 +34,18 @@ class WhatsNewDialog(QDialog):
         lay.setSpacing(12)
         head_row = QHBoxLayout()
         date = local_date(notes.date_of(version))
-        head, _, _ = dialog_heading(tr("Was ist neu in PsyTags {1}", version),
-                                    tr("Erschienen am {1}", date) if date else "")
+        self.released = tr("Erschienen am {1}", date) if date else ""
+        head, _, self.lead = dialog_heading(tr("Was ist neu in PsyTags {1}", version))
+        self.lead.hide()
         head_row.addWidget(head, 1)
         self.tabs = Segmented()
         self.tabs.addItem(tr("Highlights"), HIGHLIGHTS)
         self.tabs.addItem(tr("Changelog"), CHANGELOG)
         self.tabs.setAccessibleName(tr("Ansicht der Neuerungen"))
         self.tabs.currentIndexChanged.connect(lambda _i: self._show())
-        head_row.addWidget(self.tabs)
+        head_row.addWidget(self.tabs, 0, Qt.AlignmentFlag.AlignTop)
         lay.addLayout(head_row)
-        self.body = QTextBrowser()
-        self.body.setOpenExternalLinks(True)
+        self.body = NewsCards()
         self.body.setAccessibleName(tr("Neuerungen"))
         lay.addWidget(self.body, 1)
         foot = QHBoxLayout()
@@ -72,6 +74,10 @@ class WhatsNewDialog(QDialog):
         if text is None:
             return
         self.body.setMarkdown(text or tr("Zu dieser Version gibt es noch keinen Eintrag."))
-        self.source.setText(tr("Technischer Teil, englisch, wie auf GitHub") if which == CHANGELOG
-                            else tr("Text vom Release auf GitHub, ohne Internet der eingebaute Stand"))
+        lead = self.body.lead if self.body.cards else ""
+        self.lead.setText(lead)
+        self.lead.setVisible(bool(lead))
+        source = (tr("Technischer Teil, englisch, wie auf GitHub") if which == CHANGELOG
+                  else tr("Text vom Release auf GitHub, ohne Internet der eingebaute Stand"))
+        self.source.setText(" · ".join(p for p in (self.released, source) if p))
         announce(self, self.tabs.buttons[self.tabs.currentIndex()].text())
