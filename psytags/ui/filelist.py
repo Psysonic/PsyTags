@@ -543,7 +543,7 @@ class FileListView(QTableView):
             width = p.fontMetrics().horizontalAdvance(text) + 32
             chip = QRectF(x - width, rect.center().y() - 10, width, 20)
             if ok == DISCOGS:
-                back, ink = theme.WARNING_BACKGROUND, theme.WARNING
+                back, ink = theme.WARNING_BACKGROUND, theme.WARNING_TEXT
             else:
                 back, ink = (theme.OK_BACKGROUND, theme.OK_TEXT) if ok else (theme.BAD_BACKGROUND, theme.BAD_TEXT)
             p.setPen(Qt.PenStyle.NoPen)

@@ -391,6 +391,25 @@ def i_play(p):
     badge_play(p, 8, 8, r=6.5)
 
 
+def _arrow(p, up: bool):
+    p.save()
+    if not up:
+        p.translate(0, 16)
+        p.scale(1, -1)
+    p.setPen(_pen(INK, 1.4))
+    p.drawLine(QPointF(8, 3), QPointF(8, 13))
+    _poly(p, [(4, 7), (8, 3), (12, 7)], close=False)
+    p.restore()
+
+
+def i_move_up(p):
+    _arrow(p, True)
+
+
+def i_move_down(p):
+    _arrow(p, False)
+
+
 PAINTED = {
     "save": i_save, "remove": i_remove, "undo": i_undo, "redo": i_redo,
     "folder-open": i_folder_open, "folder-add": i_folder_add, "folder-playlist": i_folder_playlist,
@@ -403,6 +422,7 @@ PAINTED = {
     "numbering": i_numbering, "freedb": i_freedb, "web": i_web, "options": i_options,
     "play": i_play, "genres": i_genres, "moods": i_moods, "auto-album": i_auto_album,
     "auto-all": i_auto_all, "batch-summary": i_batch_summary, "live": i_live,
+    "move-up": i_move_up, "move-down": i_move_down,
 }
 
 

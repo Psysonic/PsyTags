@@ -8,7 +8,7 @@ from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication
 
 from . import config
-from .i18n import set_language
+from .i18n import language, set_language
 from .ui.theme import apply_theme
 
 
@@ -107,6 +107,8 @@ def main(argv: list[str] | None = None) -> int:
     opts = config.Options.load()
     config.settings().remove("beatport")               # the source is gone: no sign-in or token stays behind
     set_language(config.ui_language(opts))
+    from .ui import qtlang
+    qtlang.apply(app, language())                      # Yes/No/Cancel of Qt in the same language
     apply_theme(app, opts.theme)
     f = QFont(app.font())
     if "Inter" in QFontDatabase.families():

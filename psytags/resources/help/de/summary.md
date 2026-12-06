@@ -24,7 +24,7 @@ Findet MusicBrainz nichts, lohnt es sich, im Suchformular mit dem Albumtitel zu 
 
 Hilft das nicht, markieren Sie das Album in der Liste und suchen über **Manuell suchen → Discogs …** im Rechtsklick-Menü von Hand.
 
-Hat Discogs ein Album getaggt, bietet die Zeile **MusicBrainz erneut versuchen** an. Das öffnet die Suche bei MusicBrainz; nach dem Speichern zeigt die Zeile das neue Ergebnis. Das gilt für jede manuelle Suche: Ein Album aus dem letzten Lauf, das Sie von Hand taggen, steht danach als erledigt in der Übersicht, egal wo Sie die Suche gestartet haben.
+Hat die zweite Quelle ein Album getaggt, weil die erste nichts Sicheres fand, bietet die Zeile **… erneut versuchen** mit dem Namen der ersten Quelle an, etwa **MusicBrainz erneut versuchen**. Das öffnet die Suche bei der ersten Quelle; nach dem Speichern zeigt die Zeile das neue Ergebnis. Das gilt für jede manuelle Suche: Ein Album aus dem letzten Lauf, das Sie von Hand taggen, steht danach als erledigt in der Übersicht, egal wo Sie die Suche gestartet haben.
 
 **Cover oder Genres fehlen:** Der Knopf **Nachholen** fragt noch einmal nach. Beim Cover können Sie dabei aus der Trefferliste wählen, wenn kein Treffer sicher ist. Ein Cover, das Sie auf anderem Weg gesetzt haben, erkennt die Übersicht beim nächsten Öffnen.
 

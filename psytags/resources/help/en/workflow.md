@@ -14,7 +14,7 @@ For each album in the list, in this order:
 | Step | What happens |
 |---|---|
 | [Moods](help:moods) | Each song is analyzed from its audio. |
-| [MusicBrainz](help:sources) | The matching release is looked up and the tags are written. If it stays open, Discogs is asked when a token is entered. |
+| [Tags](help:sources) | The matching release is looked up and the tags are written. The sources are asked one after the other, out of the box MusicBrainz first, then Discogs when a token is entered. The field in the step sets which source is asked first. |
 | [Numbers](help:numbers) | Track and disc numbers are written. |
 | [Cover](help:covers) | The cover sources are asked in order. |
 | [Genres](help:genres) | Last.fm delivers the genres. |
@@ -29,6 +29,6 @@ The window can stay in the background during a run. You can cancel a run, and wh
 
 Each step can also run alone, from the bar at the top or with the [keyboard shortcuts](help:shortcuts). **Selection** takes the selected files, **All** every album in the list, for instance to catch up on missing covers.
 
-**All** under **MusicBrainz** skips albums that already have a MusicBrainz album ID and analyzes no moods. As in the automatic run, only clear matches are tagged; the summary shows the result afterwards.
+**All** under **Tags** leaves out only albums done in this session; after a restart all of them are open again. If albums already have tags from MusicBrainz or Discogs, PsyTags first asks whether to fetch them again. This step analyzes no moods. As in the automatic run, only clear matches are tagged; the summary shows the result afterwards.
 
 In the file list, the right side of each album row shows the state of album, cover, genres and moods. A yellow **Discogs** means: tagged, but from there instead of MusicBrainz.

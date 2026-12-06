@@ -245,7 +245,7 @@ class RemoteControl(QObject):
         return {"started": step}
 
     def _trigger(self, w, step: str, action) -> None:
-        label = action.text().replace("&", "").removesuffix("...")
+        label = action.text().replace("&", "").removesuffix("…")
         w.message(tr("Ferngesteuert: {1}", label))
         w.topbar.flash(action)
         try:

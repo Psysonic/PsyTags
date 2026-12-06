@@ -51,10 +51,26 @@ class SearchTests(unittest.TestCase):
 
     def test_the_query_names_album_and_artist(self):
         _rows, fetch = self._search({"results": []})
-        url = fetch.call_args[0][0]
+        url = fetch.call_args_list[0][0][0]
         self.assertIn("release_title=B%C3%A4r+Album", url)
         self.assertIn("artist=Ann+B", url)
         self.assertIn("type=release", url)
+
+    def test_nothing_with_the_artist_asks_once_more_by_title_alone(self):
+        # Discogs' artist filter finds nothing for some names with a "!", not even for one word of them
+        found = {"results": [{"id": 9, "title": "Ann B - Bär Album"}]}
+        http._cache.clear()
+        with mock.patch.object(http, "fetch", side_effect=[json.dumps({"results": []}), json.dumps(found)]) as fetch,                 mock.patch.object(discogs, "_polite", lambda call: call()):
+            rows = discogs.Source("t").search(["Bär Album", "Ann B"])
+        self.assertEqual([r["_url"] for r in rows], ["9"])
+        second = fetch.call_args_list[1][0][0]
+        self.assertIn("release_title=B%C3%A4r+Album", second)
+        self.assertNotIn("artist=", second)
+
+    def test_a_hit_with_the_artist_asks_only_once(self):
+        http._cache.clear()
+        _rows, fetch = self._search({"results": [{"id": 9, "title": "Ann B - Bär Album"}]})
+        self.assertEqual(fetch.call_count, 1)
 
     def test_the_token_goes_in_the_header_not_the_address(self):
         _rows, fetch = self._search({"results": []})
@@ -262,6 +278,29 @@ class FallbackTests(unittest.TestCase):
         first.album = lambda row: _album(["Something else"])
         albumauto.find_with_fallback(first, second, files)
         self.assertEqual(asked, ["1"])
+
+    def test_discogs_first_never_gets_the_musicbrainz_id(self):
+        # a MusicBrainz ID as a Discogs release ended in "HTTP 404" for every tagged album
+        files = [_track(f"{t}.mp3", t, mbid="mb-id") for t in TITLES]
+        asked = []
+        first = _source(_album(TITLES))
+        first.album = lambda row: asked.append(row["_url"]) or _album(TITLES)
+        albumauto.find_with_fallback(first, None, files)
+        self.assertNotIn("mb-id", asked)
+
+    def test_each_source_reads_only_its_own_release_id(self):
+        t = _track("One.mp3", "One", mbid="mb-id")
+        self.assertEqual(albumauto.own_release_id(NS(name="MusicBrainz"), t), "mb-id")
+        self.assertEqual(albumauto.own_release_id(NS(name="Discogs"), t), "")
+        self.assertEqual(albumauto.own_release_id(NS(name="Plugin"), t), "")
+
+    def test_the_window_hears_when_the_second_source_takes_over(self):
+        from psytags.websources import http
+        seen = []
+        second = _source(_album(TITLES), "MusicBrainz")
+        second.search = lambda v: seen.extend(http.running()) or [{"_url": "1", "Album": "A", "Artist": "Ann", "Tracks": ""}]
+        albumauto.find_with_fallback(_source(None, "Discogs"), second, self.files)
+        self.assertIn("Discogs fand nichts Sicheres, jetzt MusicBrainz", seen)
 
     def test_the_reason_of_musicbrainz_stays_when_the_second_finds_nothing(self):
         first = _source(None, "MusicBrainz")

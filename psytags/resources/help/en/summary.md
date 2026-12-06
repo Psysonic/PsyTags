@@ -24,7 +24,7 @@ If MusicBrainz finds nothing, it pays to play with the album title in the search
 
 If that does not help, select the album in the list and search by hand with **Search manually → Discogs …** in the right-click menu.
 
-If Discogs tagged an album, its row offers **Try MusicBrainz again**. It opens the MusicBrainz search; after saving, the row shows the new result. This holds for every manual search: an album from the last run that you tag by hand is listed as done afterwards, wherever you started the search.
+If the second source tagged an album because the first found nothing certain, its row offers **Try … again** with the name of the first source, such as **Try MusicBrainz again**. It opens the search of the first source; after saving, the row shows the new result. This holds for every manual search: an album from the last run that you tag by hand is listed as done afterwards, wherever you started the search.
 
 **Missing cover or genres:** the **Retry** button asks again. For a cover, you can pick from the results when no match is certain. The summary notices a cover you set some other way the next time it opens.
 

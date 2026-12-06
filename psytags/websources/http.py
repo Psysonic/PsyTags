@@ -67,7 +67,12 @@ def ssl_context() -> ssl.SSLContext:
 
 
 class FetchError(Exception):
-    pass
+    """``str()`` keeps the technical details (code, address, answer) for logs and tests;
+    ``plain`` says in words for people what went wrong."""
+
+    def __init__(self, message: str = "", plain: str = ""):
+        super().__init__(message)
+        self.plain = plain or (message.splitlines()[0] if message else "")
 
 
 class NotFound(FetchError):
@@ -80,6 +85,16 @@ class ServerError(FetchError):
 
 def _host(url: str) -> str:
     return urllib.parse.urlsplit(url).hostname or url
+
+
+def _service(url: str) -> str:
+    """The name people know for the server of ``url``."""
+    host = _host(url)
+    for end, name in (("musicbrainz.org", "MusicBrainz"), ("discogs.com", "Discogs"),
+                      ("coverartarchive.org", "Cover Art Archive"), ("last.fm", "Last.fm")):
+        if host.endswith(end):
+            return name
+    return host
 
 
 _running: dict[int, str] = {}
@@ -132,8 +147,13 @@ def _download(req: urllib.request.Request, url: str, timeout: float, read):
             except urllib.error.HTTPError as e:
                 body = e.read()[:300].decode("utf-8", "replace") if e.fp else ""
                 if e.code >= 500:
-                    raise ServerError(tr("{1} antwortet gerade nicht (HTTP {2})", _host(url), e.code)) from e
-                raise (NotFound if e.code == 404 else FetchError)(f"HTTP {e.code} {e.reason}: {url}\n{body}") from e
+                    raise ServerError(tr("{1} antwortet gerade nicht (HTTP {2})", _host(url), e.code),
+                                      tr("{1} antwortet gerade nicht, später noch einmal versuchen",
+                                         _service(url))) from e
+                technical = f"HTTP {e.code} {e.reason}: {url}\n{body}"
+                if e.code == 404:
+                    raise NotFound(technical, tr("{1} hat dazu nichts gefunden", _service(url))) from e
+                raise FetchError(technical, tr("{1} hat die Anfrage abgelehnt", _service(url))) from e
             except _CONNECTION_ERRORS as e:
                 if wait is None:
                     raise FetchError(tr("Verbindung zu {1} abgebrochen", _host(url))) from e

@@ -5,7 +5,7 @@ import sys
 
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QIcon, QKeySequence
-from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
+from PySide6.QtWidgets import (QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
                                QToolButton, QVBoxLayout, QWidget)
 
 from ..i18n import tr
@@ -14,6 +14,7 @@ from .icons import icon, logo_pixmap
 STEP_LEVELS = 3         # full, without the shortcuts, numbers only
 HEADER_LEVELS = 2       # text, icons only
 SEARCH_MIN_WIDTH = 120
+WRAP_COLUMNS = 3       # steps per row when the bar wraps
 
 
 def shortcut_text(action: QAction) -> str:
@@ -117,22 +118,32 @@ class StepButton(_StepText, ActionButton):
 class SourceBox(QComboBox):
     """The Cover step's source: all in their order or one of them. The list is read anew each
     time it opens, so sources switched on or off in the options show up."""
+    NAME = "Cover-Quelle"
 
     def __init__(self, window, parent=None):
         super().__init__(parent)
         self.setObjectName("StepSource")
-        self.setAccessibleName(tr("Cover-Quelle"))
+        self.setAccessibleName(tr(self.NAME))
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.window_ = window
         self.refill()
-        self.activated.connect(lambda i: window.set_cover_step_key(self.itemData(i)))
+        self.activated.connect(lambda i: self._choose(self.itemData(i)))
+
+    def _choices(self) -> list[tuple[str, str]]:
+        return self.window_.cover_step_choices()
+
+    def _key(self) -> str:
+        return self.window_.cover_step_key()
+
+    def _choose(self, key: str) -> None:
+        self.window_.set_cover_step_key(key)
 
     def refill(self) -> None:
-        key = self.window_.cover_step_key()
+        key = self._key()
         self.blockSignals(True)
         self.clear()
-        for k, text in self.window_.cover_step_choices():
+        for k, text in self._choices():
             self.addItem(text, k)
         i = self.findData(key)
         self.setCurrentIndex(i if i >= 0 else 0)      # a source that is gone: all in their order
@@ -141,6 +152,21 @@ class SourceBox(QComboBox):
     def showPopup(self) -> None:
         self.refill()
         super().showPopup()
+
+
+class TagSourceBox(SourceBox):
+    """The Tags step's source: the one asked first. The others follow in the order of the
+    options; picking one here moves it to the top there."""
+    NAME = "Tag-Quelle"
+
+    def _choices(self) -> list[tuple[str, str]]:
+        return self.window_.tag_step_choices()
+
+    def _key(self) -> str:
+        return self.window_.tag_step_key()
+
+    def _choose(self, key: str) -> None:
+        self.window_.set_tag_step_key(key)
 
 
 class SplitStep(_StepText, QFrame):
@@ -184,6 +210,14 @@ class PrimaryButton(ActionButton):
         column.addWidget(self.hint_label)
         column.addStretch(1)
 
+    def set_wrapped(self, on: bool) -> None:
+        """Over the whole width in a row of its own, lower, when the steps wrap below it."""
+        self.setProperty("wrapped", on)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding if on else QSizePolicy.Policy.Fixed,
+                           QSizePolicy.Policy.Fixed)
+        self.style().unpolish(self)
+        self.style().polish(self)
+
     def set_level(self, level: int) -> None:
         self.hint_label.setVisible(level == 0)
         self.title_label.setText(self.title if level < 2 else tr("Auto"))
@@ -212,7 +246,8 @@ class TopBar(QWidget):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        if self.isVisible():
+        # only a new width counts: wrapping changes the height, and that must not start it again
+        if self.isVisible() and event.size().width() != event.oldSize().width():
             self._fit(event.size().width())
 
     def showEvent(self, event) -> None:          # only now the style sheet decides the real sizes
@@ -221,7 +256,54 @@ class TopBar(QWidget):
 
     def _fit(self, width: int) -> None:
         self._fold(self.header_bar, self.header_buttons, HEADER_LEVELS, width)
-        self._fold(self.step_bar, self.step_widgets, STEP_LEVELS, width)
+        # one row while everything fits with its labels; otherwise the main button gets a row of its
+        # own and the steps two rows of three, still labelled; only then do the labels give way
+        for widget in self.step_widgets:
+            widget.set_level(0)
+        wrap = self._one_row_width() > width
+        self._arrange(wrap)              # only a change moves widgets: moving them resizes the bar again
+        if wrap:
+            self._fold(self.step_bar, self.step_widgets, STEP_LEVELS, width)
+
+    def _one_row_width(self) -> int:
+        """What the bar needs in one row with every label, worked out without moving anything."""
+        grid = self.step_bar.layout()
+        margins = grid.contentsMargins()
+        parts = self.step_widgets[:1] + [self._divider] + self.step_widgets[1:]
+        return (sum(w.sizeHint().width() for w in parts) + grid.horizontalSpacing() * (len(parts) - 1)
+                + margins.left() + margins.right())
+
+    def _arrange(self, wrapped: bool) -> None:
+        if wrapped == self.wrapped:
+            return
+        self.wrapped = wrapped
+        grid: QGridLayout = self.step_bar.layout()
+        primary, steps = self.step_widgets[0], self.step_widgets[1:]
+        for widget in [primary, self._divider] + steps:
+            grid.removeWidget(widget)
+        for column in range(len(steps) + 2):
+            grid.setColumnStretch(column, 0)
+        primary.set_wrapped(wrapped)
+        self._divider.setVisible(not wrapped)
+        if wrapped:
+            grid.addWidget(primary, 0, 0, 1, WRAP_COLUMNS)
+            for i, step in enumerate(steps):
+                grid.addWidget(step, 1 + i // WRAP_COLUMNS, i % WRAP_COLUMNS)
+            for column in range(WRAP_COLUMNS):
+                grid.setColumnStretch(column, 1)
+        else:
+            grid.addWidget(primary, 0, 0)
+            grid.addWidget(self._divider, 0, 1)
+            for i, step in enumerate(steps):
+                grid.addWidget(step, 0, 2 + i)
+                grid.setColumnStretch(2 + i, 1)
+        grid.invalidate()
+        # the main window sizes its menu widget from the hint: tell it the bar got higher or lower
+        self.step_bar.updateGeometry()
+        self.updateGeometry()
+        host = self.parentWidget()
+        if host is not None and host.layout() is not None:
+            host.layout().invalidate()
 
     @staticmethod
     def _fold(bar: QWidget, widgets: list, levels: int, width: int) -> None:
@@ -304,22 +386,24 @@ class TopBar(QWidget):
 
     def _steps(self, w) -> QWidget:
         bar = _styled(QWidget(), "StepBar")
-        row = QHBoxLayout(bar)
-        row.setContentsMargins(16, 12, 16, 12)
-        row.setSpacing(6)
+        grid = QGridLayout(bar)
+        grid.setContentsMargins(16, 12, 16, 12)
+        grid.setHorizontalSpacing(6)
+        grid.setVerticalSpacing(6)
         primary = PrimaryButton(tr("Alle Alben automatisch"), shortcut_text(w.act_auto_all), w.act_auto_all)
-        row.addWidget(primary)
+        holder = QWidget()                      # the divider with room on both sides
+        line = QHBoxLayout(holder)
+        line.setContentsMargins(8, 0, 8, 0)
         divider = QFrame()
         divider.setObjectName("StepDivider")
         divider.setFixedWidth(1)
-        row.addSpacing(8)
-        row.addWidget(divider)
-        row.addSpacing(8)
+        line.addWidget(divider)
+        self._divider = holder
+        self.wrapped = None
         moods = SplitStep(1, tr("Moods"), shortcut_text(w.act_moods),
                           [(tr("Auswahl"), w.act_moods), (tr("Alle"), w.act_moods_all)])
-        row.addWidget(moods)
         self.step_widgets += [primary, moods]
-        steps = [("MusicBrainz", shortcut_text(w.act_auto_mb), w.act_auto_mb, w.act_auto_mb_all),
+        steps = [(tr("Tags"), "", w.act_auto_mb, w.act_auto_mb_all),
                  (tr("Nummern"), shortcut_text(w.act_numbers), w.act_numbers, w.act_numbers_all),
                  (tr("Cover"), "", w.act_cover_fetch, w.act_cover_fetch_all),
                  (tr("Genres"), shortcut_text(w.act_lastfm), w.act_lastfm, w.act_lastfm_all)]
@@ -327,13 +411,16 @@ class TopBar(QWidget):
             source = None
             if selection is w.act_cover_fetch:
                 source = self.cover_source = SourceBox(w)
+            elif selection is w.act_auto_mb:
+                source = self.tag_source = TagSourceBox(w)
+            if source is not None:
                 hint = tr("Quelle: {1}", source.currentText())       # the tooltip of a narrow bar
             step = SplitStep(number, title, hint, [(tr("Auswahl"), selection), (tr("Alle"), everything)],
                              hint_widget=source)
             self.step_widgets.append(step)
-            row.addWidget(step)
         rename = SplitStep(6, tr("Umbenennen"), shortcut_text(w.act_ttf),
                            [(tr("Auswahl"), w.act_ttf), (tr("Alle"), w.act_ttf_all)])
         self.step_widgets.append(rename)
-        row.addWidget(rename)
+        self.step_bar = bar                     # _arrange places the widgets
+        self._arrange(False)
         return bar

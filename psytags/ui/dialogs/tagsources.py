@@ -14,6 +14,7 @@ from ... import config
 from ...i18n import tr
 from ...websources import albumauto
 from ...websources.albummatch import seconds as _seconds
+from ..controls import dialog_heading
 from ..persist import remember
 
 
@@ -48,10 +49,10 @@ def _buttons(dlg, back=False, ok_text=None):
     the dialog's default button then; otherwise Qt picks e.g. "Vorschau" on show."""
     bb = QDialogButtonBox(dlg)
     if back:
-        b = bb.addButton(tr("< &Zurück").replace("&", ""), QDialogButtonBox.ButtonRole.AcceptRole)
+        b = bb.addButton(tr("&Zurück").replace("&", ""), QDialogButtonBox.ButtonRole.AcceptRole)
         b.setAutoDefault(False)
         b.clicked.connect(lambda: dlg.done(2))
-    ok = QPushButton((ok_text or tr("&Weiter >")).replace("&", ""))
+    ok = QPushButton((ok_text or tr("&Weiter")).replace("&", ""))
     ok.setObjectName("DialogPrimary")             # before the box lays it out: the style is cached then
     bb.addButton(ok, QDialogButtonBox.ButtonRole.AcceptRole)
     ok.setDefault(True)
@@ -70,20 +71,7 @@ def _roomy(layout: QVBoxLayout) -> None:
     layout.setSpacing(14)
 
 
-def _heading(title: str, subtitle: str = "") -> tuple[QWidget, QLabel, QLabel]:
-    box = QWidget()
-    column = QVBoxLayout(box)
-    column.setContentsMargins(0, 0, 0, 0)
-    column.setSpacing(2)
-    head = QLabel(title)
-    head.setObjectName("DialogTitle")
-    head.setWordWrap(True)
-    sub = QLabel(subtitle)
-    sub.setObjectName("DialogSubtitle")
-    sub.setWordWrap(True)
-    column.addWidget(head)
-    column.addWidget(sub)
-    return box, head, sub
+_heading = dialog_heading
 
 
 def _as_list(view) -> None:
@@ -130,6 +118,16 @@ class SearchDialog(QDialog):
         return out
 
 
+# the result columns of the sources, as the list heads them
+_COLUMN_TEXT = {"Score": "Wertung", "Type": "Art", "Artist": "Interpret", "Album": "Album", "Tracks": "Tracks",
+                "Year": "Jahr", "Country": "Land", "Format": "Format", "Publisher": "Label", "CatNo": "Katalognr."}
+
+
+def column_text(key: str) -> str:
+    """The heading of a result column in the language of the app; an unknown key stays as it is."""
+    return tr(_COLUMN_TEXT[key]) if key in _COLUMN_TEXT else key
+
+
 class ResultsDialog(QDialog):
     """List of index results (one row per release)."""
 
@@ -151,7 +149,7 @@ class ResultsDialog(QDialog):
         split = QSplitter()
         split.setHandleWidth(14)
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(cols)
+        self.tree.setHeaderLabels([column_text(c) for c in cols])
         self.tree.setRootIsDecorated(False)
         self.tree.setUniformRowHeights(True)
         _as_list(self.tree)
@@ -347,7 +345,7 @@ class AdjustDialog(QDialog):
         row.addWidget(self.dvd_box)
         row.addStretch(1)
         self.hint = QLabel()
-        self.hint.setStyleSheet(f"color: {theme.WARNING};")
+        self.hint.setStyleSheet(f"color: {theme.WARNING_TEXT};")
         row.addWidget(self.hint)
         rl.addLayout(row)
         split.addWidget(right)
@@ -539,12 +537,19 @@ def outcome_mark(value: str | None) -> tuple[str, str | None]:
     """(mark, color) of a step: crossed box worked, empty box failed, dash did not run."""
     if value is None:
         return "–", None
-    return ("☒", theme.ICON_POSITIVE) if value == "" else ("☐", theme.ERROR)
+    return ("☒", theme.OK_TEXT) if value == "" else ("☐", theme.ERROR)
+
+
+def first_source() -> str:
+    """The tag source the automatic run asks first."""
+    from ...websources import tagorder
+    ready = tagorder.ready()
+    return ready[0] if ready else tagorder.MUSICBRAINZ
 
 
 def from_second_source(entry) -> bool:
-    """Done, but by the source that steps in when MusicBrainz leaves an album open."""
-    return entry.ok and entry.source not in ("", "MusicBrainz")
+    """Done, but by a source that stepped in when the first one left the album open."""
+    return entry.ok and entry.source not in ("", first_source())
 
 
 def summary_rank(entry) -> int:
@@ -562,12 +567,13 @@ def summary_rank(entry) -> int:
 
 
 def summary_action(entry, column: int | None) -> str:
-    """What opening a summary row does: "manual", "cover", "genres", "musicbrainz" or "" for
+    """What opening a summary row does: "manual", "cover", "genres", "first" (the first source
+    once more) or "" for
     nothing. A click on the cover or genre box only concerns that step."""
     if not entry.ok:
         return "manual"
     if column == 4 and from_second_source(entry):
-        return "musicbrainz"
+        return "first"
     if column == 2:
         return "cover" if entry.cover else ""
     if column == 3:
@@ -659,8 +665,8 @@ class BatchSummaryDialog(QDialog):
             item.setText(1, tr("Erledigt · {1}", entry.source))
         else:
             item.setText(1, tr("Erledigt") if entry.ok else tr("Offen"))
-        marked = check or from_second_source(entry)     # stands out: work left, or not from MusicBrainz
-        warning = QBrush(QColor(theme.WARNING)) if marked else None
+        marked = check or from_second_source(entry)     # stands out: work left, or not from the first source
+        warning = QBrush(QColor(theme.WARNING_TEXT)) if marked else None
         background = QBrush(QColor(theme.WARNING_BACKGROUND)) if marked else None
         item.setData(1, Qt.ItemDataRole.ForegroundRole, warning)
         item.setData(4, Qt.ItemDataRole.ForegroundRole, warning if check else None)
@@ -722,8 +728,9 @@ class BatchSummaryDialog(QDialog):
             if failed:
                 self._row_button(item, column, tr("Nachholen"), failed)
         if from_second_source(entry):
-            self._row_button(item, 4, tr("MusicBrainz erneut versuchen"),
-                             tr("Dieses Album noch einmal bei MusicBrainz suchen"))
+            first = first_source()
+            self._row_button(item, 4, tr("{1} erneut versuchen", first),
+                             tr("Dieses Album noch einmal bei {1} suchen", first))
 
     def _row_button(self, item, column: int, text: str, tip: str) -> None:
         button = _RowButton(text)

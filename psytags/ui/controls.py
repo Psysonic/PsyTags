@@ -10,7 +10,47 @@ from .. import config, i18n, numbering
 from ..i18n import tr
 from . import theme
 
+
+def announce(widget: QWidget, text: str) -> None:
+    """Tell a screen reader politely, without moving the focus; without one nothing happens."""
+    from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent
+    if QAccessible.isActive():
+        QAccessible.updateAccessibility(QAccessibleAnnouncementEvent(widget, text))
+
 SWITCH_SIZE = QSize(38, 22)
+
+
+def dialog_heading(title: str, subtitle: str = "") -> tuple[QWidget, QLabel, QLabel]:
+    """Title and a line below it, as every dialog of PsyTags opens."""
+    box = QWidget()
+    column = QVBoxLayout(box)
+    column.setContentsMargins(0, 0, 0, 0)
+    column.setSpacing(2)
+    head = QLabel(title)
+    head.setObjectName("DialogTitle")
+    head.setWordWrap(True)
+    sub = QLabel(subtitle)
+    sub.setObjectName("DialogSubtitle")
+    sub.setWordWrap(True)
+    column.addWidget(head)
+    column.addWidget(sub)
+    return box, head, sub
+
+
+def row_button(button: QPushButton) -> QPushButton:
+    """A button beside the OK/Cancel box gets the box's height (theme.py: row="true")."""
+    button.setProperty("row", True)
+    button.style().unpolish(button)
+    button.style().polish(button)
+    return button
+
+
+def primary(button: QPushButton) -> QPushButton:
+    """The main action of a dialog: filled in the accent, like Save in the options."""
+    button.setObjectName("DialogPrimary")
+    button.style().unpolish(button)                 # the style was taken when the button was made
+    button.style().polish(button)
+    return button
 
 
 def language_box(chosen: str) -> QComboBox:

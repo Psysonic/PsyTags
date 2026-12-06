@@ -126,6 +126,16 @@ def digital_first(rows: list[dict], n_files: int, prefer_digital: bool = True,
     return sorted(rows, key=key)
 
 
+# the tag in which a source keeps the release it was tagged from; only its own ID is a candidate
+RELEASE_FIELD = {"MusicBrainz": "MUSICBRAINZ_ALBUMID", "Discogs": "DISCOGS_RELEASE_ID"}
+
+
+def own_release_id(src: TagSource, track) -> str:
+    """The release the files were tagged from at ``src``; an ID of another source means nothing there."""
+    field = RELEASE_FIELD.get(getattr(src, "name", ""))
+    return _first(track, field) if field else ""
+
+
 def candidate_rows(matches: list, n_files: int, mbid: str = "", prefer_digital: bool = True) -> list[dict]:
     """Releases worth a lookup: a track count that can work, no leftover files first,
     digital editions first within that. One track more than files can work too: the search
@@ -222,9 +232,11 @@ def find_with_fallback(src: TagSource, fallbacks: TagSource | list | None, track
     others = fallbacks if isinstance(fallbacks, list) else [fallbacks] if fallbacks is not None else []
     for second in others:
         try:
-            found = find_album(second, tracks, strict=True, prefer_digital=prefer_digital)
+            # the window says why another source is asked now, not only its requests
+            with http.activity(tr("{1} fand nichts Sicheres, jetzt {2}", src.name, second.name)):
+                found = find_album(second, tracks, strict=True, prefer_digital=prefer_digital)
         except http.FetchError as e:
-            result = AutoResult(None, f"{result.reason} · {str(e).splitlines()[0]}")
+            result = AutoResult(None, f"{result.reason} · {e.plain}")
             continue
         if found.match is not None:
             return second, found
@@ -266,7 +278,7 @@ def _search(src: TagSource, tracks: list, title: str, values: list[str], album: 
     rows = src.search(values)
     matches = coverfetch.rank(rows, title, artist, len(tracks))
     releases = []
-    candidates = candidate_rows(matches, len(tracks), "" if strict else _first(tracks[0], "MUSICBRAINZ_ALBUMID"),
+    candidates = candidate_rows(matches, len(tracks), "" if strict else own_release_id(src, tracks[0]),
                                 prefer_digital)
     for number, row in enumerate(candidates, 1):
         with http.activity(tr("Ausgabe {1} von {2}", number, len(candidates))):

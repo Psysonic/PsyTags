@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogBut
 from ...i18n import tr
 from ..tagpanel import CoverView, keep_text
 from ...config import FIELDS
+from ..controls import primary, row_button
 from ..persist import remember
 
 
@@ -30,6 +31,7 @@ class FieldEditor(QDialog):
         lay.addWidget(self.value, 1)
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         bb.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Abbrechen"))
+        primary(bb.button(QDialogButtonBox.StandardButton.Ok))
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
@@ -74,10 +76,10 @@ class ExtendedTagsDialog(QDialog):
         self.table.doubleClicked.connect(lambda _: self.edit())
         left.addWidget(self.table, 1)
         row = QHBoxLayout()
-        for text, slot, key in ((tr("Feld hinzufügen..."), self.new, "Ins"),
-                                (tr("Feld bearbeiten..."), self.edit, "F2"),
+        for text, slot, key in ((tr("Feld hinzufügen…"), self.new, "Ins"),
+                                (tr("Feld bearbeiten…"), self.edit, "F2"),
                                 (tr("Feld löschen"), self.remove, "Del")):
-            b = QPushButton(text)
+            b = row_button(QPushButton(text))
             b.clicked.connect(slot)
             row.addWidget(b)
             QShortcut(QKeySequence(key), self.table, slot)
@@ -96,6 +98,7 @@ class ExtendedTagsDialog(QDialog):
         right.addStretch(1)
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         bb.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Abbrechen"))
+        primary(bb.button(QDialogButtonBox.StandardButton.Ok))
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         right.addWidget(bb)

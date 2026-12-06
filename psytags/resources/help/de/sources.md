@@ -4,7 +4,7 @@ Von hier kommen Titel, Album, Künstler, Jahr, Label und Katalognummer.
 
 ## Automatisch
 
-**MusicBrainz automatisch** (Strg+Shift+B) taggt das markierte Album, wenn es sicher erkannt wird. Sonst öffnet sich die Trefferliste. **Alle Alben automatisch** (Strg+Alt+B) macht das für die ganze Liste ohne Rückfragen.
+**Tags automatisch** (Strg+Shift+B) taggt das markierte Album, wenn es sicher erkannt wird. Sonst öffnet sich die Trefferliste der ersten Quelle. **Alle Alben automatisch** (Strg+Alt+B) macht das für die ganze Liste ohne Rückfragen.
 
 Ein Release wird nur genommen, wenn:
 
@@ -12,13 +12,17 @@ Ein Release wird nur genommen, wenn:
 - höchstens drei Dateien übrig bleiben, und höchstens ein Viertel aller Dateien,
 - die Längen nicht stark abweichen. Dateien dürfen um einige Sekunden abweichen und bleiben trotzdem derselbe Song.
 
-Gibt es digitale Ausgaben, werden sie bevorzugt, solange **Optionen → Automatik → MusicBrainz → Digitale Ausgaben bevorzugen** eingeschaltet ist. Zusätze wie „(Deluxe Edition)“ im Album-Tag werden bei einer zweiten Suche weggelassen.
+Gibt es digitale Ausgaben, werden sie bevorzugt, solange **Optionen → Automatik → Tags → Digitale Ausgaben bevorzugen** eingeschaltet ist. Zusätze wie „(Deluxe Edition)“ im Album-Tag werden bei einer zweiten Suche weggelassen.
 
 Fehlt genau der letzte Track, wird das Release genommen, wenn alles andere exakt passt. Die [Übersicht](help:summary) nennt dann den fehlenden Track. Fehlt ein Track mitten im Album, bleibt es offen.
 
-## Discogs als zweite Quelle
+## Reihenfolge der Quellen
 
-Bleibt ein Album bei MusicBrainz offen, sieht PsyTags bei Discogs nach, wenn ein Token eingetragen ist. Sie bekommen ihn kostenlos unter [discogs.com/settings/developers](https://www.discogs.com/settings/developers) und tragen ihn unter **Optionen → Konten und Quellen → Discogs** ein. Ein grüner Haken zeigt, dass er funktioniert.
+Die Automatik fragt die Quellen der Reihe nach. Findet die erste ein Album nicht sicher, fragt sie die nächste. Ab Werk steht MusicBrainz oben und Discogs dahinter.
+
+Die Reihenfolge stellen Sie unter **Optionen → Konten und Quellen → Tag-Quellen** ein: Quelle ziehen, mit den Pfeilknöpfen verschieben oder mit Alt+↑/↓. Der Schalter in der Zeile nimmt eine Quelle aus der Automatik. Schneller geht es im Schritt **Tags** oben: Das Auswahlfeld setzt die gewählte Quelle an die erste Stelle, die anderen bleiben in ihrer Reihenfolge dahinter. Die Wahl bleibt nach einem Neustart erhalten. Auch der Assistent beim ersten Start fragt danach.
+
+Discogs braucht einen Token. Sie bekommen ihn kostenlos unter [discogs.com/settings/developers](https://www.discogs.com/settings/developers) und tragen ihn unter **Optionen → Konten und Quellen → Tag-Quellen** ein. Ein grüner Haken zeigt, dass er funktioniert. Ohne Token fragt die Automatik Discogs nicht.
 
 Bei Discogs gelten dieselben Regeln, zusätzlich müssen alle Tracklängen bekannt sein. Von dort kommen nur Texte und nie Bilder, denn Cover sind dort meist Fotos von Nutzern. Das Cover holen die übrigen Quellen.
 
@@ -30,7 +34,7 @@ Im Fenster **Zuordnung prüfen** stehen links die Tracks der Quelle und rechts I
 
 **MusicBrainz durchsuchen (Schnell)** (Strg+Shift+I) überspringt das Suchformular.
 
-Kommentare werden beim Import gelöscht, wenn **Optionen → Automatik → MusicBrainz → Kommentare standardmäßig löschen** eingeschaltet ist (Standard: aus). Einen Kommentar, den Sie selbst ins Tag-Panel schreiben, lässt PsyTags stehen. Beim Jahr und Original-Jahr wird nur die Jahreszahl geschrieben (2026 statt 2026-10-11). Wer das volle Datum will, stellt **Optionen → Automatik → MusicBrainz → Erscheinungsdatum** auf **Volles Datum**; das gilt auch für Discogs.
+Kommentare werden beim Import gelöscht, wenn **Optionen → Automatik → Tags → Kommentare standardmäßig löschen** eingeschaltet ist (Standard: aus). Einen Kommentar, den Sie selbst ins Tag-Panel schreiben, lässt PsyTags stehen. Beim Jahr und Original-Jahr wird nur die Jahreszahl geschrieben (2026 statt 2026-10-11). Wer das volle Datum will, stellt **Optionen → Automatik → Tags → Erscheinungsdatum** auf **Volles Datum**; das gilt auch für Discogs.
 
 ## Ausgaben mit DVD
 
@@ -40,4 +44,4 @@ Sind nach den CD-Tracks noch Dateien übrig, deren Titel zu Tracks der DVD passe
 
 ## Wenn MusicBrainz überlastet ist
 
-Antwortet MusicBrainz mit „HTTP 503“, fragt PsyTags erneut. Wie oft und mit welcher Pause, steht unter **Optionen → Automatik → MusicBrainz**: **Neue Versuche bei ausgelastetem Server** (Standard 6) und **Pause vor dem ersten neuen Versuch** (Standard 5 s). Die Pause wächst mit jedem Versuch um ihren Wert und wird nie länger als 60 s. Das Fortschrittsfenster zeigt den laufenden Versuch.
+Antwortet MusicBrainz mit „HTTP 503“, fragt PsyTags erneut. Wie oft und mit welcher Pause, steht unter **Optionen → Automatik → Tags**: **Neue Versuche bei ausgelastetem Server** (Standard 6) und **Pause vor dem ersten neuen Versuch** (Standard 5 s). Die Pause wächst mit jedem Versuch um ihren Wert und wird nie länger als 60 s. Das Fortschrittsfenster zeigt den laufenden Versuch.

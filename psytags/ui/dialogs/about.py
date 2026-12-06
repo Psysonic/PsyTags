@@ -145,7 +145,7 @@ class _Row(QWidget):
 class AboutDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(tr("Über PsyTags..."))
+        self.setWindowTitle(tr("Über PsyTags…"))
         self.resize(780, 640)
         self.setMinimumSize(620, 460)
         self._blocks: dict[str, QWidget] = {}

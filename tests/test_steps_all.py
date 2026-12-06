@@ -62,29 +62,61 @@ class MusicBrainzSelectionTests(unittest.TestCase):
 
 
 class MusicBrainzAllTests(unittest.TestCase):
-    def test_albums_with_a_release_are_skipped(self):
+    """Only albums done in this session are left out; tagged ones come again if the user wants."""
+
+    def _all(self, rows, again=False, done=()):
+        win = _window(rows)
+        win._auto_done = {id(t): t for t in done}
+        win._ask_fetch_again.return_value = again
+        _run(win, MainWindow.musicbrainz_all)
+        return win
+
+    def test_tagged_albums_come_again_when_the_user_says_so(self):
         tagged = [_track("Album 1", "release-1"), _track("Album 1", "release-1")]
         open_ = [_track("Album 2")]
-        win = _window(tagged + open_)
-        _run(win, MainWindow.musicbrainz_all)
+        win = self._all(tagged + open_, again=True)
+        win._ask_fetch_again.assert_called_once_with(1, 2)
+        self.assertEqual([c.args[1] for c in win._auto_one.call_args_list], [tagged, open_])
+
+    def test_skipping_leaves_the_tagged_albums(self):
+        tagged, open_ = [_track("Album 1", "release-1")], [_track("Album 2")]
+        win = self._all(tagged + open_, again=False)
         self.assertEqual([c.args[1] for c in win._auto_one.call_args_list], [open_])
 
-    def test_an_album_with_added_files_is_not_skipped(self):
+    def test_cancel_runs_nothing(self):
+        win = self._all([_track("Album 1", "release-1"), _track("Album 2")], again=None)
+        win._run_albums.assert_not_called()
+
+    def test_a_discogs_release_counts_as_tagged(self):
+        album = [SimpleNamespace(folder="Album 1", get=lambda n: ["123"] if n == "DISCOGS_RELEASE_ID" else [])]
+        win = self._all(album + [_track("Album 2")], again=False)
+        win._ask_fetch_again.assert_called_once_with(1, 2)
+
+    def test_without_tagged_albums_nobody_is_asked(self):
+        win = self._all([_track("Album 1"), _track("Album 2")])
+        win._ask_fetch_again.assert_not_called()
+        self.assertEqual(len(win._auto_one.call_args_list), 2)
+
+    def test_albums_of_this_session_are_left_out(self):
+        done, open_ = [_track("Album 1")], [_track("Album 2")]
+        win = self._all(done + open_, done=done)
+        self.assertEqual([c.args[1] for c in win._auto_one.call_args_list], [open_])
+
+    def test_when_the_session_did_them_all_nothing_runs(self):
+        done = [_track("Album 1")]
+        win = self._all(done, done=done)
+        win._auto_one.assert_not_called()
+        self.assertIn("in dieser Sitzung", win.message.call_args.args[0])
+
+    def test_an_album_with_added_files_is_not_asked_about(self):
         album = [_track("Album 1", "release-1"), _track("Album 1")]
-        win = _window(album)
-        _run(win, MainWindow.musicbrainz_all)
+        win = self._all(album)
+        win._ask_fetch_again.assert_not_called()
         win._fill_gaps.assert_called_once_with(album)
 
     def test_no_moods_are_analyzed(self):
-        win = _window([_track("Album 2")])
-        _run(win, MainWindow.musicbrainz_all)
+        win = self._all([_track("Album 2")])
         win.analyze_moods.assert_not_called()
-
-    def test_with_everything_tagged_nothing_runs(self):
-        win = _window([_track("Album 1", "release-1")])
-        _run(win, MainWindow.musicbrainz_all)
-        win._auto_one.assert_not_called()
-        self.assertIn("MusicBrainz", win.message.call_args.args[0])
 
 
 class OtherStepsTests(unittest.TestCase):
@@ -156,6 +188,23 @@ class WiringTests(unittest.TestCase):
         w.act_auto_mb_all.trigger()
         w.musicbrainz_all.assert_called_once()
 
+
+
+class SourceHintTests(unittest.TestCase):
+    """The progress window speaks of the MusicBrainz limit only when MusicBrainz takes part."""
+
+    def _hint(self, ready):
+        win = _window([_track("Album 1")])
+        with mock.patch.object(mainwindow, "_StayingProgress") as progress,                 mock.patch.object(mainwindow.tagorder, "ready", return_value=ready),                 mock.patch.object(mainwindow.tagorder, "sources", return_value=(SimpleNamespace(name=ready[0]), [])):
+            progress.return_value.stop.is_set.return_value = False
+            MainWindow.musicbrainz_all(win)
+        return progress.return_value.set_hint.call_args_list
+
+    def test_with_musicbrainz_in_the_order_the_limit_is_named(self):
+        self.assertEqual(len(self._hint(["Discogs", "MusicBrainz"])), 1)
+
+    def test_discogs_alone_names_no_musicbrainz_limit(self):
+        self.assertEqual(self._hint(["Discogs"]), [])
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@ This is where title, album, artist, year, label and catalog number come from.
 
 ## Automatically
 
-**MusicBrainz automatically** (Ctrl+Shift+B) tags the selected album when it is recognized for certain. Otherwise the results open. **All albums automatically** (Ctrl+Alt+B) does this for the whole list without asking.
+**Tags automatically** (Ctrl+Shift+B) tags the selected album when it is recognized for certain. Otherwise the results of the first source open. **All albums automatically** (Ctrl+Alt+B) does this for the whole list without asking.
 
 A release is only taken when:
 
@@ -12,13 +12,17 @@ A release is only taken when:
 - at most three files are left over, and at most a quarter of all files,
 - the lengths do not differ a lot. Files may differ by some seconds and still be the same song.
 
-Digital editions are preferred when there are any, as long as **Options → Automatic → MusicBrainz → Prefer digital releases** is on. Additions like "(Deluxe Edition)" in the album tag are left out in a second search.
+Digital editions are preferred when there are any, as long as **Options → Automatic → Tags → Prefer digital releases** is on. Additions like "(Deluxe Edition)" in the album tag are left out in a second search.
 
 If exactly the last track is missing, the release is taken when everything else fits exactly. The [summary](help:summary) then names the missing track. If a track is missing in the middle of an album, it stays open.
 
-## Discogs as a second source
+## Order of the sources
 
-If an album stays open at MusicBrainz, PsyTags looks it up on Discogs when a token is set. You get one for free at [discogs.com/settings/developers](https://www.discogs.com/settings/developers) and enter it under **Options → Accounts and sources → Discogs**. A green check mark shows that it works.
+The automatic run asks the sources one after the other. If the first one does not find an album for certain, it asks the next. Out of the box MusicBrainz is on top and Discogs follows.
+
+You set the order under **Options → Accounts and sources → Tag sources**: drag a source, move it with the arrow buttons or with Alt+↑/↓. The switch in the row takes a source out of the automatic run. The field in the **Tags** step at the top is quicker: it puts the chosen source first, the others keep their order behind it. The choice is kept after a restart. The assistant at the first start asks about it too.
+
+Discogs needs a token. You get one for free at [discogs.com/settings/developers](https://www.discogs.com/settings/developers) and enter it under **Options → Accounts and sources → Tag sources**. A green check mark shows that it works. Without a token the automatic run does not ask Discogs.
 
 The same rules apply to Discogs, and all track lengths must be known as well. Only texts come from there and never pictures, because covers there are mostly photos by users. The other sources fetch the cover.
 
@@ -30,7 +34,7 @@ In the window **Check the assignment**, the tracks of the source are on the left
 
 **Search MusicBrainz (Quick)** (Ctrl+Shift+I) skips the search form.
 
-Comments are deleted on import when **Options → Automatic → MusicBrainz → Delete comments by default** is on (default: off). A comment you write yourself in the Tag Panel stays. Year and original year get only the year (2026 instead of 2026-10-11). For the full date, set **Options → Automatic → MusicBrainz → Release date** to **Full date**; this applies to Discogs as well.
+Comments are deleted on import when **Options → Automatic → Tags → Delete comments by default** is on (default: off). A comment you write yourself in the Tag Panel stays. Year and original year get only the year (2026 instead of 2026-10-11). For the full date, set **Options → Automatic → Tags → Release date** to **Full date**; this applies to Discogs as well.
 
 ## Releases with a DVD
 
@@ -40,4 +44,4 @@ When files are left over after the CD tracks and their titles fit tracks of the 
 
 ## When MusicBrainz is overloaded
 
-When MusicBrainz answers “HTTP 503”, PsyTags asks again. How often and how far apart is set under **Options → Automatic → MusicBrainz**: **Further tries when the server is busy** (default 6) and **Pause before the first further try** (default 5 s). The pause grows by its value with every try and never exceeds 60 s. The progress window shows the current try.
+When MusicBrainz answers “HTTP 503”, PsyTags asks again. How often and how far apart is set under **Options → Automatic → Tags**: **Further tries when the server is busy** (default 6) and **Pause before the first further try** (default 5 s). The pause grows by its value with every try and never exceeds 60 s. The progress window shows the current try.
