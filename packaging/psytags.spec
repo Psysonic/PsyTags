@@ -65,7 +65,8 @@ ffmpeg_binaries, ffmpeg_datas = ffmpeg_files()
 a = Analysis(
     [os.path.join(root, "packaging", "psytags_main.py")],
     pathex=[root],
-    datas=[(os.path.join(root, "psytags", "resources"), os.path.join("psytags", "resources"))]
+    datas=[(os.path.join(root, "psytags", "resources"), os.path.join("psytags", "resources")),
+           (os.path.join(root, "WHATS_NEW.md"), "."), (os.path.join(root, "CHANGELOG.md"), ".")]
     + ffmpeg_datas + lastfm_key_files(),
     binaries=collect_dynamic_libs("onnxruntime") + ffmpeg_binaries,
     hiddenimports=["mutagen._constants", "psytags.moodanalysis", "onnxruntime"],
@@ -85,7 +86,8 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="PsyTags", console=Fal
 cli = Analysis(
     [os.path.join(root, "packaging", "psytags_cli_main.py")],
     pathex=[root],
-    datas=[(os.path.join(root, "psytags", "resources"), os.path.join("psytags", "resources"))]
+    datas=[(os.path.join(root, "psytags", "resources"), os.path.join("psytags", "resources")),
+           (os.path.join(root, "WHATS_NEW.md"), "."), (os.path.join(root, "CHANGELOG.md"), ".")]
     + lastfm_key_files(),
     hiddenimports=["mutagen._constants"],
     excludes=EXCLUDES,

@@ -11,7 +11,7 @@ import platform
 import re
 import sys
 import urllib.request
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .. import __version__
 from ..websources import http
@@ -40,6 +40,7 @@ class Release:
     notes: str
     page: str
     assets: tuple[Asset, ...] = field(default_factory=tuple)
+    highlights: str = ""      # whats-new.md of the release: what users see; notes is the changelog
 
 
 def parse_version(text: str) -> tuple[int, ...] | None:
@@ -132,4 +133,17 @@ def fetch_latest(timeout: float = 20) -> Release | None:
         "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": http.USER_AGENT})
     data = http._download(req, LATEST, timeout, lambda r: r.read())
-    return parse_release(json.loads(data.decode("utf-8")))
+    found = parse_release(json.loads(data.decode("utf-8")))
+    return with_highlights(found) if found else None
+
+
+def with_highlights(found: Release, fetch=None) -> Release:
+    """Adds the highlights attached to the release; without them the dialog shows the changelog."""
+    from ..whatsnew import notes
+    asset = next((a for a in found.assets if a.name == notes.ASSET and a.url), None)
+    if asset is None:
+        return found
+    try:
+        return replace(found, highlights=(fetch or notes.fetch_text)(asset.url))
+    except Exception:                       # noqa: BLE001 - the changelog is shown instead
+        return found

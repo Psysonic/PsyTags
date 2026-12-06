@@ -122,6 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     from .ui.dialogs.setup import is_first_start
     first_start = is_first_start()                     # before the window stores anything
+    if first_start:                                    # a new installation has nothing "new"
+        from .whatsnew import notes
+        notes.mark_seen(config.settings())
     w = MainWindow(paths)
     w.show()
     MainWindow.current = w

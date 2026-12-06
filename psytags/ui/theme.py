@@ -154,6 +154,14 @@ QPushButton#LiveChipButton {
     min-height: 22px; min-width: 0; padding: 0 10px; font-weight: 600;
 }
 QPushButton#LiveChipButton:hover { background: $ACCENT_HOVER; }
+QFrame#NewsChip { background: $BUTTON; border: 1px solid $ACCENT; border-radius: 15px; }
+QPushButton#NewsChipButton, QPushButton#NewsChipClose {
+    background: transparent; color: $ACCENT_INK; border: none; border-radius: 11px;
+    min-height: 22px; min-width: 0; padding: 0 8px; font-weight: 600;
+}
+QPushButton#NewsChipClose { color: $SECONDARY; padding: 0 6px; font-weight: 400; }
+QPushButton#NewsChipButton:hover, QPushButton#NewsChipClose:hover { background: $HOVER; }
+QPushButton#NewsChipButton:focus, QPushButton#NewsChipClose:focus { border: 1px solid $ACCENT; }
 QPushButton#HeaderButton[remote="true"], QPushButton#SummaryButton[remote="true"],
 QPushButton#Primary[remote="true"], QPushButton#Step[remote="true"],
 QPushButton#StepChoice[remote="true"] { border: 2px solid $WARNING; }

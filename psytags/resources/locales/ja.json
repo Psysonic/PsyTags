@@ -572,5 +572,20 @@
   "macOS: PsyTags downloads the update for this Mac, checks it and replaces itself where it is. Then PsyTags restarts, nothing to drag.": "macOS: PsyTags はこの Mac 用のアップデートをダウンロードして確認し、その場で自身を置き換えます。その後 PsyTags は再起動します。ドラッグは不要です。",
   "{1} MB · {2}": "{1} MB · {2}",
   "{1} of {2} MB · {3}": "{1} / {2} MB · {3}",
-  "Show status messages as a box in the tag panel": "状態メッセージをタグパネル内のボックスに表示"
+  "Show status messages as a box in the tag panel": "状態メッセージをタグパネル内のボックスに表示",
+  "Release notes view": "新機能の表示",
+  "Changelog": "変更履歴",
+  "Released on {1}": "リリース日 {1}",
+  "Highlights": "ハイライト",
+  "Dismiss": "非表示",
+  "Show what's new after an update": "アップデート後に新機能を表示する",
+  "New in {1}": "{1} の新機能",
+  "Release notes": "新機能",
+  "Technical part, in English, as on GitHub": "技術的な内容（英語、GitHub と同じ）",
+  "Text from the release on GitHub; without internet the built-in one": "GitHub のリリースのテキスト。オフライン時は内蔵版",
+  "What's new in PsyTags {1}": "PsyTags {1} の新機能",
+  "What's new…": "新機能…",
+  "Loading…": "読み込み中…",
+  "Shows what this version of PsyTags brings.": "このバージョンの PsyTags の新機能を表示します。",
+  "There is no entry for this version yet.": "このバージョンの記載はまだありません。"
 }

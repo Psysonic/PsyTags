@@ -106,7 +106,7 @@ class UpdateDialog(QDialog):
         self.notes_toggle.setAutoRaise(True)
         self.notes = QTextBrowser()
         self.notes.setOpenExternalLinks(True)
-        self.notes.setMarkdown(self.found.notes.strip() or tr("Keine Angaben im Release."))
+        self.notes.setMarkdown((self.found.highlights or self.found.notes).strip() or tr("Keine Angaben im Release."))
         self.notes.setAccessibleName(tr("Was ist neu"))
         self.notes.setMaximumHeight(220)
         self.notes_toggle.toggled.connect(self._toggle_notes)

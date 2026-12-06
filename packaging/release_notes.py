@@ -1,8 +1,11 @@
 """Prints the release text of a version: its CHANGELOG.md section plus the download table.
 
     python packaging/release_notes.py [VERSION]
+    python packaging/release_notes.py --whats-new VERSION
 
 Without VERSION it takes the version of the package. Exits with 1 if the section is missing or empty.
+--whats-new prints the section of WHATS_NEW.md instead: the highlights shown in the app and
+attached to the release as whats-new.md.
 """
 import pathlib
 import re
@@ -47,7 +50,21 @@ def package_version() -> str:
     return re.search(r'__version__\s*=\s*"([^"]+)"', init).group(1)
 
 
+def whats_new(text: str, version: str) -> str:
+    body = section(text, version)
+    if not body:
+        raise ValueError(f"WHATS_NEW.md has no section for {version}")
+    return body
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[1] == "--whats-new":
+        try:
+            print(whats_new((ROOT / "WHATS_NEW.md").read_text(encoding="utf-8"), argv[2]))
+        except (ValueError, OSError) as e:
+            print(e, file=sys.stderr)
+            return 1
+        return 0
     version = argv[1] if len(argv) > 1 else package_version()
     try:
         print(notes((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version))

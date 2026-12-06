@@ -379,6 +379,15 @@ def i_live(p):
         p.drawArc(QRectF(8 - r, 8 - r, 2 * r, 2 * r), 135 * 16, 90 * 16)
 
 
+def i_whats_new(p):
+    """A large and a small four-pointed spark: something new."""
+    p.setPen(_pen(BLUE, 1.2))
+    for cx, cy, r in ((6.5, 9, 5), (12.5, 4, 2.5)):
+        k = r * 0.28
+        _poly(p, [(cx, cy - r), (cx + k, cy - k), (cx + r, cy), (cx + k, cy + k),
+                  (cx, cy + r), (cx - k, cy + k), (cx - r, cy), (cx - k, cy - k)])
+
+
 def i_options(p):
     p.setPen(_pen(INK, 1.6))
     p.drawLine(QPointF(3, 13), QPointF(9.5, 6.5))
@@ -421,7 +430,7 @@ PAINTED = {
     "export": i_export, "playlist": i_playlist, "playlist-sel": i_playlist_sel,
     "numbering": i_numbering, "freedb": i_freedb, "web": i_web, "options": i_options,
     "play": i_play, "genres": i_genres, "moods": i_moods, "auto-album": i_auto_album,
-    "auto-all": i_auto_all, "batch-summary": i_batch_summary, "live": i_live,
+    "auto-all": i_auto_all, "batch-summary": i_batch_summary, "live": i_live, "whats-new": i_whats_new,
     "move-up": i_move_up, "move-down": i_move_down,
 }
 

@@ -68,7 +68,7 @@ class FoldingTests(unittest.TestCase):
         bar = self.bar.header_bar
         heights = {w.height() for w in bar.findChildren(QPushButton) + bar.findChildren(QLineEdit)
                    + [b for b in bar.findChildren(QToolButton) if b.objectName() == "MenuButton"]
-                   if w.parent() is not self.bar.live_chip}     # the chip's button sits inside it
+                   if w.parent() not in (self.bar.live_chip, self.bar.news_chip)}     # chip buttons sit inside them
         self.assertEqual(len(heights), 1, heights)
 
     def test_a_narrower_window_wraps_the_steps_and_keeps_their_labels(self):

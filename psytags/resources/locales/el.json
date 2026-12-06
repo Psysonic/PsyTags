@@ -593,5 +593,20 @@
   "macOS: PsyTags downloads the update for this Mac, checks it and replaces itself where it is. Then PsyTags restarts, nothing to drag.": "macOS: Το PsyTags κατεβάζει την ενημέρωση για αυτό το Mac, την ελέγχει και αντικαθιστά τον εαυτό του στη θέση του. Μετά το PsyTags επανεκκινείται, δεν χρειάζεται μεταφορά.",
   "{1} MB · {2}": "{1} MB · {2}",
   "{1} of {2} MB · {3}": "{1} από {2} MB · {3}",
-  "Show status messages as a box in the tag panel": "Εμφάνιση μηνυμάτων κατάστασης σε πλαίσιο στον πίνακα ετικετών"
+  "Show status messages as a box in the tag panel": "Εμφάνιση μηνυμάτων κατάστασης σε πλαίσιο στον πίνακα ετικετών",
+  "Release notes view": "Προβολή νέων",
+  "Changelog": "Αρχείο αλλαγών",
+  "Released on {1}": "Κυκλοφόρησε στις {1}",
+  "Highlights": "Κυριότερα",
+  "Dismiss": "Απόκρυψη",
+  "Show what's new after an update": "Εμφάνιση των νέων μετά από ενημέρωση",
+  "New in {1}": "Νέα στην {1}",
+  "Release notes": "Νέα",
+  "Technical part, in English, as on GitHub": "Τεχνικό μέρος, στα αγγλικά, όπως στο GitHub",
+  "Text from the release on GitHub; without internet the built-in one": "Κείμενο της έκδοσης από το GitHub· χωρίς διαδίκτυο το ενσωματωμένο",
+  "What's new in PsyTags {1}": "Τι νέο υπάρχει στο PsyTags {1}",
+  "What's new…": "Τι νέο υπάρχει…",
+  "Loading…": "Φόρτωση…",
+  "Shows what this version of PsyTags brings.": "Δείχνει τι φέρνει αυτή η έκδοση του PsyTags.",
+  "There is no entry for this version yet.": "Δεν υπάρχει ακόμη καταχώριση για αυτή την έκδοση."
 }

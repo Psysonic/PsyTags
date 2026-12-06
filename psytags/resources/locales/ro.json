@@ -600,5 +600,20 @@
   "macOS: PsyTags downloads the update for this Mac, checks it and replaces itself where it is. Then PsyTags restarts, nothing to drag.": "macOS: PsyTags descarcă actualizarea pentru acest Mac, o verifică și se înlocuiește pe loc. Apoi PsyTags repornește, nimic de tras.",
   "{1} MB · {2}": "{1} MB · {2}",
   "{1} of {2} MB · {3}": "{1} din {2} MB · {3}",
-  "Show status messages as a box in the tag panel": "Arată mesajele de stare într-o casetă în panoul de etichete"
+  "Show status messages as a box in the tag panel": "Arată mesajele de stare într-o casetă în panoul de etichete",
+  "Release notes view": "Vizualizarea noutăților",
+  "Changelog": "Jurnal de modificări",
+  "Released on {1}": "Publicată pe {1}",
+  "Highlights": "Repere",
+  "Dismiss": "Ascunde",
+  "Show what's new after an update": "Arată noutățile după o actualizare",
+  "New in {1}": "Nou în {1}",
+  "Release notes": "Noutăți",
+  "Technical part, in English, as on GitHub": "Partea tehnică, în engleză, ca pe GitHub",
+  "Text from the release on GitHub; without internet the built-in one": "Textul versiunii de pe GitHub; fără internet, cel integrat",
+  "What's new in PsyTags {1}": "Ce este nou în PsyTags {1}",
+  "What's new…": "Ce este nou…",
+  "Loading…": "Se încarcă…",
+  "Shows what this version of PsyTags brings.": "Arată ce aduce această versiune PsyTags.",
+  "There is no entry for this version yet.": "Încă nu există o intrare pentru această versiune."
 }

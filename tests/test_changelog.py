@@ -57,3 +57,16 @@ class ChangelogTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WhatsNewFileTests(unittest.TestCase):
+    def test_file_has_an_unreleased_section(self):
+        # the session writes the highlights there when a release is prepared
+        text = (ROOT / "WHATS_NEW.md").read_text(encoding="utf-8")
+        self.assertIn("## [Unreleased]", text)
+
+    def test_whats_new_section_or_error(self):
+        text = "# What's New\n\n## [1.3.0] - 2026-12-12\n\n- new\n"
+        self.assertEqual(release_notes.whats_new(text, "1.3.0"), "- new")
+        with self.assertRaises(ValueError):
+            release_notes.whats_new(text, "1.4.0")

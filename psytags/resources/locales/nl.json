@@ -590,5 +590,20 @@
   "macOS: PsyTags downloads the update for this Mac, checks it and replaces itself where it is. Then PsyTags restarts, nothing to drag.": "macOS: PsyTags downloadt de update voor deze Mac, controleert die en vervangt zichzelf op zijn plek. Daarna herstart PsyTags, niets te slepen.",
   "{1} MB · {2}": "{1} MB · {2}",
   "{1} of {2} MB · {3}": "{1} van {2} MB · {3}",
-  "Show status messages as a box in the tag panel": "Statusmeldingen als kader in het tagpaneel tonen"
+  "Show status messages as a box in the tag panel": "Statusmeldingen als kader in het tagpaneel tonen",
+  "Release notes view": "Weergave van de nieuwe functies",
+  "Changelog": "Wijzigingslog",
+  "Released on {1}": "Verschenen op {1}",
+  "Highlights": "Hoogtepunten",
+  "Dismiss": "Verbergen",
+  "Show what's new after an update": "Na een update tonen wat er nieuw is",
+  "New in {1}": "Nieuw in {1}",
+  "Release notes": "Nieuwe functies",
+  "Technical part, in English, as on GitHub": "Technisch deel, in het Engels, zoals op GitHub",
+  "Text from the release on GitHub; without internet the built-in one": "Tekst van de release op GitHub; zonder internet de ingebouwde",
+  "What's new in PsyTags {1}": "Wat is er nieuw in PsyTags {1}",
+  "What's new…": "Wat is er nieuw…",
+  "Loading…": "Bezig met laden…",
+  "Shows what this version of PsyTags brings.": "Toont wat deze versie van PsyTags meebrengt.",
+  "There is no entry for this version yet.": "Voor deze versie is er nog geen vermelding."
 }

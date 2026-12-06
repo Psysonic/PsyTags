@@ -391,6 +391,7 @@ class MainWindow(QMainWindow):
         self._search_timer.setInterval(200)
         self._search_timer.timeout.connect(self.apply_filter)
         self.search.textChanged.connect(lambda _: self._search_timer.start())
+        self.refresh_whats_new()
 
     def _build_app_menu(self):
         m = self.app_menu = QMenu(self)
@@ -404,7 +405,7 @@ class MainWindow(QMainWindow):
         self.sources_menu = m.addMenu(tr("&Taggen"))
         self.sources_menu.aboutToShow.connect(self._fill_sources_menu)
         m.addSeparator()
-        for a in (self.act_open_cfg, self.act_help, self.act_update, self.act_about):
+        for a in (self.act_open_cfg, self.act_help, self.act_whats_new, self.act_update, self.act_about):
             m.addAction(a)
         m.addSeparator()
         m.addAction(self.act_exit)
@@ -541,6 +542,8 @@ class MainWindow(QMainWindow):
         # Help
         self.act_help = A("&Hilfe", self.show_help, "F1", "", "help")
         self.act_about = A("Über PsyTags…", self.about)
+        self.act_whats_new = A("Was ist neu…", lambda: self.show_whats_new(), None,
+                               "Zeigt, was diese Version von PsyTags mitbringt.")
         self.act_update = A("Nach Updates suchen…", lambda: self.check_updates(True), None,
                             "Fragt bei GitHub nach einer neuen Version von PsyTags.")
         # Focus cycling between panes
@@ -2083,6 +2086,7 @@ class MainWindow(QMainWindow):
         self.opts = d.opts
         self.opts.save()
         self._refill_step_sources()
+        self.refresh_whats_new()
         self.apply_appearance(config.ui_language(self.opts), self.opts.theme)
 
     def _open_options(self, tab: str = ""):
@@ -2093,6 +2097,7 @@ class MainWindow(QMainWindow):
             self.opts.save()
             self.panel.blank_comments = self.opts.drop_comments
             self._refill_step_sources()
+            self.refresh_whats_new()
             self.apply_appearance(config.ui_language(self.opts), self.opts.theme)
 
     def _refill_step_sources(self) -> None:
@@ -2166,6 +2171,25 @@ class MainWindow(QMainWindow):
     def about(self):
         from .dialogs.about import AboutDialog
         AboutDialog(self).exec()
+
+    def refresh_whats_new(self) -> None:
+        """The chip "New in …" after an update, until it is opened or dismissed."""
+        from .. import __version__
+        from ..whatsnew import notes
+        due = notes.hint_due(self.settings, enabled=self.opts.whatsnew_hint)
+        self.topbar.set_whats_new(__version__ if due else "")
+
+    def show_whats_new(self):
+        from ..whatsnew import notes
+        from .dialogs.whatsnew import WhatsNewDialog
+        notes.mark_seen(self.settings)
+        self.topbar.set_whats_new("")
+        WhatsNewDialog(self).exec()
+
+    def dismiss_whats_new(self):
+        from ..whatsnew import notes
+        notes.mark_seen(self.settings)
+        self.topbar.set_whats_new("")
 
     def check_updates(self, by_hand: bool = True):
         from .dialogs import update

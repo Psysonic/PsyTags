@@ -339,6 +339,8 @@ class TopBar(QWidget):
         row.addWidget(self.search, 1)
         self.live_chip = self._live_chip(w)
         row.addWidget(self.live_chip)
+        self.news_chip = self._news_chip(w)
+        row.addWidget(self.news_chip)
         add(w.act_undo, tr("Rückgängig"))
         add(w.act_save, tr("Speichern"))
         add(w.act_batch_summary, tr("Übersicht"), "SummaryButton")
@@ -372,6 +374,37 @@ class TopBar(QWidget):
         row.addWidget(self.live_stop)
         chip.hide()
         return chip
+
+    def _news_chip(self, w) -> QWidget:
+        """After an update: what is new in this version, until opened or dismissed."""
+        chip = _styled(QFrame(), "NewsChip")
+        row = QHBoxLayout(chip)
+        row.setContentsMargins(4, 2, 3, 2)
+        row.setSpacing(0)
+        self.news_open = QPushButton()
+        self.news_open.setObjectName("NewsChipButton")
+        self.news_open.setIcon(icon("whats-new"))
+        self.news_open.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.news_open.clicked.connect(w.show_whats_new)
+        row.addWidget(self.news_open)
+        close = QPushButton("×")
+        close.setObjectName("NewsChipClose")
+        close.setAccessibleName(tr("Hinweis ausblenden"))
+        close.setToolTip(tr("Hinweis ausblenden"))
+        close.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        close.clicked.connect(w.dismiss_whats_new)
+        row.addWidget(close)
+        chip.hide()
+        return chip
+
+    def set_whats_new(self, version: str) -> None:
+        """Shows the chip for version; an empty version hides it."""
+        if version:
+            self.news_open.setText(tr("Neu in {1}", version))
+            self.news_open.setAccessibleName(tr("Was ist neu in PsyTags {1}", version))
+        self.news_chip.setVisible(bool(version))
+        if self.isVisible():                    # while the window is built, its first resize fits it
+            self._fit(self.width())
 
     def set_live(self, on: bool) -> None:
         self.live_chip.setVisible(on)
