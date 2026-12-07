@@ -134,3 +134,12 @@ def saved_target_folder() -> str:
 def set_target(on: bool, folder: str) -> None:
     config.settings().setValue("rename/target_on", bool(on and folder.strip()))
     config.settings().setValue("rename/target_dir", folder.strip())
+
+
+def cover_file_enabled() -> bool:
+    """After renaming, put the cover as an image file into each album folder."""
+    return config.settings().value("rename/cover_file", False) in (True, "true")
+
+
+def set_cover_file(on: bool) -> None:
+    config.settings().setValue("rename/cover_file", bool(on))

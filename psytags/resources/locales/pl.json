@@ -85,7 +85,6 @@
   "Changing tags by hand": "Ręczna zmiana tagów",
   "Check the assignment": "Sprawdź przypisanie",
   "Checking …": "Sprawdzanie …",
-  "Click to add:": "Kliknij, aby dodać:",
   "Close": "Zamknij",
   "Closes PsyTags.": "Zamyka PsyTags.",
   "Co&mment": "Ko&mentarz",
@@ -265,7 +264,6 @@
   "MusicBrainz: album data": "MusicBrainz: dane albumu",
   "MusicBrainz: search": "MusicBrainz: wyszukiwanie",
   "Name:": "Nazwa:",
-  "Naming scheme (click removes, drag sorts):": "Schemat nazw (kliknięcie usuwa, przeciąganie sortuje):",
   "Needs the Last.fm API key under “Accounts and sources”.": "Wymaga klucza API Last.fm w „Konta i źródła”.",
   "New column": "Nowa kolumna",
   "New field": "Nowe pole",
@@ -624,5 +622,21 @@
   "Choose the target folder": "Wybierz folder docelowy",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Bez zaznaczenia album zostaje obok starego folderu. Folder zostanie zapamiętany.",
   "The target folder is missing.": "Brak folderu docelowego.",
-  "Look for new versions at start": "Szukaj nowych wersji przy uruchomieniu"
+  "Look for new versions at start": "Szukaj nowych wersji przy uruchomieniu",
+  "Save the cover as an image file in the album folder (cover.jpg)": "Zapisz okładkę jako plik obrazu w folderze albumu (cover.jpg)",
+  "Rename 1 file": "Zmień nazwę 1 pliku",
+  "Rename {1} files": {
+    "one": "Zmień nazwę {1} pliku",
+    "few": "Zmień nazwy {1} plików",
+    "many": "Zmień nazwy {1} plików",
+    "other": "Zmień nazwy {1} pliku"
+  },
+  "Saved {1} covers as image files": "Zapisano okładki jako pliki obrazów: {1}",
+  "Building blocks": "Bloki",
+  "Building block": "Blok",
+  "Data": "Dane",
+  "Separators": "Separatory",
+  "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Przeciągnij, aby sortować, kliknij, aby usunąć. „Nowy folder” oddziela nazwę folderu od nazwy pliku.",
+  "Remove {1}": "Usuń {1}",
+  "Saved as": "Zapisano jako"
 }

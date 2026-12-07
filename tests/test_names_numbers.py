@@ -5,7 +5,7 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QPushButton
 
 from psytags import config, convert, namescheme, numbering
 
@@ -531,6 +531,90 @@ class DialogTests(unittest.TestCase):
         self.assertFalse(d.ok.isEnabled())
         self.assertEqual(d.target(), "")
 
+    def test_saved_as_shows_the_whole_path_below_the_blocks(self):
+        d = self._rename()
+        d.scheme.update_preview()
+        text = d.scheme.preview.text()
+        self.assertIn("Madball - (2024) - Hellfest", text)
+        self.assertIn("01-0101 - Madball - Heavenhell.mp3</span>", text)      # the file name in the accent
+        lay = d.scheme.layout()
+        self.assertTrue(lay.itemAt(0).widget().isAncestorOf(d.scheme.chips))
+        self.assertTrue(lay.itemAt(1).widget().isAncestorOf(d.scheme.preview))
+
+    def test_building_blocks_come_from_the_pick_list(self):
+        d = self._rename()
+        self.assertTrue(d.scheme.pick.isHidden())
+        d.scheme.add_button.setChecked(True)
+        self.assertFalse(d.scheme.pick.isHidden())
+        buttons = {b.text(): b for b in d.scheme.pick.findChildren(QPushButton)}
+        self.assertIn("Album", buttons)
+        self.assertIn("Neuer Ordner", buttons)
+        self.assertEqual(buttons["Neuer Ordner"].objectName(), "DirChip")
+        buttons["("].click()
+        self.assertEqual(d.tokens()[-1], "(")
+        buttons["Neuer Ordner"].click()
+        self.assertEqual(d.tokens()[-1], namescheme.FOLDER)
+
+    def test_keys_move_and_remove_a_block(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        d = self._rename()
+        d.scheme.chips.setCurrentRow(0)
+        QTest.keyClick(d.scheme.chips, Qt.Key.Key_Right, Qt.KeyboardModifier.AltModifier)
+        self.assertEqual(d.tokens()[:2], [namescheme.DEFAULT[1], namescheme.DEFAULT[0]])
+        QTest.keyClick(d.scheme.chips, Qt.Key.Key_Delete)
+        self.assertEqual(len(d.tokens()), len(namescheme.DEFAULT) - 1)
+        self.assertNotIn(namescheme.DEFAULT[0], d.tokens()[:1])
+
+    def test_a_block_says_what_a_click_does(self):
+        d = self._rename()
+        self.assertEqual(d.scheme.chips.item(0).data(Qt_role()), "Albuminterpret entfernen")
+
+    def test_the_options_share_one_card(self):
+        from PySide6.QtWidgets import QFrame
+        d = self._rename()
+        card = next(f for f in d.scheme.findChildren(QFrame) if f.objectName() == "OptionsCard")
+        for box in (d.scheme.target_box, d.scheme.cover_box, d.scheme.cleanup_box):
+            self.assertTrue(card.isAncestorOf(box))
+
+    def test_the_main_button_counts_the_files(self):
+        from psytags.ui.dialogs.rename import RenameDialog
+        self.assertEqual(self._rename().ok.text(), "1 Datei umbenennen")
+        self.assertEqual(RenameDialog([Fake(**FULL), Fake(**FULL)]).ok.text(), "2 Dateien umbenennen")
+
+    def test_the_cover_file_box_is_remembered(self):
+        d = self._rename()
+        self.assertFalse(d.scheme.cover_box.isChecked())
+        d.scheme.cover_box.setChecked(True)
+        self.assertTrue(d.cover_file())
+        d.accept()
+        self.assertTrue(namescheme.cover_file_enabled())
+
+    def test_rename_writes_the_cover_files_after_cleaning_up(self):
+        w = self._window()
+        rows = [Fake(path="/music/A/1.mp3")]
+        w.model.rows = rows
+        dialog = mock.MagicMock()
+        dialog.return_value.exec.return_value = 1
+        dialog.return_value.tokens.return_value = namescheme.DEFAULT
+        dialog.return_value.cleanup.return_value = True
+        dialog.return_value.target.return_value = ""
+        dialog.return_value.cover_file.return_value = True
+        order = []
+        with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog), \
+                mock.patch.object(namescheme, "target_path", lambda t, _tokens, base="": t.path), \
+                mock.patch.object(w, "_rename", lambda *a, **k: order.append(("rename", k))), \
+                mock.patch("psytags.coverfile.write_album_covers", lambda tracks: order.append(("cover", tracks)) or []):
+            w.rename_all_files()
+        self.assertEqual([step for step, _ in order], ["rename", "cover"])
+        self.assertTrue(order[0][1]["remove_old_albums"])
+
+    def test_choosing_a_target_starts_next_to_the_albums(self):
+        d = self._rename()
+        self.assertEqual(d.scheme.start_folder(), os.path.dirname(convert.album_home(Fake().folder)))
+        d.scheme.target_edit.setText(" D:/Fertig ")
+        self.assertEqual(d.scheme.start_folder(), "D:/Fertig")
+
     def test_rename_hands_the_target_folder_on(self):
         w = self._window()
         rows = [Fake(path="/music/A/1.mp3")]
@@ -540,9 +624,16 @@ class DialogTests(unittest.TestCase):
         dialog.return_value.tokens.return_value = namescheme.DEFAULT
         dialog.return_value.cleanup.return_value = False
         dialog.return_value.target.return_value = "/done"
-        with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog),                 mock.patch.object(namescheme, "target_path", lambda t, _tokens, base="": base + "/x.mp3"),                 mock.patch.object(w, "_rename") as rename:
+        with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog), \
+                mock.patch.object(namescheme, "target_path", lambda t, _tokens, base="": base + "/x.mp3"), \
+                mock.patch.object(w, "_rename") as rename:
             w.rename_all_files()
         self.assertEqual(rename.call_args.args[0][0][1], "/done/x.mp3")
+
+
+def Qt_role():
+    from PySide6.QtCore import Qt
+    return Qt.ItemDataRole.AccessibleTextRole
 
 
 if __name__ == "__main__":

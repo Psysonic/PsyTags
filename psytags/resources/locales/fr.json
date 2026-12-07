@@ -85,7 +85,6 @@
   "Changing tags by hand": "Modifier les tags à la main",
   "Check the assignment": "Vérifier l'attribution",
   "Checking …": "Vérification …",
-  "Click to add:": "Cliquer pour ajouter :",
   "Close": "Fermer",
   "Closes PsyTags.": "Ferme PsyTags.",
   "Co&mment": "Co&mmentaire",
@@ -261,7 +260,6 @@
   "MusicBrainz: album data": "MusicBrainz : données de l'album",
   "MusicBrainz: search": "MusicBrainz : recherche",
   "Name:": "Nom :",
-  "Naming scheme (click removes, drag sorts):": "Schéma de nommage (clic retire, glisser trie) :",
   "Needs the Last.fm API key under “Accounts and sources”.": "Nécessite la clé API Last.fm sous « Comptes et sources ».",
   "New column": "Nouvelle colonne",
   "New field": "Nouveau champ",
@@ -615,5 +613,16 @@
   "Choose the target folder": "Choisir le dossier cible",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Sans la coche, l'album reste à côté de l'ancien dossier. Le dossier est mémorisé.",
   "The target folder is missing.": "Le dossier cible manque.",
-  "Look for new versions at start": "Rechercher de nouvelles versions au démarrage"
+  "Look for new versions at start": "Rechercher de nouvelles versions au démarrage",
+  "Save the cover as an image file in the album folder (cover.jpg)": "Enregistrer la pochette comme image dans le dossier de l'album (cover.jpg)",
+  "Rename 1 file": "Renommer 1 fichier",
+  "Rename {1} files": "Renommer {1} fichiers",
+  "Saved {1} covers as image files": "{1} pochettes enregistrées comme images",
+  "Building blocks": "Blocs",
+  "Building block": "Bloc",
+  "Data": "Données",
+  "Separators": "Séparateurs",
+  "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Glisser pour trier, cliquer pour retirer. « Nouveau dossier » sépare le nom du dossier du nom du fichier.",
+  "Remove {1}": "Retirer {1}",
+  "Saved as": "Enregistré sous"
 }

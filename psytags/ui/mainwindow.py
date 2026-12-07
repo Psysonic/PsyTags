@@ -987,6 +987,13 @@ class MainWindow(QMainWindow):
         if failed:
             QMessageBox.warning(self, tr("Fehler"), tr("Diese Ordner konnten nicht entfernt werden:\n{1}", "\n".join(failed)))
 
+    def _write_cover_files(self, tracks: list[Track]) -> None:
+        """The cover as cover.jpg in every album folder that has no image file yet."""
+        from .. import coverfile
+        written = coverfile.write_album_covers(tracks)
+        if written:
+            self.message(tr("{1} Cover als Bilddatei abgelegt", len(written)), 8000)
+
     # ------------------------------------------------------------------ actions
     # ------------------------------------------------------------------ tag sources
     def _fill_sources_menu(self):
@@ -1745,10 +1752,14 @@ class MainWindow(QMainWindow):
         if not d.exec():
             return
         tokens, cleanup, base = d.tokens(), d.cleanup() and namescheme.FOLDER in d.tokens(), d.target()
+        cover_file = d.cover_file()
 
         def run() -> None:
-            self._rename([(t, namescheme.target_path(t, tokens, base)) for t in tracks_of()], tr("Umbenennen"),
+            tracks = tracks_of()
+            self._rename([(t, namescheme.target_path(t, tokens, base)) for t in tracks], tr("Umbenennen"),
                          remove_old_albums=cleanup)
+            if cover_file:                        # after the clean-up, which would take old images along
+                self._write_cover_files(tracks)
         run()
         self.last_action = run
 
