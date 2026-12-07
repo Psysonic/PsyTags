@@ -554,7 +554,6 @@
   "{1} files, but every edition has more tracks ({2}). Is a file missing?": "Файлів: {1}, але в кожному виданні більше треків ({2}). Бракує файлу?",
   "{1} files, but every edition has fewer tracks ({2}). Are there extra files in the folder?": "Файлів: {1}, але в кожному виданні менше треків ({2}). У теці є зайві файли?",
   "{1} files fit no edition ({2} tracks)": "Файли ({1}) не підходять до жодного видання ({2} треків)",
-  "Look for new versions at start (at most once a day)": "Шукати нові версії під час запуску (не частіше разу на день)",
   "The update could not be downloaded. Try again later.": "Не вдалося завантажити оновлення. Спробуйте пізніше.",
   "The update could not be opened.": "Не вдалося відкрити оновлення.",
   "The update will be installed as soon as PsyTags quits.": "Оновлення буде встановлено одразу після закриття PsyTags.",
@@ -624,5 +623,6 @@
   "Choose…": "Вибрати…",
   "Choose the target folder": "Виберіть теку призначення",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Без позначки альбом залишається поруч зі старою текою. Теку буде запам'ятовано.",
-  "The target folder is missing.": "Не вказано теку призначення."
+  "The target folder is missing.": "Не вказано теку призначення.",
+  "Look for new versions at start": "Шукати нові версії під час запуску"
 }

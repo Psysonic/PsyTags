@@ -488,7 +488,7 @@ EN_MORE: dict[str, str] = {
     "Wertung": "Score", "Art": "Type", "Tracks": "Tracks", "Land": "Country", "Label": "Label",
     "Katalognr.": "Cat. no.",
     # updater (update/, ui/dialogs/update.py, options "Updates")
-    'Beim Start nach neuen Versionen suchen (höchstens einmal am Tag)': 'Look for new versions at start (at most once a day)',
+    'Beim Start nach neuen Versionen suchen': 'Look for new versions at start',
     'Das Update ließ sich nicht laden. Später noch einmal versuchen.': 'The update could not be downloaded. Try again later.',
     'Das Update ließ sich nicht öffnen.': 'The update could not be opened.',
     'Das Update wird eingespielt, sobald PsyTags beendet wird.': 'The update will be installed as soon as PsyTags quits.',

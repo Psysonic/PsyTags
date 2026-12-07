@@ -542,7 +542,6 @@
   "{1} files, but every edition has more tracks ({2}). Is a file missing?": "{1} файла, но всяко издание има повече тракове ({2}). Липсва ли файл?",
   "{1} files, but every edition has fewer tracks ({2}). Are there extra files in the folder?": "{1} файла, но всяко издание има по-малко тракове ({2}). Има ли излишни файлове в папката?",
   "{1} files fit no edition ({2} tracks)": "{1} файла не пасват на нито едно издание ({2} трака)",
-  "Look for new versions at start (at most once a day)": "Търсене на нови версии при стартиране (най-много веднъж на ден)",
   "The update could not be downloaded. Try again later.": "Актуализацията не можа да се изтегли. Опитайте отново по-късно.",
   "The update could not be opened.": "Актуализацията не можа да се отвори.",
   "The update will be installed as soon as PsyTags quits.": "Актуализацията ще се инсталира веднага след затварянето на PsyTags.",
@@ -612,5 +611,6 @@
   "Choose…": "Избор…",
   "Choose the target folder": "Изберете целевата папка",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Без отметка албумът остава до старата папка. Папката се запомня.",
-  "The target folder is missing.": "Липсва целева папка."
+  "The target folder is missing.": "Липсва целева папка.",
+  "Look for new versions at start": "Търсене на нови версии при стартиране"
 }

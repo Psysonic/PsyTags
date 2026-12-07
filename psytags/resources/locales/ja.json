@@ -524,7 +524,6 @@
   "{1} files, but every edition has more tracks ({2}). Is a file missing?": "ファイルは {1} 個ですが、どのエディションもトラック数が多くなっています（{2}）。ファイルが足りないのでは？",
   "{1} files, but every edition has fewer tracks ({2}). Are there extra files in the folder?": "ファイルは {1} 個ですが、どのエディションもトラック数が少なくなっています（{2}）。フォルダーに余分なファイルがありませんか？",
   "{1} files fit no edition ({2} tracks)": "{1} 個のファイルはどのエディションにも合いません（{2} トラック）",
-  "Look for new versions at start (at most once a day)": "起動時に新しいバージョンを確認する（1日に1回まで）",
   "The update could not be downloaded. Try again later.": "アップデートをダウンロードできませんでした。後でもう一度お試しください。",
   "The update could not be opened.": "アップデートを開けませんでした。",
   "The update will be installed as soon as PsyTags quits.": "PsyTags の終了後すぐにアップデートがインストールされます。",
@@ -594,5 +593,6 @@
   "Choose…": "選択…",
   "Choose the target folder": "移動先フォルダーを選択",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "チェックがなければ、アルバムは元のフォルダーの隣に置かれます。フォルダーは記憶されます。",
-  "The target folder is missing.": "移動先フォルダーがありません。"
+  "The target folder is missing.": "移動先フォルダーがありません。",
+  "Look for new versions at start": "起動時に新しいバージョンを確認する"
 }

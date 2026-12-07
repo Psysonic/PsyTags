@@ -204,7 +204,7 @@ class StartTests(Base):
         with mock.patch.object(app.sys, "frozen", True, create=True):
             self.assertTrue(app._update_due())
             schedule.mark_checked()
-            self.assertFalse(app._update_due())               # once a day
+            self.assertTrue(app._update_due())                # every start, not once a day
 
     def test_switched_off_never_asks(self):
         from psytags import app

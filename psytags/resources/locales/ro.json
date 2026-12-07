@@ -552,7 +552,6 @@
   "{1} files, but every edition has more tracks ({2}). Is a file missing?": "{1} fișiere, dar fiecare ediție are mai multe piese ({2}). Lipsește un fișier?",
   "{1} files, but every edition has fewer tracks ({2}). Are there extra files in the folder?": "{1} fișiere, dar fiecare ediție are mai puține piese ({2}). Sunt fișiere în plus în dosar?",
   "{1} files fit no edition ({2} tracks)": "{1} fișiere nu se potrivesc cu nicio ediție ({2} piese)",
-  "Look for new versions at start (at most once a day)": "Caută versiuni noi la pornire (cel mult o dată pe zi)",
   "The update could not be downloaded. Try again later.": "Actualizarea nu a putut fi descărcată. Încercați din nou mai târziu.",
   "The update could not be opened.": "Actualizarea nu a putut fi deschisă.",
   "The update will be installed as soon as PsyTags quits.": "Actualizarea va fi instalată imediat ce PsyTags se închide.",
@@ -622,5 +621,6 @@
   "Choose…": "Alege…",
   "Choose the target folder": "Alegeți dosarul țintă",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Fără bifă, albumul rămâne lângă dosarul vechi. Dosarul este reținut.",
-  "The target folder is missing.": "Lipsește dosarul țintă."
+  "The target folder is missing.": "Lipsește dosarul țintă.",
+  "Look for new versions at start": "Caută versiuni noi la pornire"
 }
