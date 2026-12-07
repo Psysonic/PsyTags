@@ -4,6 +4,20 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-07
+
+### Added
+
+- Rename can save the cover as an image file: tick "Save the cover as an image file in the album folder (cover.jpg)" and every renamed album folder gets its front cover as cover.jpg (cover.png for PNG covers). An image file the folder already has stays. Requested by Lincoln on Discord.
+- Covers can be picked by hand on COV (covers.musichoarders.xyz), which searches many shops and streaming services at once: "Pick a cover on COV …" in the cover menus opens the search in the browser, and the cover you click goes straight into the album. Never part of the automatic run.
+
+### Changed
+
+- Version 1.5.0 instead of 1.4.2, because this release adds features.
+- The README lists COV under the services.
+- The rename dialog works like the naming in PsyAudio: "+ Building block" opens the values, separators and "New folder", the blocks look as in PsyAudio and can also be moved with Alt+arrow keys and removed with Delete, "Saved as" shows the whole path with the file name highlighted, the options sit in one card, and the main button says how many files it renames.
+- Choosing a target folder starts next to the albums instead of in the program folder.
+
 ## [1.4.1] - 2026-12-07
 
 ### Changed

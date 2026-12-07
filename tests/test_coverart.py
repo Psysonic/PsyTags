@@ -180,7 +180,8 @@ class WindowTests(unittest.TestCase):
     def test_the_cover_menu_names_the_cover_art_archive(self):
         win = self._win()
         win.view.selected_tracks.return_value = [Track()]
-        self.assertEqual(MainWindow._cover_fetch_entries(win), [("fetch_mb", "Cover von Cover Art Archive laden")])
+        self.assertEqual(MainWindow._cover_fetch_entries(win), [("fetch_mb", "Cover von Cover Art Archive laden"),
+                                                        ("", ""), ("cov", "Cover auf COV wählen …")])
 
     def test_the_cover_menu_is_empty_without_a_selection(self):
         win = self._win()

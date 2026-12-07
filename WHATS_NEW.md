@@ -4,6 +4,23 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-07
+
+PsyTags now finds covers on many shops at once, and renaming can leave the cover next to the files.
+
+### Pick covers on COV
+
+COV searches many shops and streaming services at once and shows the size of every cover. Choose "Pick a cover on COV …" in the cover menu: the browser opens with the search already running, and the cover you click goes straight into the album. With several albums selected, one comes after the other, and a cover below your minimum size is refused so you can pick another.
+
+### Cover as an image file
+
+Rename can also save the front cover as cover.jpg in every album folder. Tick "Save the cover as an image file in the album folder (cover.jpg)". An image file the folder already has stays.
+
+### Improvements
+
+- The rename dialog is clearer: building blocks you add, drag and remove, and "Saved as" shows where every file ends up.
+- Choosing a target folder starts next to your albums.
+
 ## [1.4.1] - 2026-12-07
 
 A small update that makes updating smoother.

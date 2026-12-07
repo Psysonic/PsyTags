@@ -987,6 +987,13 @@ class MainWindow(QMainWindow):
         if failed:
             QMessageBox.warning(self, tr("Fehler"), tr("Diese Ordner konnten nicht entfernt werden:\n{1}", "\n".join(failed)))
 
+    def _write_cover_files(self, tracks: list[Track]) -> None:
+        """The cover as cover.jpg in every album folder that has no image file yet."""
+        from .. import coverfile
+        written = coverfile.write_album_covers(tracks)
+        if written:
+            self.message(tr("{1} Cover als Bilddatei abgelegt", len(written)), 8000)
+
     # ------------------------------------------------------------------ actions
     # ------------------------------------------------------------------ tag sources
     def _fill_sources_menu(self):
@@ -1035,7 +1042,7 @@ class MainWindow(QMainWindow):
         out = [("fetch_mb", tr("Cover von {1} laden", coverart.NAME))]
         out += [(f"provider:{s.name}", tr("Cover von {1} laden", s.name))
                 for s in self._cover_sources() if hasattr(s, "name")]
-        return out
+        return out + [("", ""), ("cov", tr("Cover auf COV wählen …"))]
 
     def cover_step_choices(self) -> list[tuple[str, str]]:
         """(key, text) for the source field of the Cover step: all in their order, or one."""
@@ -1228,6 +1235,80 @@ class MainWindow(QMainWindow):
         else:
             self.message(tr("Cover geladen: {1}", len(results)), 6000)
 
+    def fetch_cov_covers(self, tracks=None) -> None:
+        """Covers picked by hand on COV, one album after the other. Never part of an automatic
+        run: COV only allows a cover the user clicks."""
+        from ..websources import albumauto
+        tracks = self.view.selected_tracks() if tracks is None else tracks
+        if not tracks:
+            return
+        albums = albumauto.group_albums(tracks)
+        taken = []
+        with self._undo_group(tr("Cover holen")):
+            for i, album in enumerate(albums):
+                result = self._pick_on_cov(album, i, len(albums))
+                if result is None:
+                    break
+                taken.append(result)
+        if len(albums) > 1:
+            self.message(tr("Cover von COV: {1} von {2} Alben", len(taken), len(albums)), 6000)
+        elif not taken:
+            self.message(tr("Abgebrochen"), 4000)
+
+    def _pick_on_cov(self, album, index: int, total: int) -> str | None:
+        """Open COV for one album and take the cover the user clicks there. Returns what was
+        taken (for the message), None if the user canceled or closed the tab."""
+        import html
+        import queue
+        from PySide6.QtCore import QEventLoop
+        from PySide6.QtGui import QImage
+        from ..websources import cov
+        first = lambda name: (album[0].get(name) or [""])[0]
+        title, artist = first("ALBUM"), first("ALBUMARTIST") or first("ARTIST")
+        bridge = cov.Bridge()
+        port = bridge.start()
+        dlg = _StayingProgress(tr("Cover auf COV wählen"), 1, self)
+        dlg.setWindowTitle("PsyTags")
+        dlg.bar.setRange(0, 0)                  # waiting for the user, nothing to count
+        if total > 1:
+            dlg.count_label.setText(tr("{1} von {2}", index + 1, total))
+        else:
+            dlg.count_label.hide()
+        dlg.hint_label.setTextFormat(Qt.TextFormat.RichText)
+        dlg.hint_label.setOpenExternalLinks(True)
+        site = f'<a href="{cov.SITE}">{cov.SITE.split("//")[1]}</a>'
+        dlg.set_hint(html.escape(tr("Der Browser zeigt die Treffer für „{1}“ von {2}. "
+                                    "Ein Klick auf ein Cover übernimmt es.", title, artist))
+                     + "<br>" + tr("Cover-Suche von COV · {1}", site))
+        QDesktopServices.openUrl(QUrl(cov.site_url(
+            artist, title, port, tr("PsyTags: Ein Klick auf ein Cover übernimmt es für „{1}“", title))))
+        smallest = self._cover_min_size()
+        try:
+            while not dlg.stop.is_set() and not bridge.tab_closed():
+                QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
+                try:
+                    pick = bridge.picks.get(timeout=0.03)
+                except queue.Empty:
+                    continue
+                image = QImage.fromData(pick.data)
+                if image.isNull():
+                    pick.reply(tr("Kein lesbares Bild"))
+                    continue
+                if image.width() < smallest or image.height() < smallest:
+                    pick.reply(tr("Cover zu klein ({1}x{2}, mindestens {3})",
+                                  image.width(), image.height(), smallest))
+                    continue
+                reason = _store_front_cover(self, album, pick.data, cov.NAME, ask=False)
+                pick.reply(reason or None)
+                if not reason:
+                    where = f"{cov.NAME} ({pick.source})" if pick.source else cov.NAME
+                    self.message(tr("Cover von {1}: {2}x{3}", where, image.width(), image.height()), 6000)
+                    return where
+            return None
+        finally:
+            dlg.finish()
+            bridge.stop()
+
     def fetch_cover_from_source(self, tracks, manual: bool = False,
                                 interactive: bool = True) -> str | None:
         """Cover-only fetch from MusicBrainz; replaces the front cover.
@@ -1314,6 +1395,9 @@ class MainWindow(QMainWindow):
         m.addAction(tr("Alle Quellen der Reihe nach"), lambda: self.fetch_covers()).setEnabled(bool(self.view.selected_tracks()))
         m.addSeparator()
         for cmd, text in self._cover_fetch_entries():
+            if not cmd:
+                m.addSeparator()
+                continue
             m.addAction(text, lambda _=False, cmd=cmd: self._cover_command(cmd))
 
     def _background(self, label: str, fn):
@@ -1745,10 +1829,14 @@ class MainWindow(QMainWindow):
         if not d.exec():
             return
         tokens, cleanup, base = d.tokens(), d.cleanup() and namescheme.FOLDER in d.tokens(), d.target()
+        cover_file = d.cover_file()
 
         def run() -> None:
-            self._rename([(t, namescheme.target_path(t, tokens, base)) for t in tracks_of()], tr("Umbenennen"),
+            tracks = tracks_of()
+            self._rename([(t, namescheme.target_path(t, tokens, base)) for t in tracks], tr("Umbenennen"),
                          remove_old_albums=cleanup)
+            if cover_file:                        # after the clean-up, which would take old images along
+                self._write_cover_files(tracks)
         run()
         self.last_action = run
 
@@ -2043,6 +2131,8 @@ class MainWindow(QMainWindow):
             self.save_tags()
         elif cmd == "fetch_mb":
             self.fetch_covers(source="fetch_mb")        # album by album, like the cover step
+        elif cmd == "cov":
+            self.fetch_cov_covers()
         elif cmd.startswith("provider:"):
             source = next((s for s in self._cover_sources() if getattr(s, "name", "") == cmd[9:]), None)
             if source is not None:

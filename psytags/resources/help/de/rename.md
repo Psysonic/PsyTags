@@ -6,12 +6,14 @@ Im Schritt 6 nimmt **Auswahl** die markierten Dateien und **Alle** die ganze Lis
 
 ## Das Schema bauen
 
-- Ein Klick auf einen Baustein hängt ihn an.
-- Im Schema entfernt ein Klick den Baustein, Ziehen ändert die Reihenfolge.
-- **Neuer Ordner** beginnt einen Unterordner.
+- **+ Baustein** öffnet die Auswahl: unter **Daten** die Werte wie Album oder Titel, unter **Trenner** Zeichen wie `–`, Klammern oder Abstand und **Neuer Ordner**.
+- Ein Klick auf einen Baustein entfernt ihn, Ziehen ändert die Reihenfolge. Mit der Tastatur verschiebt Alt+Pfeiltaste den Baustein, Entf entfernt ihn.
+- **Neuer Ordner** trennt den Ordnernamen vom Dateinamen.
 - **Vorgabe** stellt das mitgelieferte Schema wieder her.
 
-Die Vorschau zeigt an einer Ihrer Dateien, was herauskommt. Fehlt ein Wert, etwa das Jahr, verschwinden auch die Klammern und Trenner darum.
+**So wird gespeichert** zeigt den ganzen Pfad der ersten Datei, der Dateiname ist hervorgehoben.
+
+Fehlt ein Wert, etwa das Jahr, verschwinden auch die Klammern und Trenner darum.
 
 Vorgegeben ist `Albuminterpret - (Jahr) - Album / Track-Disc - Interpret - Titel`.
 
@@ -21,7 +23,11 @@ Ist **Alte Ordner und Reste wie Bilder in den Papierkorb verschieben** eingescha
 
 ## Eigener Zielordner
 
-Mit **Fertige Alben in einen eigenen Ordner verschieben** landen die umbenannten Alben nicht neben den alten Ordnern, sondern im gewählten Ordner, etwa in Ihrer Sammlung. Die Vorschau zeigt den ganzen Pfad. PsyTags merkt sich den Ordner, auch wenn der Haken aus ist. Die alten Ordner räumt **Alte Ordner und Reste …** genauso weg wie sonst.
+Mit **Fertige Alben in einen eigenen Ordner verschieben** landen die umbenannten Alben nicht neben den alten Ordnern, sondern im gewählten Ordner, etwa in Ihrer Sammlung. **So wird gespeichert** zeigt dann den Zielordner. PsyTags merkt sich den Ordner, auch wenn der Haken aus ist. Die alten Ordner räumt **Alte Ordner und Reste …** genauso weg wie sonst.
+
+## Cover als Bilddatei
+
+Mit **Cover als Bilddatei in den Albumordner legen (cover.jpg)** legt PsyTags nach dem Umbenennen das Frontcover aus den Tags als `cover.jpg` (bei PNG-Covern `cover.png`) in jeden Albumordner. Player und Server, die Ordnerbilder lesen, finden es dort. Liegt im Ordner schon ein Bild wie `cover.jpg` oder `folder.jpg`, bleibt es unverändert. Das Cover in den Tags bleibt, wie es ist.
 
 ## Gut zu wissen
 

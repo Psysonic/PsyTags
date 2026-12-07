@@ -1,13 +1,15 @@
-"""Rename: the naming scheme is put together from chips, nothing has to be typed."""
+"""Rename: the naming scheme is put together from building blocks, nothing has to be typed.
+Built like the chip editor and the "Saved as" field of PsyAudio, so the suite reads the same."""
 from __future__ import annotations
 
+import html
 import os
 
-from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QColor
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
-                               QLabel, QLineEdit, QListView, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout,
-                               QWidget)
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
+                               QHBoxLayout, QLabel, QLineEdit, QListView, QListWidget, QListWidgetItem, QPushButton,
+                               QStyle, QStyledItemDelegate, QVBoxLayout, QWidget)
 
 from ... import convert, namescheme
 from ...i18n import tr
@@ -16,10 +18,152 @@ from ..controls import dialog_heading, primary, row_button
 from ..persist import remember
 
 ROLE = Qt.ItemDataRole.UserRole
+CHIP_HEIGHT = 28
+ICON = 14
+
+
+def _kind(token: str) -> str:
+    if token == namescheme.FOLDER:
+        return "dir"
+    return "sep" if token in namescheme.SEPARATORS else "data"
+
+
+def _folder_path(r: QRectF) -> QPainterPath:
+    """The outline of a folder (as the Lucide icon) inside ``r``."""
+    x, y, w, h = r.x(), r.y(), r.width(), r.height()
+    path = QPainterPath()
+    path.moveTo(x, y + h * 0.12)
+    path.lineTo(x + w * 0.38, y + h * 0.12)
+    path.lineTo(x + w * 0.5, y + h * 0.27)
+    path.lineTo(x + w, y + h * 0.27)
+    path.lineTo(x + w, y + h * 0.9)
+    path.lineTo(x, y + h * 0.9)
+    path.closeSubpath()
+    return path
+
+
+def _draw_icon(painter: QPainter, r: QRectF, color: str, which: str) -> None:
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    pen = QPen(QColor(color), 1.3)
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    painter.setPen(pen)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    inner = r.adjusted(1, 1, -1, -1)
+    if which == "folder":
+        painter.drawPath(_folder_path(inner))
+    else:                                                  # plus
+        c = inner.center()
+        half = inner.width() * 0.4
+        painter.drawLine(QPointF(c.x() - half, c.y()), QPointF(c.x() + half, c.y()))
+        painter.drawLine(QPointF(c.x(), c.y() - half), QPointF(c.x(), c.y() + half))
+    painter.restore()
+
+
+def _icon(which: str, color: str) -> QIcon:
+    pixmap = QPixmap(ICON * 2, ICON * 2)
+    pixmap.setDevicePixelRatio(2)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    _draw_icon(painter, QRectF(0, 0, ICON, ICON), color, which)
+    painter.end()
+    return QIcon(pixmap)
+
+
+class _ChipDelegate(QStyledItemDelegate):
+    """Paints a building block like PsyAudio's chips: values plain, separators quiet, the new
+    folder in the accent with a folder icon."""
+
+    def sizeHint(self, option, index) -> QSize:
+        token = index.data(ROLE)
+        width = option.fontMetrics.horizontalAdvance(index.data()) + 20
+        if _kind(token) == "dir":
+            width += ICON + 6
+        if _kind(token) == "sep":
+            width = max(width - 4, CHIP_HEIGHT)
+        return QSize(width, CHIP_HEIGHT)
+
+    def paint(self, painter, option, index) -> None:
+        kind = _kind(index.data(ROLE))
+        hover = bool(option.state & QStyle.StateFlag.State_MouseOver)
+        focus = bool(option.state & QStyle.StateFlag.State_HasFocus)
+        background, border, ink = theme.BUTTON, theme.BORDER, theme.TEXT
+        if kind == "sep":
+            ink = theme.SECONDARY
+        if kind == "dir":
+            background, border, ink = theme.SELECTION, theme.ACCENT, theme.ACCENT_INK
+        elif hover:
+            background = theme.HOVER
+        if focus and option.widget is not None and option.widget.hasFocus():
+            border = theme.ACCENT
+        r = QRectF(option.rect).adjusted(0.5, 0.5, -0.5, -0.5)
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor(border), 1))
+        painter.setBrush(QColor(background))
+        painter.drawRoundedRect(r, 6, 6)
+        text = r.adjusted(10, 0, -10, 0)
+        if kind == "dir":
+            _draw_icon(painter, QRectF(text.x(), r.center().y() - ICON / 2, ICON, ICON), ink, "folder")
+            text.setLeft(text.left() + ICON + 6)
+        painter.setPen(QColor(ink))
+        painter.setFont(option.font)
+        align = Qt.AlignmentFlag.AlignCenter if kind == "sep" else Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft
+        painter.drawText(r if kind == "sep" else text, align, index.data())
+        painter.restore()
+
+
+class _ChipList(QListWidget):
+    """The building blocks; Alt+arrow keys move the focused one, Delete removes it."""
+    remove_requested = Signal(QListWidgetItem)
+
+    def keyPressEvent(self, event) -> None:
+        row = self.currentRow()
+        alt = event.modifiers() & Qt.KeyboardModifier.AltModifier
+        if alt and event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right) and row >= 0:
+            to = row - 1 if event.key() == Qt.Key.Key_Left else row + 1
+            if 0 <= to < self.count():
+                item = self.takeItem(row)
+                self.insertItem(to, item)
+                self.setCurrentRow(to)
+            return
+        if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and row >= 0:
+            self.remove_requested.emit(self.item(row))
+            return
+        super().keyPressEvent(event)
+
+    def fit(self) -> None:
+        """As high as its rows of blocks, at least one row."""
+        self.doItemsLayout()
+        bottom = max((self.visualItemRect(self.item(i)).bottom() for i in range(self.count())), default=0)
+        self.setFixedHeight(max(bottom, CHIP_HEIGHT) + 2 * self.spacing() + 2)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            QTimer.singleShot(0, self.fit)
+
+
+class _FlowRow(QWidget):
+    """Buttons in rows of ``per_line``."""
+
+    def __init__(self, buttons: list[QPushButton], per_line: int):
+        super().__init__()
+        column = QVBoxLayout(self)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(6)
+        for start in range(0, len(buttons), per_line):
+            line = QHBoxLayout()
+            line.setSpacing(6)
+            for b in buttons[start:start + per_line]:
+                line.addWidget(b)
+            line.addStretch(1)
+            column.addLayout(line)
 
 
 class SchemeEditor(QWidget):
-    """The chips of the naming scheme with a preview on the first of ``tracks``."""
+    """The building blocks of the naming scheme and what the first of ``tracks`` is saved as."""
     usable = Signal(bool)
 
     def __init__(self, tracks: list, parent=None):
@@ -27,40 +171,131 @@ class SchemeEditor(QWidget):
         self.tracks = tracks
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(10)
+        lay.setSpacing(14)
+        lay.addWidget(self._blocks_part())
+        lay.addWidget(self._saved_part())
+        lay.addWidget(self._options_part())
+        self.fill(namescheme.load())
 
-        lay.addWidget(QLabel(tr("Zum Anfügen anklicken:")))
-        lay.addLayout(self._palette(list(namescheme.DATA)))
-        lay.addLayout(self._palette(list(namescheme.SEPARATORS) + [namescheme.FOLDER]))
+    # ------------------------------------------------------------------ parts
+    def _blocks_part(self) -> QWidget:
+        part = QWidget()
+        column = QVBoxLayout(part)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(7)
+        label = QLabel(tr("Bausteine"))
+        label.setObjectName("FieldLabel")
+        column.addWidget(label)
 
-        lay.addWidget(QLabel(tr("So wird benannt (anklicken entfernt, ziehen sortiert):")))
-        self.chips = QListWidget()
+        self.chips = _ChipList()
         self.chips.setObjectName("SchemeChips")
+        self.chips.setAccessibleName(tr("Bausteine"))
+        self.chips.setItemDelegate(_ChipDelegate(self.chips))
+        self.chips.setMouseTracking(True)
         self.chips.setFlow(QListView.Flow.LeftToRight)
         self.chips.setWrapping(True)
         self.chips.setResizeMode(QListView.ResizeMode.Adjust)
-        self.chips.setSpacing(2)
-        self.chips.setFixedHeight(92)
+        self.chips.setSpacing(3)
+        self.chips.setFixedHeight(2 * (CHIP_HEIGHT + 6) + 2)
+        self.chips.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.chips.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
         self.chips.setDefaultDropAction(Qt.DropAction.MoveAction)
         self.chips.itemClicked.connect(self.remove)
+        self.chips.remove_requested.connect(self.remove)
         model = self.chips.model()
         model.rowsInserted.connect(self._changed)
         model.rowsRemoved.connect(self._changed)
         model.rowsMoved.connect(self._changed)
-        lay.addWidget(self.chips)
+        label.setBuddy(self.chips)
+        column.addWidget(self.chips)
 
+        self.add_button = QPushButton(tr("Baustein"))
+        self.add_button.setObjectName("AddChip")
+        self.add_button.setIcon(_icon("plus", theme.SECONDARY))
+        self.add_button.setCheckable(True)
+        self.add_button.setAutoDefault(False)
+        self.add_button.toggled.connect(self._toggle_pick)
+        line = QHBoxLayout()
+        line.addWidget(self.add_button)
+        line.addStretch(1)
+        column.addLayout(line)
+        column.addWidget(self._pick_part())
+
+        hint = QLabel(tr("Ziehen sortiert, Klick entfernt. „Neuer Ordner“ trennt den Ordnernamen vom Dateinamen."))
+        hint.setObjectName("SmallPrint")
+        hint.setWordWrap(True)
+        column.addWidget(hint)
+        return part
+
+    def _pick_part(self) -> QFrame:
+        self.pick = QFrame()
+        self.pick.setObjectName("ChipPick")
+        column = QVBoxLayout(self.pick)
+        column.setContentsMargins(12, 12, 12, 12)
+        column.setSpacing(6)
+        data = QLabel(tr("Daten"))
+        data.setObjectName("FieldLabel")
+        column.addWidget(data)
+        column.addWidget(_FlowRow([self._chip_button(t) for t in namescheme.DATA], 7))
+        signs = QLabel(tr("Trenner"))
+        signs.setObjectName("FieldLabel")
+        column.addWidget(signs)
+        column.addWidget(_FlowRow([self._chip_button(t) for t in namescheme.SEPARATORS]
+                                  + [self._chip_button(namescheme.FOLDER)], 10))
+        self.pick.setVisible(False)
+        return self.pick
+
+    def _chip_button(self, token: str) -> QPushButton:
+        b = QPushButton(namescheme.label(token))
+        b.setObjectName({"dir": "DirChip", "sep": "SepChip"}.get(_kind(token), "Chip"))
+        if _kind(token) == "dir":
+            b.setIcon(_icon("folder", theme.ACCENT_INK))
+        b.setAutoDefault(False)
+        b.clicked.connect(lambda _=False, t=token: self.add(t))
+        return b
+
+    def _toggle_pick(self, on: bool) -> None:
+        self.pick.setVisible(on)
+        self.add_button.setIcon(_icon("plus", theme.ACCENT_INK if on else theme.SECONDARY))
+
+    def _saved_part(self) -> QWidget:
+        part = QWidget()
+        column = QVBoxLayout(part)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(7)
+        label = QLabel(tr("So wird gespeichert"))
+        label.setObjectName("FieldLabel")
+        column.addWidget(label)
         self.preview = QLabel()
+        self.preview.setObjectName("SavedPath")
         self.preview.setWordWrap(True)
+        self.preview.setTextFormat(Qt.TextFormat.RichText)
         self.preview.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.preview.setMinimumHeight(self.fontMetrics().height() * 3)
-        lay.addWidget(self.preview)
+        self.preview.ensurePolished()                  # the mono font of the style sheet
+        # a wrapped label claims one line in the minimum size; two keep the rest from being squeezed
+        self.preview.setMinimumHeight(self.preview.fontMetrics().lineSpacing() * 2 + 22)
+        label.setBuddy(self.preview)
+        column.addWidget(self.preview)
+        return part
 
+    def _options_part(self) -> QFrame:
+        card = QFrame()
+        card.setObjectName("OptionsCard")
+        outer = QVBoxLayout(card)
+        outer.setContentsMargins(14, 12, 14, 12)
+        body = QWidget()                     # the card's own children lose their background, the boxes need theirs
+        outer.addWidget(body)
+        column = QVBoxLayout(body)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(8)
+        column.addWidget(self._target_part())
+        self.cover_box = QCheckBox(tr("Cover als Bilddatei in den Albumordner legen (cover.jpg)"))
+        self.cover_box.setChecked(namescheme.cover_file_enabled())
+        column.addWidget(self.cover_box)
         self.cleanup_box = QCheckBox(tr("Alte Ordner und Reste wie Bilder in den Papierkorb verschieben"))
         self.cleanup_box.setChecked(namescheme.cleanup_enabled())
-        lay.addWidget(self.cleanup_box)
-        lay.addWidget(self._target_part())
-        self.fill(namescheme.load())
+        column.addWidget(self.cleanup_box)
+        return card
 
     def _target_part(self) -> QWidget:
         """Optional: finished albums go to a folder of their own instead of next to the old one."""
@@ -73,7 +308,7 @@ class SchemeEditor(QWidget):
         column.addWidget(self.target_box)
         self.target_row = QWidget()
         rows = QVBoxLayout(self.target_row)
-        rows.setContentsMargins(26, 0, 0, 0)            # under the text of the box
+        rows.setContentsMargins(26, 0, 0, 4)            # under the text of the box
         rows.setSpacing(4)
         line = QHBoxLayout()
         self.target_edit = QLineEdit(namescheme.saved_target_folder())
@@ -96,14 +331,25 @@ class SchemeEditor(QWidget):
         self.target_edit.textChanged.connect(self._changed)
         return part
 
+    # ------------------------------------------------------------------ target folder
     def _target_toggled(self, on: bool) -> None:
         self.target_row.setVisible(on)
         if on:
             self.target_edit.setFocus()
         self._changed()
 
+    def start_folder(self) -> str:
+        """Where choosing a target folder starts: the folder typed in, else the one the albums
+        are in, else the home folder."""
+        typed = self.target_edit.text().strip()
+        if typed:
+            return typed
+        if self.tracks and getattr(self.tracks[0], "folder", ""):
+            return os.path.dirname(convert.album_home(self.tracks[0].folder))
+        return os.path.expanduser("~")
+
     def _choose_target(self) -> None:
-        folder = QFileDialog.getExistingDirectory(self, tr("Zielordner wählen"), self.target_edit.text().strip())
+        folder = QFileDialog.getExistingDirectory(self, tr("Zielordner wählen"), self.start_folder())
         if folder:
             self.target_edit.setText(os.path.normpath(folder))
 
@@ -111,23 +357,12 @@ class SchemeEditor(QWidget):
         """The chosen target folder; empty when the box is off or no folder is given."""
         return self.target_edit.text().strip() if self.target_box.isChecked() else ""
 
-    def _palette(self, tokens: list[str]) -> QHBoxLayout:
-        row = QHBoxLayout()
-        row.setSpacing(6)
-        for token in tokens:
-            b = QPushButton(namescheme.label(token))
-            b.setObjectName("ChipButton")
-            b.setAutoDefault(False)
-            b.clicked.connect(lambda _=False, t=token: self.add(t))
-            row.addWidget(b)
-        row.addStretch(1)
-        return row
-
+    # ------------------------------------------------------------------ chips
     def add(self, token: str) -> None:
         item = QListWidgetItem(namescheme.label(token))
         item.setData(ROLE, token)
-        if token == namescheme.FOLDER:
-            item.setForeground(QColor(theme.ACCENT_INK))
+        item.setData(Qt.ItemDataRole.AccessibleTextRole, tr("{1} entfernen", namescheme.label(token)))
+        item.setToolTip(tr("{1} entfernen", namescheme.label(token)))
         self.chips.addItem(item)
 
     def fill(self, tokens: list[str]) -> None:
@@ -148,21 +383,33 @@ class SchemeEditor(QWidget):
     def cleanup(self) -> bool:
         return self.cleanup_box.isChecked()
 
+    def cover_file(self) -> bool:
+        return self.cover_box.isChecked()
+
+    # ------------------------------------------------------------------ result
     def update_preview(self) -> None:
+        self.chips.fit()
         t = self.tracks[0] if self.tracks else None
-        target = namescheme.target_path(t, self.tokens(), self.target()) if t is not None else ""
         named = t is not None and bool(namescheme.segments(t, self.tokens()))
         missing = self.target_box.isChecked() and not self.target()
         self.usable.emit(named and not missing)
         if named and not missing:
-            self.preview.setText(f"{t.filename}\n→ {convert.display_path(target, t)}")
+            self.preview.setText(_saved_as(namescheme.target_path(t, self.tokens(), self.target())))
         else:
-            self.preview.setText(tr("Zielordner fehlt.") if named else tr("Noch kein Name."))
+            self.preview.setText(html.escape(tr("Zielordner fehlt.") if named else tr("Noch kein Name.")))
 
     def save(self) -> None:
         namescheme.save(self.tokens())
         namescheme.set_cleanup(self.cleanup())
+        namescheme.set_cover_file(self.cover_file())
         namescheme.set_target(self.target_box.isChecked(), self.target_edit.text())
+
+
+def _saved_as(path: str) -> str:
+    """The whole path, the file name in the accent (PsyAudio's "Saved as")."""
+    folder, name = os.path.split(path)
+    return (f"{html.escape(folder + os.sep)}<span style=\"color:{theme.ACCENT_INK}\">"
+            f"{html.escape(name)}</span>")
 
 
 class RenameDialog(QDialog):
@@ -171,7 +418,7 @@ class RenameDialog(QDialog):
         self.setWindowTitle(tr("Umbenennen"))
         self.setMinimumWidth(660)
         lay = QVBoxLayout(self)
-        lay.setSpacing(10)
+        lay.setSpacing(14)
         box, _title, _subtitle = dialog_heading(tr("Umbenennen"), tr("{1} Dateien", len(tracks)))
         lay.addWidget(box)
         self.scheme = SchemeEditor(tracks)
@@ -184,7 +431,9 @@ class RenameDialog(QDialog):
         row.addWidget(reset)
         row.addStretch(1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Umbenennen"))
+        count = len(tracks)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(
+            tr("1 Datei umbenennen") if count == 1 else tr("{1} Dateien umbenennen", count))
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Abbrechen"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -202,6 +451,9 @@ class RenameDialog(QDialog):
 
     def cleanup(self) -> bool:
         return self.scheme.cleanup()
+
+    def cover_file(self) -> bool:
+        return self.scheme.cover_file()
 
     def accept(self) -> None:
         self.scheme.save()

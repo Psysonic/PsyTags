@@ -54,6 +54,17 @@ class CoverEntryTests(Base):
         entries["Cover von Example laden"].trigger()
         win._cover_command.assert_called_once_with("provider:Example")
 
+    def test_cov_stands_apart_after_a_separator(self):
+        win = self._window()
+        win._cover_fetch_entries.return_value += [("", ""), ("cov", "Cover auf COV wählen …")]
+        menu = self._menu()
+        MainWindow._add_cover_entries(win, menu)
+        actions = menu.actions()
+        self.assertTrue(actions[-2].isSeparator())
+        self.assertEqual(actions[-1].text(), "Cover auf COV wählen …")
+        actions[-1].trigger()
+        win._cover_command.assert_called_once_with("cov")
+
     def test_all_sources_runs_the_cover_step(self):
         win = self._window()
         self._entries(win)["Alle Quellen der Reihe nach"].trigger()
