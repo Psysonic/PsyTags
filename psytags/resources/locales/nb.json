@@ -542,7 +542,6 @@
   "{1} files, but every edition has more tracks ({2}). Is a file missing?": "{1} filer, men hver utgave har flere spor ({2}). Mangler det en fil?",
   "{1} files, but every edition has fewer tracks ({2}). Are there extra files in the folder?": "{1} filer, men hver utgave har færre spor ({2}). Ligger det ekstra filer i mappen?",
   "{1} files fit no edition ({2} tracks)": "{1} filer passer ikke til noen utgave ({2} spor)",
-  "Look for new versions at start (at most once a day)": "Se etter nye versjoner ved oppstart (høyst én gang om dagen)",
   "The update could not be downloaded. Try again later.": "Oppdateringen kunne ikke lastes ned. Prøv igjen senere.",
   "The update could not be opened.": "Oppdateringen kunne ikke åpnes.",
   "The update will be installed as soon as PsyTags quits.": "Oppdateringen installeres så snart PsyTags avsluttes.",
@@ -612,5 +611,6 @@
   "Choose…": "Velg…",
   "Choose the target folder": "Velg målmappen",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Uten haken blir albumet liggende ved siden av den gamle mappen. Mappen huskes.",
-  "The target folder is missing.": "Målmappen mangler."
+  "The target folder is missing.": "Målmappen mangler.",
+  "Look for new versions at start": "Se etter nye versjoner ved oppstart"
 }

@@ -162,12 +162,6 @@ class ScheduleTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def test_at_most_once_a_day(self):
-        self.assertTrue(schedule.due(0, 1000))
-        self.assertFalse(schedule.due(1000, 1000 + schedule.DAY - 1))
-        self.assertTrue(schedule.due(1000, 1000 + schedule.DAY))
-        self.assertTrue(schedule.due(5000, 1000))          # clock set back
-
     def test_last_check_is_kept(self):
         self.assertEqual(schedule.last_check(), 0)
         schedule.mark_checked(1234.5)

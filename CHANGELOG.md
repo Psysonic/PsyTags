@@ -4,6 +4,17 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-07
+
+### Changed
+
+- PsyTags looks for a new version at every start instead of at most once a day, so an update shows up right away.
+
+### Fixed
+
+- Dropping files from a folder behind a junction (such as a moved Music folder) works again when PsyTags was started by the setup: the setup no longer passes on Inno Setup's RedirectionGuard.
+- Starting PsyTags while the setup is still copying files no longer ends in a technical error: PsyTags quietly does not start, and after an update the setup starts it itself.
+
 ## [1.4.0] - 2026-12-06
 
 ### Added

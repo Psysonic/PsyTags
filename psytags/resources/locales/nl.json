@@ -542,7 +542,6 @@
   "{1} files, but every edition has more tracks ({2}). Is a file missing?": "{1} bestanden, maar elke uitgave heeft meer tracks ({2}). Ontbreekt er een bestand?",
   "{1} files, but every edition has fewer tracks ({2}). Are there extra files in the folder?": "{1} bestanden, maar elke uitgave heeft minder tracks ({2}). Staan er extra bestanden in de map?",
   "{1} files fit no edition ({2} tracks)": "{1} bestanden passen bij geen enkele uitgave ({2} tracks)",
-  "Look for new versions at start (at most once a day)": "Bij het starten naar nieuwe versies zoeken (hooguit één keer per dag)",
   "The update could not be downloaded. Try again later.": "De update kon niet worden gedownload. Probeer het later opnieuw.",
   "The update could not be opened.": "De update kon niet worden geopend.",
   "The update will be installed as soon as PsyTags quits.": "De update wordt geïnstalleerd zodra PsyTags is afgesloten.",
@@ -612,5 +611,6 @@
   "Choose…": "Kiezen…",
   "Choose the target folder": "Kies de doelmap",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Zonder vinkje blijft het album naast de oude map. De map wordt onthouden.",
-  "The target folder is missing.": "De doelmap ontbreekt."
+  "The target folder is missing.": "De doelmap ontbreekt.",
+  "Look for new versions at start": "Bij het starten naar nieuwe versies zoeken"
 }

@@ -524,7 +524,6 @@
   "{1} files, but every edition has more tracks ({2}). Is a file missing?": "{1} fájl, de minden kiadásban több szám van ({2}). Hiányzik egy fájl?",
   "{1} files, but every edition has fewer tracks ({2}). Are there extra files in the folder?": "{1} fájl, de minden kiadásban kevesebb szám van ({2}). Vannak felesleges fájlok a mappában?",
   "{1} files fit no edition ({2} tracks)": "{1} fájl egyik kiadáshoz sem illik ({2} szám)",
-  "Look for new versions at start (at most once a day)": "Új verziók keresése indításkor (legfeljebb naponta egyszer)",
   "The update could not be downloaded. Try again later.": "A frissítést nem sikerült letölteni. Próbálja újra később.",
   "The update could not be opened.": "A frissítést nem sikerült megnyitni.",
   "The update will be installed as soon as PsyTags quits.": "A frissítés a PsyTags bezárása után azonnal települ.",
@@ -594,5 +593,6 @@
   "Choose…": "Kiválasztás…",
   "Choose the target folder": "Célmappa kiválasztása",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Pipa nélkül az album a régi mappa mellett marad. A mappát megjegyzi.",
-  "The target folder is missing.": "Hiányzik a célmappa."
+  "The target folder is missing.": "Hiányzik a célmappa.",
+  "Look for new versions at start": "Új verziók keresése indításkor"
 }

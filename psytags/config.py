@@ -286,7 +286,7 @@ class Options:
     alt_row_colors: bool = True
     language: str = ""                # empty: the language of the system
     theme: str = "mocha"
-    update_check: bool = True         # ask GitHub at start, at most once a day
+    update_check: bool = True         # ask GitHub at every start
     whatsnew_hint: bool = True        # the chip "New in …" after an update
     extensions: list[str] = field(default_factory=list)
 

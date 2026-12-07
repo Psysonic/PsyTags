@@ -4,6 +4,16 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-07
+
+A small update that makes updating smoother.
+
+### Fixes
+
+- PsyTags looks for a new version at every start, so an update shows up right away.
+- Files from a moved Music folder can be dropped in again after the setup started PsyTags.
+- Starting PsyTags while an update is still installing no longer shows an error.
+
 ## [1.4.0] - 2026-12-06
 
 PsyTags now puts finished albums where you want them, and the summary takes you straight to an album.

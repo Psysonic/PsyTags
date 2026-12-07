@@ -41,6 +41,14 @@ SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
+; Held while the setup runs: PsyTags started meanwhile quits quietly (psytags/setupguard.py).
+SetupMutex=PsyTagsSetupRunning,Global\PsyTagsSetupRunning
+; Inno Setup 6.4+ turns on RedirectionGuard, and PsyTags started by the setup inherits it:
+; files from a folder behind a junction (a moved Music folder) then cannot be dropped in.
+; With PrivilegesRequired=lowest it protects nothing.
+#if Ver >= EncodeVer(6, 4, 0)
+RedirectionGuard=no
+#endif
 #ifdef Sign
 ; Signed build (/DSign plus a sign tool named "certum", see the signing guide): Setup,
 ; uninstaller, PsyTags.exe and psytags-cli.exe get the signature. Without /DSign, as in CI, nothing is signed.
