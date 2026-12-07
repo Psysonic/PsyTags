@@ -635,5 +635,13 @@
   "Separators": "Separatori",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Trage pentru a sorta, fă clic pentru a elimina. „Dosar nou” separă numele dosarului de numele fișierului.",
   "Remove {1}": "Elimină {1}",
-  "Saved as": "Salvat ca"
+  "Saved as": "Salvat ca",
+  "Pick a cover on COV …": "Alege coperta pe COV …",
+  "Pick a cover on COV": "Alege coperta pe COV",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "Browserul arată rezultatele pentru „{1}” de {2}. Faceți clic pe o copertă pentru a o prelua.",
+  "Cover search by COV · {1}": "Căutare de coperte COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: faceți clic pe o copertă pentru a o prelua pentru „{1}”",
+  "Not a readable image": "Imagine ilizibilă",
+  "Cover too small ({1}x{2}, at least {3})": "Copertă prea mică ({1}x{2}, cel puțin {3})",
+  "Cover from COV: {1} of {2} albums": "Copertă de la COV: {1} din {2} albume"
 }

@@ -7,6 +7,7 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Added
 
 - Rename can save the cover as an image file: tick "Save the cover as an image file in the album folder (cover.jpg)" and every renamed album folder gets its front cover as cover.jpg (cover.png for PNG covers). An image file the folder already has stays. Requested by Lincoln on Discord.
+- Covers can be picked by hand on COV (covers.musichoarders.xyz), which searches many shops and streaming services at once: "Pick a cover on COV …" in the cover menus opens the search in the browser, and the cover you click goes straight into the album. Never part of the automatic run.
 
 ### Changed
 

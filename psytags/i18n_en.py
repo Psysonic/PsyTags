@@ -569,4 +569,12 @@ EN_MORE: dict[str, str] = {
     'Ziehen sortiert, Klick entfernt. „Neuer Ordner“ trennt den Ordnernamen vom Dateinamen.': 'Drag to sort, click to remove. “New folder” separates the folder name from the file name.',
     '{1} entfernen': 'Remove {1}',
     'So wird gespeichert': 'Saved as',
+    'Cover auf COV wählen …': 'Pick a cover on COV …',
+    'Cover auf COV wählen': 'Pick a cover on COV',
+    'Der Browser zeigt die Treffer für „{1}“ von {2}. Ein Klick auf ein Cover übernimmt es.': 'The browser shows the results for “{1}” by {2}. Click a cover to take it.',
+    'Cover-Suche von COV · {1}': 'Cover search by COV · {1}',
+    'PsyTags: Ein Klick auf ein Cover übernimmt es für „{1}“': 'PsyTags: click a cover to take it for “{1}”',
+    'Kein lesbares Bild': 'Not a readable image',
+    'Cover zu klein ({1}x{2}, mindestens {3})': 'Cover too small ({1}x{2}, at least {3})',
+    'Cover von COV: {1} von {2} Alben': 'Cover from COV: {1} of {2} albums',
 }

@@ -603,5 +603,13 @@
   "Separators": "区切り文字",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "ドラッグで並べ替え、クリックで削除。「新しいフォルダー」でフォルダー名とファイル名を区切ります。",
   "Remove {1}": "{1} を削除",
-  "Saved as": "保存名"
+  "Saved as": "保存名",
+  "Pick a cover on COV …": "COV でカバーを選ぶ …",
+  "Pick a cover on COV": "COV でカバーを選ぶ",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "ブラウザーに {2} の「{1}」の結果が表示されます。カバーをクリックすると取り込みます。",
+  "Cover search by COV · {1}": "COV のカバー検索 · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: カバーをクリックすると「{1}」に取り込みます",
+  "Not a readable image": "画像を読み込めません",
+  "Cover too small ({1}x{2}, at least {3})": "カバーが小さすぎます ({1}x{2}、最小 {3})",
+  "Cover from COV: {1} of {2} albums": "COV のカバー: {2} 枚中 {1} 枚のアルバム"
 }

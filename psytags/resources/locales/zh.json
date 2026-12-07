@@ -603,5 +603,13 @@
   "Separators": "分隔符",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "拖动排序，点击移除。“新文件夹”将文件夹名与文件名分开。",
   "Remove {1}": "移除 {1}",
-  "Saved as": "保存为"
+  "Saved as": "保存为",
+  "Pick a cover on COV …": "在 COV 上选择封面 …",
+  "Pick a cover on COV": "在 COV 上选择封面",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "浏览器显示 {2} 的“{1}”的结果。点击封面即可采用。",
+  "Cover search by COV · {1}": "COV 封面搜索 · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags：点击封面即可用于“{1}”",
+  "Not a readable image": "图像无法读取",
+  "Cover too small ({1}x{2}, at least {3})": "封面太小（{1}x{2}，至少 {3}）",
+  "Cover from COV: {1} of {2} albums": "来自 COV 的封面：{2} 张专辑中的 {1} 张"
 }

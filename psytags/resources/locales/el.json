@@ -624,5 +624,13 @@
   "Separators": "Διαχωριστικά",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Σύρε για ταξινόμηση, κάνε κλικ για αφαίρεση. Το «Νέος φάκελος» χωρίζει το όνομα φακέλου από το όνομα αρχείου.",
   "Remove {1}": "Αφαίρεση {1}",
-  "Saved as": "Αποθηκεύτηκε ως"
+  "Saved as": "Αποθηκεύτηκε ως",
+  "Pick a cover on COV …": "Επιλογή εξωφύλλου στο COV …",
+  "Pick a cover on COV": "Επιλογή εξωφύλλου στο COV",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "Το πρόγραμμα περιήγησης δείχνει τα αποτελέσματα για «{1}» από {2}. Κάντε κλικ σε ένα εξώφυλλο για να το πάρετε.",
+  "Cover search by COV · {1}": "Αναζήτηση εξωφύλλων από το COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: κάντε κλικ σε ένα εξώφυλλο για να το πάρετε για «{1}»",
+  "Not a readable image": "Η εικόνα δεν διαβάζεται",
+  "Cover too small ({1}x{2}, at least {3})": "Το εξώφυλλο είναι πολύ μικρό ({1}x{2}, τουλάχιστον {3})",
+  "Cover from COV: {1} of {2} albums": "Εξώφυλλο από COV: {1} από {2} άλμπουμ"
 }

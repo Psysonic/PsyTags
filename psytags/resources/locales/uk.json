@@ -638,5 +638,13 @@
   "Separators": "Роздільники",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Перетягніть для сортування, натисніть для видалення. «Нова тека» відокремлює назву теки від назви файлу.",
   "Remove {1}": "Видалити {1}",
-  "Saved as": "Збережено як"
+  "Saved as": "Збережено як",
+  "Pick a cover on COV …": "Вибрати обкладинку на COV …",
+  "Pick a cover on COV": "Вибрати обкладинку на COV",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "Браузер показує результати для «{1}» — {2}. Клацніть обкладинку, щоб узяти її.",
+  "Cover search by COV · {1}": "Пошук обкладинок COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: клацніть обкладинку, щоб узяти її для «{1}»",
+  "Not a readable image": "Зображення не читається",
+  "Cover too small ({1}x{2}, at least {3})": "Обкладинка замала ({1}x{2}, щонайменше {3})",
+  "Cover from COV: {1} of {2} albums": "Обкладинка з COV: {1} з {2} альбомів"
 }

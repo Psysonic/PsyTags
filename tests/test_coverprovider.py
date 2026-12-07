@@ -412,7 +412,8 @@ class WindowTests(Guarded):
         win.view.selected_tracks.return_value = ["t"]
         win._cover_sources.return_value = [cp.ARCHIVE, provider()]
         self.assertEqual(MainWindow._cover_fetch_entries(win), [("fetch_mb", "Cover von Cover Art Archive laden"),
-                                                        ("provider:Testquelle", "Cover von Testquelle laden")])
+                                                        ("provider:Testquelle", "Cover von Testquelle laden"),
+                                                        ("", ""), ("cov", "Cover auf COV wählen …")])
 
     def test_the_menu_entry_lets_the_user_pick(self):
         win = mock.MagicMock()

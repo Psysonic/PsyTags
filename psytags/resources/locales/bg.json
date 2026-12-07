@@ -621,5 +621,13 @@
   "Separators": "Разделители",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Плъзнете за подреждане, щракнете за премахване. „Нова папка“ отделя името на папката от името на файла.",
   "Remove {1}": "Премахване на {1}",
-  "Saved as": "Записано като"
+  "Saved as": "Записано като",
+  "Pick a cover on COV …": "Избор на обложка в COV …",
+  "Pick a cover on COV": "Избор на обложка в COV",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "Браузърът показва резултатите за „{1}“ от {2}. Щракнете върху обложка, за да я вземете.",
+  "Cover search by COV · {1}": "Търсене на обложки от COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: щракнете върху обложка, за да я вземете за „{1}“",
+  "Not a readable image": "Изображението не може да се прочете",
+  "Cover too small ({1}x{2}, at least {3})": "Обложката е твърде малка ({1}x{2}, поне {3})",
+  "Cover from COV: {1} of {2} albums": "Обложка от COV: {1} от {2} албума"
 }

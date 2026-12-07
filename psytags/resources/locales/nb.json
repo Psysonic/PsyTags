@@ -621,5 +621,13 @@
   "Separators": "Skilletegn",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Dra for å sortere, klikk for å fjerne. «Ny mappe» skiller mappenavnet fra filnavnet.",
   "Remove {1}": "Fjern {1}",
-  "Saved as": "Lagret som"
+  "Saved as": "Lagret som",
+  "Pick a cover on COV …": "Velg omslag på COV …",
+  "Pick a cover on COV": "Velg omslag på COV",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "Nettleseren viser treffene for «{1}» av {2}. Klikk på et omslag for å ta det.",
+  "Cover search by COV · {1}": "Omslagssøk fra COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: klikk på et omslag for å ta det for «{1}»",
+  "Not a readable image": "Bildet kan ikke leses",
+  "Cover too small ({1}x{2}, at least {3})": "Omslaget er for lite ({1}x{2}, minst {3})",
+  "Cover from COV: {1} of {2} albums": "Omslag fra COV: {1} av {2} album"
 }
