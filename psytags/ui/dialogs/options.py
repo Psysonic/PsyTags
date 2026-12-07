@@ -729,7 +729,7 @@ class OptionsDialog(QDialog):
         self.theme.as_swatches([theme.MOCHA, theme.LATTE])
         area.addWidget(self.theme, 0, Qt.AlignmentFlag.AlignLeft)
         area, _ = self._card(column, "updates", tr("Updates"), tr("Neue Versionen von GitHub"))
-        self.update_check = self._switch(area, tr("Beim Start nach neuen Versionen suchen (höchstens einmal am Tag)"),
+        self.update_check = self._switch(area, tr("Beim Start nach neuen Versionen suchen"),
                                          o.update_check)
         self.whatsnew_hint = self._switch(area, tr("Nach einem Update zeigen, was neu ist"), o.whatsnew_hint)
         row = QHBoxLayout()

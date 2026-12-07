@@ -545,7 +545,6 @@
   "{1} files, but every edition has more tracks ({2}). Is a file missing?": "{1} αρχεία, αλλά κάθε έκδοση έχει περισσότερα κομμάτια ({2}). Λείπει κάποιο αρχείο;",
   "{1} files, but every edition has fewer tracks ({2}). Are there extra files in the folder?": "{1} αρχεία, αλλά κάθε έκδοση έχει λιγότερα κομμάτια ({2}). Υπάρχουν περιττά αρχεία στον φάκελο;",
   "{1} files fit no edition ({2} tracks)": "{1} αρχεία δεν ταιριάζουν σε καμία έκδοση ({2} κομμάτια)",
-  "Look for new versions at start (at most once a day)": "Αναζήτηση νέων εκδόσεων κατά την εκκίνηση (το πολύ μία φορά την ημέρα)",
   "The update could not be downloaded. Try again later.": "Δεν ήταν δυνατή η λήψη της ενημέρωσης. Δοκιμάστε ξανά αργότερα.",
   "The update could not be opened.": "Δεν ήταν δυνατό το άνοιγμα της ενημέρωσης.",
   "The update will be installed as soon as PsyTags quits.": "Η ενημέρωση θα εγκατασταθεί μόλις κλείσει το PsyTags.",
@@ -615,5 +614,6 @@
   "Choose…": "Επιλογή…",
   "Choose the target folder": "Επιλέξτε τον φάκελο προορισμού",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Χωρίς το σημάδι το άλμπουμ μένει δίπλα στον παλιό φάκελο. Ο φάκελος απομνημονεύεται.",
-  "The target folder is missing.": "Λείπει ο φάκελος προορισμού."
+  "The target folder is missing.": "Λείπει ο φάκελος προορισμού.",
+  "Look for new versions at start": "Αναζήτηση νέων εκδόσεων κατά την εκκίνηση"
 }

@@ -11,12 +11,6 @@ LAST_CHECK = "update/last_check"
 SKIPPED = "update/skipped"
 
 
-def due(last_check: float, now: float | None = None) -> bool:
-    """At most once a day; a clock set back counts as due."""
-    now = time.time() if now is None else now
-    return not last_check or now - last_check >= DAY or now < last_check
-
-
 def last_check() -> float:
     try:
         return float(config.settings().value(LAST_CHECK) or 0)

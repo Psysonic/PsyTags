@@ -26,7 +26,7 @@ Behind the Last.fm and Discogs fields, a green check mark shows that the server 
 
 ## Updates
 
-At start PsyTags asks GitHub for a new version, at most once a day; drafts and prereleases do not count. If there is one, a window shows what is new. **Update now** downloads the file, compares it with the checksum GitHub names for the release and then restarts PsyTags; you are asked about unsaved tags first. On Windows the setup installs without a window, on macOS PsyTags replaces itself where it is, an AppImage replaces its file. Packages (deb, rpm) are updated by the package manager; the window shows the way to the release.
+At every start PsyTags asks GitHub for a new version; drafts and prereleases do not count. If there is one, a window shows what is new. **Update now** downloads the file, compares it with the checksum GitHub names for the release and then restarts PsyTags; you are asked about unsaved tags first. On Windows the setup installs without a window, on macOS PsyTags replaces itself where it is, an AppImage replaces its file. Packages (deb, rpm) are updated by the package manager; the window shows the way to the release.
 
 **Skip this version** no longer reports exactly this version, **Later** asks again the next day. Without internet PsyTags stays quiet. Under Options → Program the check at start can be switched off; **Check now** there and **Check for updates…** in the ≡ menu ask at once.
 

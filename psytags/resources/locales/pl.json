@@ -554,7 +554,6 @@
   "{1} files, but every edition has more tracks ({2}). Is a file missing?": "{1} plików, ale każde wydanie ma więcej utworów ({2}). Czy brakuje pliku?",
   "{1} files, but every edition has fewer tracks ({2}). Are there extra files in the folder?": "{1} plików, ale każde wydanie ma mniej utworów ({2}). Czy w folderze są zbędne pliki?",
   "{1} files fit no edition ({2} tracks)": "{1} plików nie pasuje do żadnego wydania ({2} utworów)",
-  "Look for new versions at start (at most once a day)": "Szukaj nowych wersji przy uruchomieniu (najwyżej raz dziennie)",
   "The update could not be downloaded. Try again later.": "Nie udało się pobrać aktualizacji. Spróbuj ponownie później.",
   "The update could not be opened.": "Nie udało się otworzyć aktualizacji.",
   "The update will be installed as soon as PsyTags quits.": "Aktualizacja zostanie zainstalowana, gdy tylko PsyTags zostanie zamknięty.",
@@ -624,5 +623,6 @@
   "Choose…": "Wybierz…",
   "Choose the target folder": "Wybierz folder docelowy",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Bez zaznaczenia album zostaje obok starego folderu. Folder zostanie zapamiętany.",
-  "The target folder is missing.": "Brak folderu docelowego."
+  "The target folder is missing.": "Brak folderu docelowego.",
+  "Look for new versions at start": "Szukaj nowych wersji przy uruchomieniu"
 }

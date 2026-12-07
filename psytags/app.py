@@ -156,8 +156,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _update_due() -> bool:
-    """Only an installed PsyTags asks by itself; a run from the source never does."""
+    """Only an installed PsyTags asks by itself, at every start; a run from the source never does."""
     from .config import Options
-    from .update import schedule
-    return (Options.load().update_check and getattr(sys, "frozen", False)
-            and schedule.due(schedule.last_check()))
+    return bool(Options.load().update_check and getattr(sys, "frozen", False))
