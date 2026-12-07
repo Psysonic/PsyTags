@@ -4,6 +4,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
 ### Added
 
 - Rename can move the finished albums to a target folder of their own instead of next to the old folders: tick "Move finished albums to a folder of their own" and choose the folder; the preview shows the whole path and the folder is remembered. Requested by Lincoln on Discord.

@@ -4,6 +4,8 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
 PsyTags now puts finished albums where you want them, and the summary takes you straight to an album.
 
 ### Your own folder for finished albums
