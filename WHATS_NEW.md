@@ -4,6 +4,8 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-07
+
 PsyTags now finds covers on many shops at once, and renaming can leave the cover next to the files.
 
 ### Pick covers on COV
