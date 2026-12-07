@@ -103,6 +103,7 @@ The analysis uses two models of about 20 MB, downloaded on first use. No audio l
 |---|---|---|
 | MusicBrainz | Tags | None |
 | Cover Art Archive | Covers | None |
+| COV ([covers.musichoarders.xyz](https://covers.musichoarders.xyz)) | Covers you pick by hand in the browser | None |
 | Discogs | Second source for albums MusicBrainz leaves open, text only | Free personal token |
 | Last.fm | Genres | None |
 
