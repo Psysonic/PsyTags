@@ -4,6 +4,8 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-07
+
 A small update that makes updating smoother.
 
 ### Fixes
