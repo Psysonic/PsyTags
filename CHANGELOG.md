@@ -4,6 +4,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-07
+
 ### Added
 
 - Rename can save the cover as an image file: tick "Save the cover as an image file in the album folder (cover.jpg)" and every renamed album folder gets its front cover as cover.jpg (cover.png for PNG covers). An image file the folder already has stays. Requested by Lincoln on Discord.
