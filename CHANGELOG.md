@@ -11,6 +11,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- Version 1.5.0 instead of 1.4.2, because this release adds features.
+- The README lists COV under the services.
 - The rename dialog works like the naming in PsyAudio: "+ Building block" opens the values, separators and "New folder", the blocks look as in PsyAudio and can also be moved with Alt+arrow keys and removed with Delete, "Saved as" shows the whole path with the file name highlighted, the options sit in one card, and the main button says how many files it renames.
 - Choosing a target folder starts next to the albums instead of in the program folder.
 
