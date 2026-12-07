@@ -624,5 +624,13 @@
   "Separators": "Separatori",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Trascina per ordinare, fai clic per rimuovere. «Nuova cartella» separa il nome della cartella dal nome del file.",
   "Remove {1}": "Rimuovi {1}",
-  "Saved as": "Salvato come"
+  "Saved as": "Salvato come",
+  "Pick a cover on COV …": "Scegli copertina su COV …",
+  "Pick a cover on COV": "Scegli copertina su COV",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "Il browser mostra i risultati per «{1}» di {2}. Fai clic su una copertina per prenderla.",
+  "Cover search by COV · {1}": "Ricerca copertine di COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: fai clic su una copertina per prenderla per «{1}»",
+  "Not a readable image": "Immagine non leggibile",
+  "Cover too small ({1}x{2}, at least {3})": "Copertina troppo piccola ({1}x{2}, almeno {3})",
+  "Cover from COV: {1} of {2} albums": "Copertina da COV: {1} di {2} album"
 }

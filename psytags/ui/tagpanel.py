@@ -269,6 +269,9 @@ class CoverView(QFrame):
         if entries:                                 # e.g. "Cover von MusicBrainz laden"
             m.addSeparator()
         for key, label in entries:
+            if not key:                             # a separator between groups of sources
+                m.addSeparator()
+                continue
             m.addAction(label).triggered.connect(lambda _=False, k=key: self.request.emit(k))
         m.exec(self.mapToGlobal(pos))
 

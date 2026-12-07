@@ -624,5 +624,13 @@
   "Separators": "Separadores",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Arrastra para ordenar, haz clic para quitar. «Carpeta nueva» separa el nombre de la carpeta del nombre del archivo.",
   "Remove {1}": "Quitar {1}",
-  "Saved as": "Guardado como"
+  "Saved as": "Guardado como",
+  "Pick a cover on COV …": "Elegir carátula en COV …",
+  "Pick a cover on COV": "Elegir carátula en COV",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "El navegador muestra los resultados para «{1}» de {2}. Haga clic en una carátula para tomarla.",
+  "Cover search by COV · {1}": "Búsqueda de carátulas de COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: haga clic en una carátula para tomarla para «{1}»",
+  "Not a readable image": "La imagen no se puede leer",
+  "Cover too small ({1}x{2}, at least {3})": "Carátula demasiado pequeña ({1}x{2}, al menos {3})",
+  "Cover from COV: {1} of {2} albums": "Carátula de COV: {1} de {2} álbumes"
 }

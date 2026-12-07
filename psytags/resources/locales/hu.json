@@ -603,5 +603,13 @@
   "Separators": "Elválasztók",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Húzd a rendezéshez, kattints az eltávolításhoz. Az „Új mappa” elválasztja a mappanevet a fájlnévtől.",
   "Remove {1}": "{1} eltávolítása",
-  "Saved as": "Mentve mint"
+  "Saved as": "Mentve mint",
+  "Pick a cover on COV …": "Borító kiválasztása a COV-on …",
+  "Pick a cover on COV": "Borító kiválasztása a COV-on",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "A böngésző a(z) „{1}” ({2}) találatait mutatja. Kattintson egy borítóra az átvételhez.",
+  "Cover search by COV · {1}": "Borítókeresés: COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: kattintson egy borítóra, hogy átvegye ehhez: „{1}”",
+  "Not a readable image": "Nem olvasható kép",
+  "Cover too small ({1}x{2}, at least {3})": "A borító túl kicsi ({1}x{2}, legalább {3})",
+  "Cover from COV: {1} of {2} albums": "Borító innen: COV: {1} / {2} album"
 }

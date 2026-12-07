@@ -638,5 +638,13 @@
   "Separators": "Разделители",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Перетащите для сортировки, нажмите для удаления. «Новая папка» отделяет имя папки от имени файла.",
   "Remove {1}": "Удалить {1}",
-  "Saved as": "Сохранено как"
+  "Saved as": "Сохранено как",
+  "Pick a cover on COV …": "Выбрать обложку на COV …",
+  "Pick a cover on COV": "Выбрать обложку на COV",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "Браузер показывает результаты для «{1}» — {2}. Щёлкните обложку, чтобы взять её.",
+  "Cover search by COV · {1}": "Поиск обложек COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: щёлкните обложку, чтобы взять её для «{1}»",
+  "Not a readable image": "Изображение не читается",
+  "Cover too small ({1}x{2}, at least {3})": "Обложка слишком мала ({1}x{2}, не меньше {3})",
+  "Cover from COV: {1} of {2} albums": "Обложка из COV: {1} из {2} альбомов"
 }

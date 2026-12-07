@@ -621,5 +621,13 @@
   "Separators": "Scheidingstekens",
   "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Sleep om te sorteren, klik om te verwijderen. ‘Nieuwe map’ scheidt de mapnaam van de bestandsnaam.",
   "Remove {1}": "{1} verwijderen",
-  "Saved as": "Opgeslagen als"
+  "Saved as": "Opgeslagen als",
+  "Pick a cover on COV …": "Hoes kiezen op COV …",
+  "Pick a cover on COV": "Hoes kiezen op COV",
+  "The browser shows the results for “{1}” by {2}. Click a cover to take it.": "De browser toont de resultaten voor ‘{1}’ van {2}. Klik op een hoes om die over te nemen.",
+  "Cover search by COV · {1}": "Hoezen zoeken met COV · {1}",
+  "PsyTags: click a cover to take it for “{1}”": "PsyTags: klik op een hoes om die over te nemen voor ‘{1}’",
+  "Not a readable image": "Geen leesbare afbeelding",
+  "Cover too small ({1}x{2}, at least {3})": "Hoes te klein ({1}x{2}, minstens {3})",
+  "Cover from COV: {1} of {2} albums": "Hoes van COV: {1} van {2} albums"
 }
