@@ -85,7 +85,6 @@
   "Changing tags by hand": "タグを手動で変更する",
   "Check the assignment": "割り当ての確認",
   "Checking …": "確認中 …",
-  "Click to add:": "クリックして追加:",
   "Close": "閉じる",
   "Closes PsyTags.": "PsyTags を終了します。",
   "Co&mment": "コメント(&M)",
@@ -255,7 +254,6 @@
   "MusicBrainz: album data": "MusicBrainz: アルバム情報",
   "MusicBrainz: search": "MusicBrainz: 検索",
   "Name:": "名前:",
-  "Naming scheme (click removes, drag sorts):": "命名規則(クリックで削除、ドラッグで並べ替え):",
   "Needs the Last.fm API key under “Accounts and sources”.": "「アカウントとソース」で Last.fm の API キーが必要です。",
   "New column": "新しい列",
   "New field": "新しいフィールド",
@@ -594,5 +592,16 @@
   "Choose the target folder": "移動先フォルダーを選択",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "チェックがなければ、アルバムは元のフォルダーの隣に置かれます。フォルダーは記憶されます。",
   "The target folder is missing.": "移動先フォルダーがありません。",
-  "Look for new versions at start": "起動時に新しいバージョンを確認する"
+  "Look for new versions at start": "起動時に新しいバージョンを確認する",
+  "Save the cover as an image file in the album folder (cover.jpg)": "カバーを画像ファイルとしてアルバムフォルダーに保存 (cover.jpg)",
+  "Rename 1 file": "1 個のファイルの名前を変更",
+  "Rename {1} files": "{1} 個のファイルの名前を変更",
+  "Saved {1} covers as image files": "{1} 個のカバーを画像ファイルとして保存しました",
+  "Building blocks": "パーツ",
+  "Building block": "パーツ",
+  "Data": "データ",
+  "Separators": "区切り文字",
+  "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "ドラッグで並べ替え、クリックで削除。「新しいフォルダー」でフォルダー名とファイル名を区切ります。",
+  "Remove {1}": "{1} を削除",
+  "Saved as": "保存名"
 }

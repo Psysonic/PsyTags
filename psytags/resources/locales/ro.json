@@ -85,7 +85,6 @@
   "Changing tags by hand": "Modificarea manuală a etichetelor",
   "Check the assignment": "Verifică atribuirea",
   "Checking …": "Se verifică …",
-  "Click to add:": "Clic pentru a adăuga:",
   "Close": "Închide",
   "Closes PsyTags.": "Închide PsyTags.",
   "Co&mment": "Co&mentariu",
@@ -263,7 +262,6 @@
   "MusicBrainz: album data": "MusicBrainz: datele albumului",
   "MusicBrainz: search": "MusicBrainz: căutare",
   "Name:": "Nume:",
-  "Naming scheme (click removes, drag sorts):": "Schemă de denumire (clic elimină, tragerea sortează):",
   "Needs the Last.fm API key under “Accounts and sources”.": "Necesită cheia API Last.fm la „Conturi și surse”.",
   "New column": "Coloană nouă",
   "New field": "Câmp nou",
@@ -622,5 +620,20 @@
   "Choose the target folder": "Alegeți dosarul țintă",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Fără bifă, albumul rămâne lângă dosarul vechi. Dosarul este reținut.",
   "The target folder is missing.": "Lipsește dosarul țintă.",
-  "Look for new versions at start": "Caută versiuni noi la pornire"
+  "Look for new versions at start": "Caută versiuni noi la pornire",
+  "Save the cover as an image file in the album folder (cover.jpg)": "Salvați coperta ca fișier imagine în dosarul albumului (cover.jpg)",
+  "Rename 1 file": "Redenumiți 1 fișier",
+  "Rename {1} files": {
+    "one": "Redenumiți {1} fișier",
+    "few": "Redenumiți {1} fișiere",
+    "other": "Redenumiți {1} de fișiere"
+  },
+  "Saved {1} covers as image files": "Coperți salvate ca fișiere imagine: {1}",
+  "Building blocks": "Blocuri",
+  "Building block": "Bloc",
+  "Data": "Date",
+  "Separators": "Separatori",
+  "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Trage pentru a sorta, fă clic pentru a elimina. „Dosar nou” separă numele dosarului de numele fișierului.",
+  "Remove {1}": "Elimină {1}",
+  "Saved as": "Salvat ca"
 }

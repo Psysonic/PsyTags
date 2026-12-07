@@ -85,7 +85,6 @@
   "Changing tags by hand": "Ръчна промяна на тагове",
   "Check the assignment": "Проверка на съответствието",
   "Checking …": "Проверка …",
-  "Click to add:": "Щракнете за добавяне:",
   "Close": "Затваряне",
   "Closes PsyTags.": "Затваря PsyTags.",
   "Co&mment": "К&оментар",
@@ -261,7 +260,6 @@
   "MusicBrainz: album data": "MusicBrainz: данни за албума",
   "MusicBrainz: search": "MusicBrainz: търсене",
   "Name:": "Име:",
-  "Naming scheme (click removes, drag sorts):": "Схема за имена (щракване премахва, плъзгане подрежда):",
   "Needs the Last.fm API key under “Accounts and sources”.": "Нужен е API ключ за Last.fm в „Акаунти и източници“.",
   "New column": "Нова колона",
   "New field": "Ново поле",
@@ -612,5 +610,16 @@
   "Choose the target folder": "Изберете целевата папка",
   "Without the tick the album stays next to the old folder. The folder is remembered.": "Без отметка албумът остава до старата папка. Папката се запомня.",
   "The target folder is missing.": "Липсва целева папка.",
-  "Look for new versions at start": "Търсене на нови версии при стартиране"
+  "Look for new versions at start": "Търсене на нови версии при стартиране",
+  "Save the cover as an image file in the album folder (cover.jpg)": "Запазване на обложката като файл с изображение в папката на албума (cover.jpg)",
+  "Rename 1 file": "Преименуване на 1 файл",
+  "Rename {1} files": "Преименуване на {1} файла",
+  "Saved {1} covers as image files": "Запазени обложки като файлове с изображения: {1}",
+  "Building blocks": "Блокове",
+  "Building block": "Блок",
+  "Data": "Данни",
+  "Separators": "Разделители",
+  "Drag to sort, click to remove. “New folder” separates the folder name from the file name.": "Плъзнете за подреждане, щракнете за премахване. „Нова папка“ отделя името на папката от името на файла.",
+  "Remove {1}": "Премахване на {1}",
+  "Saved as": "Записано като"
 }

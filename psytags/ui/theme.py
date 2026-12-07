@@ -142,9 +142,23 @@ QLabel#ProgressActivity, QLabel#SmallPrint { color: $SECONDARY; font-size: 11px;
 QProgressBar { background: $FIELD; border: none; border-radius: 4px; }
 QProgressBar::chunk { background: $ACCENT; border-radius: 4px; }
 QPushButton#ChipButton { padding: 3px 11px; min-width: 0; border-radius: 11px; }
-QListWidget#SchemeChips { background: $FIELD; border: 1px solid $FIELD_BORDER; border-radius: 6px; padding: 4px; }
-QListWidget#SchemeChips::item { background: $BUTTON; border-radius: 10px; padding: 3px 10px; margin: 2px; }
-QListWidget#SchemeChips::item:hover { background: $HOVER; }
+QListWidget#SchemeChips { background: transparent; border: none; }
+QPushButton#Chip, QPushButton#SepChip, QPushButton#DirChip, QPushButton#AddChip {
+    background: $BUTTON; color: $TEXT; border: 1px solid $BORDER; border-radius: 6px;
+    min-height: 26px; max-height: 26px; padding: 0 10px; min-width: 0;
+}
+QPushButton#SepChip { color: $SECONDARY; min-width: 8px; padding: 0 9px; }
+QPushButton#DirChip { background: $SELECTION; color: $ACCENT_INK; border-color: $ACCENT; }
+QPushButton#AddChip { background: transparent; color: $SECONDARY; border-style: dashed; border-color: $FIELD_BORDER; }
+QPushButton#AddChip:checked { color: $ACCENT_INK; border-color: $ACCENT; }
+QPushButton#Chip:hover, QPushButton#SepChip:hover, QPushButton#AddChip:hover { background: $HOVER; }
+QPushButton#Chip:focus, QPushButton#SepChip:focus, QPushButton#DirChip:focus, QPushButton#AddChip:focus { border-color: $ACCENT; }
+QFrame#ChipPick { background: $BACKGROUND; border: 1px solid $BUTTON; border-radius: 6px; }
+QFrame#ChipPick QLabel, QFrame#ChipPick > QWidget { background: transparent; }
+QLabel#SavedPath {
+    background: $FIELD; color: $SECONDARY; border: 1px solid $BUTTON; border-radius: 6px; padding: 9px 11px;
+    font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; font-size: 12px;
+}
 QWidget#PanelHost { background: $CHROME; }
 QFrame#StepDivider { background: $BORDER; }
 QFrame#LiveChip { background: $SELECTION; border: 1px solid $ACCENT; border-radius: 15px; }
