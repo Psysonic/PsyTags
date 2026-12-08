@@ -54,6 +54,13 @@ class ChangelogTests(unittest.TestCase):
                      "PsyTags-1.2.0-macOS-arm64.dmg", "PsyTags-1.2.0-macOS-x86_64.dmg"):
             self.assertIn(name, text)
 
+    def test_a_release_candidate_lists_the_files_with_its_number(self):
+        text = release_notes.notes(SAMPLE, "1.2.0", "v1.2.0-rc.3")
+        self.assertIn("PsyTags-Setup-1.2.0-rc.3.exe", text)
+        self.assertIn("psytags-1.2.0-rc.3-1.x86_64.rpm", text)
+        self.assertNotIn("Setup-1.2.0.exe", text)
+        self.assertIn("PsyTags-Setup-1.2.0.exe", release_notes.notes(SAMPLE, "1.2.0", "v1.2.0"))
+
 
 if __name__ == "__main__":
     unittest.main()
