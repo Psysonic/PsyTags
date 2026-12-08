@@ -127,6 +127,7 @@ QLabel#FieldLabel { color: $SECONDARY; font-size: 12px; }
 QLabel#ProgressTitle { font-size: 14px; font-weight: 600; }
 QLabel#DialogTitle { font-size: 16px; font-weight: 600; }
 QLabel#DialogSubtitle { color: $SECONDARY; font-size: 12px; }
+QLabel#Motto { color: $SECONDARY; font-size: 13px; }
 QAbstractItemView#DialogList { background: $BACKGROUND; border: 1px solid $BORDER; border-radius: 8px; padding: 2px; }
 QTreeView#DialogList::item, QListView#DialogList::item { height: 28px; }
 QLabel#CoverBox { background: $FIELD; border: 1px solid $BORDER; border-radius: 8px; }

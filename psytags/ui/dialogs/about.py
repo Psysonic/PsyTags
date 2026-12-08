@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPlainTextE
 
 from ... import __version__
 from ...i18n import tr
-from ..icons import logo_pixmap
+from ..brand import wordmark_with_motto
 from ..persist import remember
 
 REPOSITORY = "https://github.com/Psysonic/PsyTags"
@@ -179,10 +179,7 @@ class AboutDialog(QDialog):
         head.setObjectName("OptionsHeader")
         row = QHBoxLayout(head)
         row.setContentsMargins(30, 16, 30, 10)
-        logo = QLabel(head)
-        logo.setPixmap(logo_pixmap(30))
-        logo.setAccessibleName("PsyTags")
-        row.addWidget(logo)
+        row.addWidget(wordmark_with_motto(head, 30))
         row.addStretch(1)
         for title, _intro, _entries in all_sections:
             link = QPushButton(title, head)
