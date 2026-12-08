@@ -12,6 +12,10 @@ Every version has its own section. The section of the version in `psytags/__init
 - The options of the rename dialog are grouped into "Folders" and "Files in the album folder".
 - Up and Down jump from album to album in the file list and bring the chosen album to the top, so the covers can be checked one album after the other; Ctrl+Up and Ctrl+Down go track by track.
 
+### Changed
+
+- Version 1.6.0 instead of 1.5.1, because this release adds features.
+
 ### Fixed
 
 - A disc folder such as "CD2" lying beside the first disc's folder, among other albums, was taken for a part of the folder around them: after renaming it stayed behind, the new album could be split over two places, and once that folder held nothing else, the whole folder went to the recycle bin. Such a disc folder now counts for itself.
