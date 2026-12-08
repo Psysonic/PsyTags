@@ -679,7 +679,8 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} τραγούδια",
   "Waiting: the target folder already has {1}": "Αναμονή: ο φάκελος στόχος έχει ήδη {1}",
   "Not moved:": "Δεν μετακινήθηκαν:",
-  "→ all into {1}": "→ όλα στο {1}",
   "Differs: {1}": "Διαφέρει: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Τα άλμπουμ είναι τώρα επιλεγμένα στο κύριο παράθυρο: ελέγξτε τα εκεί. Το Ctrl+Z τα επαναφέρει."
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Τα άλμπουμ είναι τώρα επιλεγμένα στο κύριο παράθυρο: ελέγξτε τα εκεί. Το Ctrl+Z τα επαναφέρει.",
+  "Target: {1}": "Στόχος: {1}",
+  "Load into the list": "Φόρτωση στη λίστα"
 }

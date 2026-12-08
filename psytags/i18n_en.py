@@ -625,6 +625,7 @@ EN_MORE: dict[str, str] = {
     '{1}  ·  {2} Titel': '{1}  ·  {2} songs',
     'Wartet: im Zielordner gibt es schon {1}': 'Waiting: the target folder already has {1}',
     'Nicht verschoben:': 'Not moved:',
-    '→ alle nach {1}': '→ all into {1}',
+    'Ziel: {1}': 'Target: {1}',
+    'In die Liste laden': 'Load into the list',
     'Abweichend: {1}': 'Differs: {1}',
 }

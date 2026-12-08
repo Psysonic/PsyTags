@@ -679,7 +679,8 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} canciones",
   "Waiting: the target folder already has {1}": "En espera: la carpeta de destino ya tiene {1}",
   "Not moved:": "No movidos:",
-  "→ all into {1}": "→ todo a {1}",
   "Differs: {1}": "Difiere: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Los álbumes están ahora seleccionados en la ventana principal: revíselos allí. Ctrl+Z los devuelve."
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Los álbumes están ahora seleccionados en la ventana principal: revíselos allí. Ctrl+Z los devuelve.",
+  "Target: {1}": "Destino: {1}",
+  "Load into the list": "Cargar en la lista"
 }

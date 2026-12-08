@@ -658,7 +658,8 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} dal",
   "Waiting: the target folder already has {1}": "Várakozik: a célmappában már van {1}",
   "Not moved:": "Nincs áthelyezve:",
-  "→ all into {1}": "→ mind ide: {1}",
   "Differs: {1}": "Eltér: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Az albumok most kijelölve állnak a főablakban: ott ellenőrizze őket. A Ctrl+Z visszahelyezi őket."
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Az albumok most kijelölve állnak a főablakban: ott ellenőrizze őket. A Ctrl+Z visszahelyezi őket.",
+  "Target: {1}": "Cél: {1}",
+  "Load into the list": "Betöltés a listába"
 }

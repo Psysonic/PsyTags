@@ -676,7 +676,8 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} песни",
   "Waiting: the target folder already has {1}": "Чака: в целевата папка вече има {1}",
   "Not moved:": "Не са преместени:",
-  "→ all into {1}": "→ всички в {1}",
   "Differs: {1}": "Различава се: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Албумите вече са маркирани в главния прозорец: проверете ги там. Ctrl+Z ги връща обратно."
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Албумите вече са маркирани в главния прозорец: проверете ги там. Ctrl+Z ги връща обратно.",
+  "Target: {1}": "Цел: {1}",
+  "Load into the list": "Зареждане в списъка"
 }

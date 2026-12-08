@@ -6,6 +6,7 @@ import os
 import threading
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QProgressBar,
                                QPushButton, QStackedWidget, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -13,6 +14,7 @@ from ... import librarycleanup as lc
 from ...i18n import tr
 from ...survey import audio_files
 from ...track import Track
+from .. import theme
 from ..persist import remember
 from .update import start
 
@@ -156,14 +158,14 @@ class CleanupDialog(QDialog):
     def _check_page(self, area: QVBoxLayout) -> None:
         self.summary = self._text(area, "", "DialogSubtitle")
         self.same_title = self._text(area, tr("Tags gleich, nur verteilt"), "SectionTitle")
-        self.same_tree = self._tree()
+        self.same_tree = self._tree(tr("Tags gleich, nur verteilt"))
         self.same_tree.itemChanged.connect(lambda *_: self._update_buttons())
         area.addWidget(self.same_tree, 3)
         self.similar_title = self._text(area, tr("Ähnlich, Tags weichen ab"), "SectionTitle")
         self.similar_note = self._text(area, tr("Erst prüfen: „In die Liste laden“ legt die Teile dort als ein "
                                                 "Album zusammen. Dann wie gewohnt „Tags“ und „Rename“."),
                                        "DialogSubtitle")
-        self.similar_tree = self._tree()
+        self.similar_tree = self._tree(tr("Ähnlich, Tags weichen ab"))
         self.similar_tree.itemChanged.connect(lambda *_: self._update_buttons())
         area.addWidget(self.similar_tree, 2)
         row = QHBoxLayout()
@@ -180,8 +182,9 @@ class CleanupDialog(QDialog):
         self.done_note = self._text(area, "", "SetupWarning")
         area.addStretch(1)
 
-    def _tree(self) -> QTreeWidget:
+    def _tree(self, name: str) -> QTreeWidget:
         tree = QTreeWidget()
+        tree.setAccessibleName(name)
         tree.setObjectName("DialogList")
         tree.setHeaderHidden(True)
         tree.setColumnCount(1)
@@ -207,7 +210,7 @@ class CleanupDialog(QDialog):
             self.next_button.setText(tr("{1} Alben zusammenführen", n) if n else tr("Schließen"))
             self.next_button.setEnabled(True)
             k = len(self.checked(self.similar_tree))
-            self.load_button.setText(tr("{1} Alben in die Liste laden", k))
+            self.load_button.setText(tr("{1} Alben in die Liste laden", k) if k else tr("In die Liste laden"))
             self.load_button.setEnabled(k > 0)
         else:
             self.next_button.setText(tr("Schließen"))
@@ -290,18 +293,27 @@ class CleanupDialog(QDialog):
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(0, Qt.CheckState.Checked if checked and not clash else Qt.CheckState.Unchecked)
             for part in split.parts:
-                QTreeWidgetItem(item, [tr("{1}  ·  {2} Titel", self.shown(part.folder), len(part.tracks))])
+                line = tr("{1}  ·  {2} Titel", self.shown(part.folder), len(part.tracks))
+                values = lc.part_values(part, split.differences)
+                self._detail(item, f"{line}  ·  {values}" if values else line)
             if clash:
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled)
-                QTreeWidgetItem(item, [tr("Wartet: im Zielordner gibt es schon {1}", os.path.basename(clash[0]))])
+                self._detail(item, tr("Wartet: im Zielordner gibt es schon {1}", os.path.basename(clash[0])), theme.WARNING)
             elif split.same:
-                QTreeWidgetItem(item, [tr("→ alle nach {1}", self.shown(split.target))])
+                self._detail(item, tr("Ziel: {1}", self.shown(split.target)), theme.ACCENT_INK)
             else:
-                QTreeWidgetItem(item, [tr("Abweichend: {1}", differences_text(split))])
+                self._detail(item, tr("Abweichend: {1}", differences_text(split)), theme.WARNING)
             tree.addTopLevelItem(item)
         if tree.topLevelItemCount():
             tree.topLevelItem(0).setExpanded(True)
         tree.blockSignals(False)
+
+    @staticmethod
+    def _detail(parent: QTreeWidgetItem, text: str, color: str | None = None) -> None:
+        """A line under an album: quieter than the album itself, a target or a warning in its color."""
+        child = QTreeWidgetItem(parent, [text])
+        child.setForeground(0, QColor(color or theme.SECONDARY))
+        child.setFlags(child.flags() & ~Qt.ItemFlag.ItemIsSelectable)
 
     def shown(self, folder: str) -> str:
         """A folder as the list shows it: below the library folder, without the library itself."""

@@ -690,7 +690,8 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} melodii",
   "Waiting: the target folder already has {1}": "În așteptare: dosarul țintă are deja {1}",
   "Not moved:": "Nemutate:",
-  "→ all into {1}": "→ toate în {1}",
   "Differs: {1}": "Diferă: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Albumele sunt acum selectate în fereastra principală: verificați-le acolo. Ctrl+Z le mută înapoi."
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Albumele sunt acum selectate în fereastra principală: verificați-le acolo. Ctrl+Z le mută înapoi.",
+  "Target: {1}": "Țintă: {1}",
+  "Load into the list": "Încarcă în listă"
 }

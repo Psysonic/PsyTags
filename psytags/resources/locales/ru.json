@@ -693,7 +693,8 @@
   "{1}  ·  {2} songs": "{1}  ·  песен: {2}",
   "Waiting: the target folder already has {1}": "Ожидает: в целевой папке уже есть {1}",
   "Not moved:": "Не перемещены:",
-  "→ all into {1}": "→ всё в {1}",
   "Differs: {1}": "Различается: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Альбомы теперь выделены в главном окне: проверьте их там. Ctrl+Z вернёт их обратно."
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Альбомы теперь выделены в главном окне: проверьте их там. Ctrl+Z вернёт их обратно.",
+  "Target: {1}": "Цель: {1}",
+  "Load into the list": "Загрузить в список"
 }

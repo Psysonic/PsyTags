@@ -133,6 +133,17 @@ def find(tracks: list) -> list[Split]:
     return sorted(out, key=lambda s: (not s.same, s.title.casefold()))
 
 
+def part_values(part: Part, names: list[str]) -> str:
+    """What a part holds in the fields that differ, for comparing the parts side by side."""
+    out = []
+    for name in names:
+        if name in ("TRACK", "MUSICBRAINZ_ALBUMID"):        # numbers twice; an ID says nothing to read
+            continue
+        values = sorted({_first(t, name) for t in part.tracks} - {""})
+        out.append(" / ".join(values) if values else "–")
+    return ", ".join(out)
+
+
 def moves(split: Split) -> list[tuple]:
     """(track, new path) for every song that is not yet in the target folder. Its place inside
     its own album folder (a disc folder, say) stays the same."""

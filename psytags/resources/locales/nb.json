@@ -676,7 +676,8 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} sanger",
   "Waiting: the target folder already has {1}": "Venter: målmappen har allerede {1}",
   "Not moved:": "Ikke flyttet:",
-  "→ all into {1}": "→ alt til {1}",
   "Differs: {1}": "Avviker: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Albumene er nå markert i hovedvinduet: sjekk dem der. Ctrl+Z flytter dem tilbake."
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Albumene er nå markert i hovedvinduet: sjekk dem der. Ctrl+Z flytter dem tilbake.",
+  "Target: {1}": "Mål: {1}",
+  "Load into the list": "Last inn i listen"
 }

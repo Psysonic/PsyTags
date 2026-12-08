@@ -658,7 +658,8 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} 曲",
   "Waiting: the target folder already has {1}": "保留: 移動先フォルダーにすでに {1} があります",
   "Not moved:": "移動しなかったファイル:",
-  "→ all into {1}": "→ すべて {1} へ",
   "Differs: {1}": "違い: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "アルバムはメインウィンドウで選択されています。そこで確認してください。Ctrl+Z で元に戻せます。"
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "アルバムはメインウィンドウで選択されています。そこで確認してください。Ctrl+Z で元に戻せます。",
+  "Target: {1}": "移動先: {1}",
+  "Load into the list": "リストに読み込む"
 }

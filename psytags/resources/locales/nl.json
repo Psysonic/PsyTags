@@ -676,7 +676,8 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} nummers",
   "Waiting: the target folder already has {1}": "Wacht: de doelmap heeft al {1}",
   "Not moved:": "Niet verplaatst:",
-  "→ all into {1}": "→ alles naar {1}",
   "Differs: {1}": "Wijkt af: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "De albums staan nu geselecteerd in het hoofdvenster: controleer ze daar. Ctrl+Z zet ze terug."
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "De albums staan nu geselecteerd in het hoofdvenster: controleer ze daar. Ctrl+Z zet ze terug.",
+  "Target: {1}": "Doel: {1}",
+  "Load into the list": "In de lijst laden"
 }

@@ -693,7 +693,8 @@
   "{1}  ·  {2} songs": "{1}  ·  пісень: {2}",
   "Waiting: the target folder already has {1}": "Чекає: у цільовій теці вже є {1}",
   "Not moved:": "Не переміщено:",
-  "→ all into {1}": "→ усе до {1}",
   "Differs: {1}": "Відрізняється: {1}",
-  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Альбоми тепер виділені в головному вікні: перевірте їх там. Ctrl+Z поверне їх назад."
+  "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Альбоми тепер виділені в головному вікні: перевірте їх там. Ctrl+Z поверне їх назад.",
+  "Target: {1}": "Ціль: {1}",
+  "Load into the list": "Завантажити до списку"
 }
