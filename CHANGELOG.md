@@ -4,7 +4,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
-## [1.5.1] - 2026-12-08
+## [1.6.0] - 2026-12-08
 
 ### Added
 
@@ -13,6 +13,10 @@ Every version has its own section. The section of the version in `psytags/__init
 - Renaming updates cue sheets to the new file names and takes them along with the rip logs into the new album folder ("Update cue sheets to the new names and take them along with the logs", on by default); the encoding of a cue sheet stays as it is, logs are never changed. A name already taken there gets a number. On request, "Create missing cue sheets from the tags" writes a cue sheet for albums that have none, one per CD.
 - The options of the rename dialog are grouped into "Folders" and "Files in the album folder".
 - Up and Down jump from album to album in the file list and bring the chosen album to the top, so the covers can be checked one album after the other; Ctrl+Up and Ctrl+Down go track by track.
+
+### Changed
+
+- Version 1.6.0 instead of 1.5.1, because this release adds features.
 
 ### Fixed
 
