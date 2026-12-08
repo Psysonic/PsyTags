@@ -406,6 +406,7 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         self.sources_menu = m.addMenu(tr("&Taggen"))
         self.sources_menu.aboutToShow.connect(self._fill_sources_menu)
+        m.addAction(self.act_cleanup)
         m.addSeparator()
         for a in (self.act_open_cfg, self.act_help, self.act_whats_new, self.act_update, self.act_about):
             m.addAction(a)
@@ -543,6 +544,8 @@ class MainWindow(QMainWindow):
                            "Legt die markierten Alben zu einem zusammen, etwa zwei CDs in getrennten Ordnern.")
         self.act_split = A("Album trennen", lambda: self.split_selected(), None,
                            "Hebt das Zusammenlegen der markierten Alben auf.")
+        self.act_cleanup = A("Bibliothek aufräumen…", lambda: self.cleanup_library(), None,
+                             "Sucht Alben, deren Titel in mehreren Ordnern liegen, und führt sie zusammen.")
         # Tools / misc
         self.act_play = A("Abspielen", self.play, "F4", "Öffnet die markierten Dateien im Standard-Player.", extra_shortcuts=["Ctrl+Shift+T"])
         # Help
@@ -1886,6 +1889,88 @@ class MainWindow(QMainWindow):
         if box.clickedButton() is join:
             return False
         return None
+
+    # ------------------------------------------------------------------ library clean-up
+    def cleanup_library(self) -> None:
+        from .dialogs.cleanup import CleanupDialog
+        CleanupDialog(self, self.current_dir or "", self).exec()
+
+    def _loaded(self, tracks: list[Track]) -> list[Track]:
+        """The list's own objects for files it shows already, so it follows moves and undo."""
+        rows = {os.path.normcase(t.path): t for t in self.model.rows}
+        return [rows.get(os.path.normcase(t.path), t) for t in tracks]
+
+    def bring_together(self, splits: list, library: str) -> tuple[int, int, list[str]]:
+        """Moves the songs of each album into its target folder, as one step for Ctrl+Z. The old
+        folders, with what is left in them (images, ...), go to the recycle bin; folders left
+        empty above them are removed. Returns moved files, removed folders, errors."""
+        from PySide6.QtCore import QFile
+        from .. import librarycleanup
+        rec = Recorder(tr("Bibliothek aufräumen"))
+        moves, errors, touched = [], [], []
+        for split in splits:
+            for t, new in librarycleanup.moves(split):
+                [t] = self._loaded([t])
+                rec.before(t)
+                old = t.path
+                try:
+                    convert.rename(t, new)
+                except Exception as e:      # noqa: BLE001 - the file stays where it is
+                    errors.append(f"{t.filename}: {e}")
+                    continue
+                moves.append((old, t.path))
+                touched.append(t)
+        self.undo.push(rec.finish())
+        self.model.refresh_tracks(touched)
+        convert.carry_rip_files(moves)
+        old_folders = convert.emptied_album_folders(moves)
+        trashed = [f for f in old_folders if QFile.moveToTrash(f)]
+        parents = [os.path.dirname(f) for f in trashed]
+        removed = len(trashed) + len(librarycleanup.remove_empty_folders(parents, library))
+        self._show_for_check([t for split in splits
+                              for t in sorted(self._loaded(split.tracks), key=albumorder.sort_key)])
+        self._update_actions()
+        self.message(tr("{1} Alben zusammengeführt, Strg+Z macht es rückgängig", len(splits)), 8000)
+        return len(moves), removed, errors
+
+    def _show_for_check(self, tracks: list[Track]) -> None:
+        """The albums just brought together become the list, all selected, to be checked."""
+        if self.panel.dirty and self.panel.tracks and not self._save_or_drop(self.panel.tracks):
+            self.model.add_tracks(tracks)
+        else:
+            self._auto_done.clear()
+            self._mood_done.clear()
+            self.model.set_tracks(tracks)
+        self.view.apply_widths()
+        if tracks:
+            self.view.select_tracks(tracks, sorted(tracks, key=albumorder.sort_key)[0])
+            self.panel.load(tracks)
+
+    def load_for_tagging(self, splits: list) -> None:
+        """Puts the parts of each album into the list as one album, to tag it as one release."""
+        from .. import albummerge
+        new = []
+        rec = Recorder(tr("Bibliothek aufräumen"))
+        everything = []
+        for split in splits:
+            tracks = self._loaded(split.tracks)
+            known = {id(t) for t in self.model.rows}
+            new += [t for t in tracks if id(t) not in known]
+            link = albummerge.new_link()
+            for t in tracks:
+                rec.before(t)
+                t.album_link = link
+            everything.append(tracks)
+        if new:
+            self.model.add_tracks(new)
+        self.undo.push(rec.finish())
+        for tracks in everything:
+            self.model.gather_album(tracks)
+        all_tracks = [t for tracks in everything for t in tracks]
+        self.view.select_tracks(all_tracks, sorted(all_tracks, key=albumorder.sort_key)[0])
+        self.panel.load(all_tracks)
+        self._update_actions()
+        self.message(tr("{1} Alben als je ein Album in der Liste: jetzt „Tags“, dann „Rename“", len(splits)), 10000)
 
     def split_selected(self) -> None:
         """Merged albums of the selection become separate again; the tags stay as they are."""
