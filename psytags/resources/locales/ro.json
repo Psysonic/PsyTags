@@ -643,5 +643,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: faceți clic pe o copertă pentru a o prelua pentru „{1}”",
   "Not a readable image": "Imagine ilizibilă",
   "Cover too small ({1}x{2}, at least {3})": "Copertă prea mică ({1}x{2}, cel puțin {3})",
-  "Cover from COV: {1} of {2} albums": "Copertă de la COV: {1} din {2} albume"
+  "Cover from COV: {1} of {2} albums": "Copertă de la COV: {1} din {2} albume",
+  "Merge into one album": "Unește într-un album",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Unește albumele marcate într-unul, de exemplu două CD-uri în dosare separate.",
+  "Split album": "Separă albumul",
+  "Undoes the merging of the selected albums.": "Anulează unirea albumelor marcate.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Eliberați pentru a adăuga fișierele la „{1}”",
+  "Merge albums": "Unește albume",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Unite într-un album: {1} CD-uri, Ctrl+Z anulează",
+  "Add {1} files to “{2}”?": "Adăugați {1} fișiere la „{2}”?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Ca CD separat își păstrează numerele. Adăugate la CD {1}, sunt numerotate în continuare după ultima piesă.",
+  "As its own CD": "Ca CD separat",
+  "Add to CD {1}": "Adaugă la CD {1}",
+  "Folders": "Dosare",
+  "Files in the album folder": "Fișiere în dosarul albumului",
+  "Update cue sheets to the new names and take them along with the logs": "Actualizează fișierele CUE la noile nume și mută-le împreună cu jurnalele",
+  "Create missing cue sheets from the tags": "Creează din etichete fișierele CUE lipsă",
+  "{1} cue sheets created": "{1} fișiere CUE create"
 }

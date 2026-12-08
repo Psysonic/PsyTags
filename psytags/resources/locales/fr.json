@@ -632,5 +632,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags : cliquez sur une pochette pour la reprendre pour « {1} »",
   "Not a readable image": "Image illisible",
   "Cover too small ({1}x{2}, at least {3})": "Pochette trop petite ({1}x{2}, au moins {3})",
-  "Cover from COV: {1} of {2} albums": "Pochette de COV : {1} sur {2} albums"
+  "Cover from COV: {1} of {2} albums": "Pochette de COV : {1} sur {2} albums",
+  "Merge into one album": "Réunir en un album",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Réunit les albums sélectionnés en un seul, par exemple deux CD dans des dossiers séparés.",
+  "Split album": "Séparer l'album",
+  "Undoes the merging of the selected albums.": "Annule la réunion des albums sélectionnés.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Relâchez pour ajouter les fichiers à « {1} »",
+  "Merge albums": "Réunir des albums",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Réunis en un album : {1} CD, Ctrl+Z l'annule",
+  "Add {1} files to “{2}”?": "Ajouter {1} fichiers à « {2} » ?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Comme CD à part, ils gardent leurs numéros. Ajoutés au CD {1}, ils sont numérotés après sa dernière piste.",
+  "As its own CD": "Comme CD à part",
+  "Add to CD {1}": "Ajouter au CD {1}",
+  "Folders": "Dossiers",
+  "Files in the album folder": "Fichiers dans le dossier de l'album",
+  "Update cue sheets to the new names and take them along with the logs": "Mettre à jour les fichiers CUE avec les nouveaux noms et les emporter avec les journaux",
+  "Create missing cue sheets from the tags": "Créer les fichiers CUE manquants à partir des tags",
+  "{1} cue sheets created": "{1} fichiers CUE créés"
 }

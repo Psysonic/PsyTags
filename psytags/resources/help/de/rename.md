@@ -21,6 +21,10 @@ Vorgegeben ist `Albuminterpret - (Jahr) - Album / Track-Disc - Interpret - Titel
 
 Ist **Alte Ordner und Reste wie Bilder in den Papierkorb verschieben** eingeschaltet, legt PsyTags die neuen Alben neben die alten Ordner und räumt die alten danach in den Papierkorb, sobald keine Audiodatei mehr darin liegt. Liegt ein Album in einem gleichnamigen Ordner, der sonst nichts enthält (so entpacken viele Programme ein Archiv), gilt dieser äußere Ordner als der alte Ordner. Lassen Sie das bei den ersten Versuchen aus.
 
+**CUE-Sheets an die neuen Namen anpassen und mit den Logs mitnehmen** (bei neuen Installationen an) trägt in jedem CUE-Sheet die neuen Dateinamen ein und legt es mit den Log-Dateien des Rips zu den umbenannten Dateien. Sonst ändert sich am CUE-Sheet nichts, auch nicht seine Zeichenkodierung. Logs bleiben unverändert, denn Ripper wie EAC versehen sie mit einer Prüfsumme. Haben zwei CDs gleich benannte Dateien, bekommt die zweite eine Nummer, etwa „album (2).cue“. Ist der Haken aus, gehen beide mit den übrigen Resten in den Papierkorb, wenn der Haken dafür gesetzt ist.
+
+**Fehlende CUE-Sheets aus den Tags anlegen** (aus) schreibt für jedes umbenannte Album ohne CUE-Sheet eins, bei mehreren CDs eins je CD. Es nennt Album, Interpreten und Titel und eignet sich zum Abspielen und Brennen der Tracks. Die Pausen zwischen den Tracks der Original-CD kennt es nicht.
+
 ## Eigener Zielordner
 
 Mit **Fertige Alben in einen eigenen Ordner verschieben** landen die umbenannten Alben nicht neben den alten Ordnern, sondern im gewählten Ordner, etwa in Ihrer Sammlung. **So wird gespeichert** zeigt dann den Zielordner. PsyTags merkt sich den Ordner, auch wenn der Haken aus ist. Die alten Ordner räumt **Alte Ordner und Reste …** genauso weg wie sonst.

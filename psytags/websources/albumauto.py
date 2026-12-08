@@ -480,9 +480,14 @@ def initial_align(tracks: list, album: Album, max_gap: float = 3.0) -> list:
 
 def group_albums(tracks: list) -> list[list]:
     """One album per folder and album name; disc folders (CD1, Disc 2) of an album belong
-    together. Album folders side by side never merge."""
+    together. Album folders side by side never merge on their own; albums merged in the list
+    share an ``album_link`` and stay one album."""
     groups: dict[tuple, list] = {}
     for t in tracks:
+        link = getattr(t, "album_link", None)
+        if link is not None:
+            groups.setdefault(("link", link), []).append(t)
+            continue
         folder, album = t.folder, _first(t, "ALBUM")
         if is_disc_folder(folder):
             key = (os.path.dirname(folder), album, "discs")

@@ -27,7 +27,7 @@ def fmt_size(n: int) -> str:
 
 class Track:
     __slots__ = ("path", "data", "_saved", "size", "mtime", "ctime", "counter",
-                 "total", "error")
+                 "total", "error", "album_link")
 
     def __init__(self, path: str):
         self.path = os.path.abspath(path)
@@ -39,6 +39,7 @@ class Track:
         self.counter = 0
         self.total = 0
         self.error = ""
+        self.album_link = None          # albums merged in the list share this number
 
     # -- I/O -----------------------------------------------------------------
     def load(self) -> "Track":

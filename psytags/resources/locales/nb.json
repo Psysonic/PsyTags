@@ -629,5 +629,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: klikk på et omslag for å ta det for «{1}»",
   "Not a readable image": "Bildet kan ikke leses",
   "Cover too small ({1}x{2}, at least {3})": "Omslaget er for lite ({1}x{2}, minst {3})",
-  "Cover from COV: {1} of {2} albums": "Omslag fra COV: {1} av {2} album"
+  "Cover from COV: {1} of {2} albums": "Omslag fra COV: {1} av {2} album",
+  "Merge into one album": "Slå sammen til ett album",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Slår sammen de merkede albumene til ett, for eksempel to CD-er i hver sin mappe.",
+  "Split album": "Del album",
+  "Undoes the merging of the selected albums.": "Opphever sammenslåingen av de merkede albumene.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Slipp for å legge filene til «{1}»",
+  "Merge albums": "Slå sammen album",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Slått sammen til ett album: {1} CD-er, Ctrl+Z angrer",
+  "Add {1} files to “{2}”?": "Legge {1} filer til «{2}»?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Som egen CD beholder de numrene sine. Lagt til CD {1} nummereres de videre etter det siste sporet.",
+  "As its own CD": "Som egen CD",
+  "Add to CD {1}": "Legg til CD {1}",
+  "Folders": "Mapper",
+  "Files in the album folder": "Filer i albummappen",
+  "Update cue sheets to the new names and take them along with the logs": "Oppdater CUE-filene til de nye navnene og ta dem med sammen med loggene",
+  "Create missing cue sheets from the tags": "Lag manglende CUE-filer fra taggene",
+  "{1} cue sheets created": "{1} CUE-filer laget"
 }

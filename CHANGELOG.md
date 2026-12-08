@@ -4,6 +4,18 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Added
+
+- Albums can be merged in the file list: drag one album by its heading onto another, or select both and choose "Merge into one album" (Ctrl+J). The CDs of an album that lie in folders of their own become one album with several CDs, are tagged as one release and end up in one folder when renamed. Single files can be dragged onto an album too; PsyTags asks whether they become a CD of their own or join the last one. "Split album" and Ctrl+Z take it back. Requested by Lincoln on Discord.
+- Albums with several CDs or folders show a line above each CD with its number and, for several folders, the folder it comes from.
+- Renaming updates cue sheets to the new file names and takes them along with the rip logs into the new album folder ("Update cue sheets to the new names and take them along with the logs", on by default); the encoding of a cue sheet stays as it is, logs are never changed. A name already taken there gets a number. On request, "Create missing cue sheets from the tags" writes a cue sheet for albums that have none, one per CD.
+- The options of the rename dialog are grouped into "Folders" and "Files in the album folder".
+- Up and Down jump from album to album in the file list and bring the chosen album to the top, so the covers can be checked one album after the other; Ctrl+Up and Ctrl+Down go track by track.
+
+### Fixed
+
+- A disc folder such as "CD2" lying beside the first disc's folder, among other albums, was taken for a part of the folder around them: after renaming it stayed behind, the new album could be split over two places, and once that folder held nothing else, the whole folder went to the recycle bin. Such a disc folder now counts for itself.
+
 ## [1.5.0] - 2026-12-07
 
 ### Added
