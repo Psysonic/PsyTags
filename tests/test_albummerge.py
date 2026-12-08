@@ -175,6 +175,22 @@ class KeyTests(unittest.TestCase):
         self.assertEqual(self._key(Qt.Key.Key_Down), b)
 
 
+    def test_the_chosen_album_moves_to_the_top_of_the_list(self):
+        albums = [[_track(f"Album {i}", f"Album {i}", n) for n in range(1, 6)] for i in range(8)]
+        m = FileListModel([config.Column(**c.__dict__) for c in config.DEFAULT_COLUMNS])
+        m.set_tracks([t for album in albums for t in album])
+        view = FileListView(m)
+        self.addCleanup(view.deleteLater)
+        view.resize(600, 300)
+        view.show()
+        view._refresh_bands()
+        view.updateGeometries()
+        view.select_tracks(albums[0], albums[0][0])
+        for _ in range(3):
+            QTest.keyClick(view, Qt.Key.Key_Down)
+        self.assertEqual(view.selected_tracks(), albums[3])
+        self.assertEqual(view.rowAt(1), m.rows.index(albums[3][0]))
+
     def test_dragging_shows_a_small_label_not_every_row(self):
         a, b, _ = self.albums
         self.assertEqual(self.view.drag_label_text(a), "2 Titel · A")

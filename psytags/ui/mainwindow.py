@@ -667,7 +667,7 @@ class MainWindow(QMainWindow):
         selected = self.view.selected_tracks() if has_sel else []
         from ..websources import albumauto
         self.act_merge.setEnabled(len(albumauto.group_albums(selected)) > 1)
-        self.act_split.setEnabled(any(t.album_link is not None for t in selected))
+        self.act_split.setEnabled(any(getattr(t, "album_link", None) is not None for t in selected))
         self.act_undo.setEnabled(self.undo.can_undo())
         self.act_redo.setEnabled(self.undo.can_redo() or self.last_action is not None)
 

@@ -855,6 +855,8 @@ class FileListView(QTableView):
             if 0 <= j < len(self._starts):
                 band = self.bands[self._starts[j]]
                 self.select_tracks(band.tracks, band.tracks[0])
+                # the chosen album at the top, so as much of it as fits is in view
+                self.scrollTo(self.model().index(self._starts[j], 1), QAbstractItemView.ScrollHint.PositionAtTop)
             return True
         if heading:
             target = start if down else start - 1
