@@ -992,9 +992,9 @@ class MainWindow(QMainWindow):
     def _trash_old_albums(self, moves: list[tuple[str, str]]) -> None:
         """The albums now live in their new folders: the old ones, with whatever is left in them
         (images, cue sheets, ...), go to the recycle bin."""
-        from PySide6.QtCore import QFile
+        from ..trash import move_to_trash
         leftovers = convert.emptied_album_folders(moves) + convert.leftovers_in_renamed_albums(moves)
-        failed = [f for f in leftovers if not QFile.moveToTrash(f)]
+        failed = [f for f in leftovers if not move_to_trash(f)]
         if len(leftovers) > len(failed):
             self.message(tr("{1} alte Ordner oder Dateien in den Papierkorb verschoben", len(leftovers) - len(failed)), 8000)
         if failed:
