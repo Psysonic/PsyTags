@@ -15,6 +15,7 @@ from ...i18n import language, set_language, tr
 from ...track import Track
 from ...websources import discogs, http, lastfm
 from .. import icons, theme
+from ..brand import wordmark_with_motto
 from ..controls import NumberFormatEditor, Segmented, add_row, language_box
 from ..persist import remember
 from .rename import SchemeEditor
@@ -194,6 +195,8 @@ class SetupDialog(QDialog):
 
     # ------------------------------------------------------------------ pages
     def _welcome(self, area: QVBoxLayout) -> None:
+        area.addWidget(wordmark_with_motto(None, 34))
+        area.addSpacing(14)
         self.lang = language_box(self.opts.language)
         self.lang.currentIndexChanged.connect(lambda _i: self.change_language(self.lang.currentData()))
         add_row(area, tr("Sprache"), self.lang)
