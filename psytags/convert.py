@@ -8,7 +8,7 @@ import re
 import sys
 
 from . import longpath
-from .albumorder import album_root
+from .albumorder import album_root, is_disc_folder
 from .i18n import tr
 
 # What happens to characters in tag values that a file name cannot hold.
@@ -25,11 +25,31 @@ LINUX_NAME_LIMIT = 255                    # bytes of one file or folder name
 _GUESTS = re.compile(r"\s+(feat\.?|ft\.?|featuring)\s.*?(?=\s+-\s|$)", re.IGNORECASE)
 
 
-def album_home(folder: str) -> str:
+def _parent_is_album(disc_folder: str, old_folders=frozenset()) -> bool:
+    """A disc folder (CD2) belongs to the folder above it only if that holds no other album:
+    no folder beside it that is not a disc folder and has audio, or had it before the files
+    moved (``old_folders``, in normcase)."""
+    parent = os.path.dirname(disc_folder)
+    try:
+        names = os.listdir(parent)
+    except OSError:
+        return True
+    for name in names:
+        path = os.path.join(parent, name)
+        if os.path.isdir(path) and not is_disc_folder(path) and \
+                (os.path.normcase(os.path.normpath(path)) in old_folders or _has_audio(path)):
+            return False
+    return True
+
+
+def album_home(folder: str, old_folders=frozenset()) -> str:
     """The folder that stands for the album: its album folder, or the folder around it when
     that only wraps the album, as an unpacked archive does (Temp/X/X/<files>): a folder of the
-    same name with nothing else in it. A folder named like the artist is no wrapper."""
+    same name with nothing else in it. A folder named like the artist is no wrapper. A disc
+    folder lying beside other albums stands for itself."""
     home = album_root(folder)
+    if home != folder and not _parent_is_album(folder, old_folders):
+        home = folder
     while len(pathlib.PurePath(home).parts) > 3:
         parent = os.path.dirname(home)
         try:
@@ -100,10 +120,11 @@ def _is_inside(path: str, folder: str) -> bool:
 def emptied_album_folders(moves: list[tuple[str, str]]) -> list[str]:
     """Album folders no longer needed after ``moves`` (old path, new path): no file went into
     them and no audio file is left anywhere below them. Other leftovers do not count."""
+    moved = [(old, new) for old, new in moves if os.path.normcase(old) != os.path.normcase(new)]
+    old_folders = frozenset(os.path.normcase(os.path.normpath(os.path.dirname(old))) for old, _new in moved)
     targets: dict[str, list[str]] = {}
-    for old, new in moves:
-        if os.path.normcase(old) != os.path.normcase(new):
-            targets.setdefault(album_home(os.path.dirname(old)), []).append(new)
+    for old, new in moved:
+        targets.setdefault(album_home(os.path.dirname(old), old_folders), []).append(new)
     return [root for root, news in targets.items()
             if len(pathlib.PurePath(root).parts) > 2                       # never a drive or a top folder
             and not any(_is_inside(new, root) for new in news) and not _has_audio(root)]
@@ -142,6 +163,60 @@ def leftovers_in_renamed_albums(moves: list[tuple[str, str]]) -> list[str]:
         if all(t.startswith(here) for t in targets) and audio == targets:
             out += _junk_in(root)
     return out
+
+
+# Files of a rip that belong to the album: cue sheets and the ripper's log
+RIP_FILES = (".cue", ".log")
+
+
+def _free_name(path: str) -> str:
+    """``path``, or "name (2).ext" and so on if it exists already."""
+    stem, ext = os.path.splitext(path)
+    n = 1
+    while os.path.exists(longpath.io(path)):
+        n += 1
+        path = f"{stem} ({n}){ext}"
+    return path
+
+
+def carry_rip_files(moves: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Move the cue sheets and logs of every folder files left (old path, new path) into the
+    folder most of those files went to; a name that is taken there gets a number. Cue sheets,
+    moved or not, then name the new file names. Logs are never changed: rippers sign them.
+    Returns the moves done; a file that cannot move stays where it is."""
+    import shutil
+    from . import cuesheet
+    renames = {os.path.normcase(os.path.normpath(old)): new for old, new in moves if old != new}
+    homes: dict[str, dict[str, int]] = {}
+    for old, new in moves:
+        if old == new:
+            continue
+        count = homes.setdefault(os.path.dirname(old), {})
+        count[os.path.dirname(new)] = count.get(os.path.dirname(new), 0) + 1
+    done = []
+    for src, targets in homes.items():
+        dst = max(targets, key=targets.get)
+        same = os.path.normcase(os.path.normpath(src)) == os.path.normcase(os.path.normpath(dst))
+        try:
+            names = sorted(os.listdir(longpath.io(src)))
+        except OSError:
+            continue
+        for name in names:
+            path = os.path.join(src, name)
+            ext = os.path.splitext(name)[1].lower()
+            if ext not in RIP_FILES or not os.path.isfile(longpath.io(path)):
+                continue
+            target = path
+            if not same:
+                target = _free_name(os.path.join(dst, name))
+                try:
+                    shutil.move(longpath.io(path), longpath.io(target))
+                except OSError:
+                    continue
+                done.append((path, target))
+            if ext == ".cue":
+                cuesheet.rewrite(target, renames, src)
+    return done
 
 
 def fix_folder_case(moves: list[tuple[str, str]]) -> None:

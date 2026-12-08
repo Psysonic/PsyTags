@@ -611,5 +611,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: カバーをクリックすると「{1}」に取り込みます",
   "Not a readable image": "画像を読み込めません",
   "Cover too small ({1}x{2}, at least {3})": "カバーが小さすぎます ({1}x{2}、最小 {3})",
-  "Cover from COV: {1} of {2} albums": "COV のカバー: {2} 枚中 {1} 枚のアルバム"
+  "Cover from COV: {1} of {2} albums": "COV のカバー: {2} 枚中 {1} 枚のアルバム",
+  "Merge into one album": "1つのアルバムにまとめる",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "選択したアルバムを1つにまとめます。別々のフォルダーにある2枚のCDなど。",
+  "Split album": "アルバムを分ける",
+  "Undoes the merging of the selected albums.": "選択したアルバムのまとめを元に戻します。",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "離すとファイルを「{1}」に追加します",
+  "Merge albums": "アルバムをまとめる",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "1つのアルバムにまとめました: CD {1}枚。Ctrl+Z で元に戻せます",
+  "Add {1} files to “{2}”?": "{1}個のファイルを「{2}」に追加しますか?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "別のCDにすると番号はそのままです。CD {1} に追加すると最後のトラックの後から番号が続きます。",
+  "As its own CD": "別のCDにする",
+  "Add to CD {1}": "CD {1} に追加",
+  "Folders": "フォルダー",
+  "Files in the album folder": "アルバムフォルダー内のファイル",
+  "Update cue sheets to the new names and take them along with the logs": "CUE を新しい名前に合わせ、ログと一緒に移す",
+  "Create missing cue sheets from the tags": "足りない CUE をタグから作る",
+  "{1} cue sheets created": "{1} 個の CUE を作成しました"
 }

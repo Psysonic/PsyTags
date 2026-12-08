@@ -629,5 +629,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: щракнете върху обложка, за да я вземете за „{1}“",
   "Not a readable image": "Изображението не може да се прочете",
   "Cover too small ({1}x{2}, at least {3})": "Обложката е твърде малка ({1}x{2}, поне {3})",
-  "Cover from COV: {1} of {2} albums": "Обложка от COV: {1} от {2} албума"
+  "Cover from COV: {1} of {2} albums": "Обложка от COV: {1} от {2} албума",
+  "Merge into one album": "Обединяване в един албум",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Обединява маркираните албуми в един, например два диска в отделни папки.",
+  "Split album": "Разделяне на албума",
+  "Undoes the merging of the selected albums.": "Отменя обединяването на маркираните албуми.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Пуснете, за да добавите файловете към „{1}“",
+  "Merge albums": "Обединяване на албуми",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Обединено в един албум: {1} диска, Ctrl+Z го отменя",
+  "Add {1} files to “{2}”?": "Да се добавят ли {1} файла към „{2}“?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Като отделен диск запазват номерата си. Добавени към CD {1}, се номерират след последната му песен.",
+  "As its own CD": "Като отделен диск",
+  "Add to CD {1}": "Добавяне към CD {1}",
+  "Folders": "Папки",
+  "Files in the album folder": "Файлове в папката на албума",
+  "Update cue sheets to the new names and take them along with the logs": "Обновяване на CUE файловете с новите имена и преместване заедно с логовете",
+  "Create missing cue sheets from the tags": "Създаване на липсващи CUE файлове от таговете",
+  "{1} cue sheets created": "Създадени CUE файлове: {1}"
 }

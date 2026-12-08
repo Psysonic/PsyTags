@@ -1177,6 +1177,24 @@ class OldFolderTests(unittest.TestCase):
                  (os.path.join(self.temp, "Old", "CD2", "01.mp3"), self._new())]
         self.assertEqual(self._folders(moves), ["Old"])
 
+    def test_a_disc_folder_beside_another_album_goes_on_its_own(self):
+        # Parent/Live holds CD 1, Parent/CD2 the second disc, beside other albums
+        self._file("Parent", "Other Album", "01.mp3")
+        self._file("Parent", "Live", "cover.jpg")
+        self._file("Parent", "CD2", "cover.jpg")
+        moves = [(os.path.join(self.temp, "Parent", "Live", "01.mp3"), self._new()),
+                 (os.path.join(self.temp, "Parent", "CD2", "01.mp3"), self._new())]
+        self.assertEqual(sorted(self._folders(moves)),
+                         [os.path.join("Parent", "CD2"), os.path.join("Parent", "Live")])
+
+    def test_the_folder_around_two_moved_albums_stays(self):
+        self._file("Parent", "Live", "cover.jpg")
+        self._file("Parent", "CD2", "cover.jpg")
+        moves = [(os.path.join(self.temp, "Parent", "Live", "01.mp3"), self._new()),
+                 (os.path.join(self.temp, "Parent", "CD2", "01.mp3"), self._new())]
+        self.assertEqual(sorted(self._folders(moves)),
+                         [os.path.join("Parent", "CD2"), os.path.join("Parent", "Live")])
+
     def test_target_inside_the_old_folder_keeps_it(self):
         self._file("Old", "x.jpg")
         moves = [(os.path.join(self.temp, "Old", "01.mp3"), os.path.join(self.temp, "Old", "Sub", "01.mp3"))]
@@ -1235,6 +1253,13 @@ class WrapperFolderTests(unittest.TestCase):
         src = self._file("X", "X", "CD1", "01.mp3")
         self._file("X", "X", "CD2", "01.mp3")
         self.assertEqual(self._place(src, "Band - X", "01 Song"), os.path.join("Band - X", "01 Song.mp3"))
+
+    def test_a_disc_folder_beside_its_first_disc_lands_in_the_same_album(self):
+        # Parent/Live holds CD 1, Parent/CD2 the second disc: one album, next to both
+        cd1 = self._file("Parent", "Live", "01.mp3")
+        cd2 = self._file("Parent", "CD2", "01.mp3")
+        self.assertEqual(self._place(cd1, "Band - Live", "0101"), os.path.join("Parent", "Band - Live", "0101.mp3"))
+        self.assertEqual(self._place(cd2, "Band - Live", "0201"), os.path.join("Parent", "Band - Live", "0201.mp3"))
 
     def test_a_folder_with_more_inside_is_no_wrapper(self):
         src = self._file("X", "X", "01.mp3")

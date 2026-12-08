@@ -646,5 +646,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: клацніть обкладинку, щоб узяти її для «{1}»",
   "Not a readable image": "Зображення не читається",
   "Cover too small ({1}x{2}, at least {3})": "Обкладинка замала ({1}x{2}, щонайменше {3})",
-  "Cover from COV: {1} of {2} albums": "Обкладинка з COV: {1} з {2} альбомів"
+  "Cover from COV: {1} of {2} albums": "Обкладинка з COV: {1} з {2} альбомів",
+  "Merge into one album": "Об'єднати в один альбом",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Об'єднує позначені альбоми в один, наприклад два диски в окремих теках.",
+  "Split album": "Розділити альбом",
+  "Undoes the merging of the selected albums.": "Скасовує об'єднання позначених альбомів.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Відпустіть, щоб додати файли до «{1}»",
+  "Merge albums": "Об'єднання альбомів",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Об'єднано в один альбом: дисків {1}, Ctrl+Z скасовує",
+  "Add {1} files to “{2}”?": "Додати {1} файлів до «{2}»?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Окремим диском вони зберігають свої номери. Додані до CD {1} нумеруються після його останнього треку.",
+  "As its own CD": "Окремим диском",
+  "Add to CD {1}": "Додати до CD {1}",
+  "Folders": "Теки",
+  "Files in the album folder": "Файли в теці альбому",
+  "Update cue sheets to the new names and take them along with the logs": "Оновлювати файли CUE під нові назви й переносити їх разом із журналами",
+  "Create missing cue sheets from the tags": "Створювати відсутні файли CUE з тегів",
+  "{1} cue sheets created": "Створено файлів CUE: {1}"
 }

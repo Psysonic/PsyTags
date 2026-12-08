@@ -646,5 +646,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: щёлкните обложку, чтобы взять её для «{1}»",
   "Not a readable image": "Изображение не читается",
   "Cover too small ({1}x{2}, at least {3})": "Обложка слишком мала ({1}x{2}, не меньше {3})",
-  "Cover from COV: {1} of {2} albums": "Обложка из COV: {1} из {2} альбомов"
+  "Cover from COV: {1} of {2} albums": "Обложка из COV: {1} из {2} альбомов",
+  "Merge into one album": "Объединить в один альбом",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Объединяет отмеченные альбомы в один, например два диска в отдельных папках.",
+  "Split album": "Разделить альбом",
+  "Undoes the merging of the selected albums.": "Отменяет объединение отмеченных альбомов.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Отпустите, чтобы добавить файлы в «{1}»",
+  "Merge albums": "Объединение альбомов",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Объединено в один альбом: дисков {1}, Ctrl+Z отменяет",
+  "Add {1} files to “{2}”?": "Добавить {1} файлов в «{2}»?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Отдельным диском они сохраняют свои номера. Добавленные к CD {1} нумеруются после его последнего трека.",
+  "As its own CD": "Отдельным диском",
+  "Add to CD {1}": "Добавить к CD {1}",
+  "Folders": "Папки",
+  "Files in the album folder": "Файлы в папке альбома",
+  "Update cue sheets to the new names and take them along with the logs": "Обновлять файлы CUE под новые имена и переносить их вместе с журналами",
+  "Create missing cue sheets from the tags": "Создавать недостающие файлы CUE из тегов",
+  "{1} cue sheets created": "Создано файлов CUE: {1}"
 }

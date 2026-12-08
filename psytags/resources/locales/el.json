@@ -632,5 +632,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: κάντε κλικ σε ένα εξώφυλλο για να το πάρετε για «{1}»",
   "Not a readable image": "Η εικόνα δεν διαβάζεται",
   "Cover too small ({1}x{2}, at least {3})": "Το εξώφυλλο είναι πολύ μικρό ({1}x{2}, τουλάχιστον {3})",
-  "Cover from COV: {1} of {2} albums": "Εξώφυλλο από COV: {1} από {2} άλμπουμ"
+  "Cover from COV: {1} of {2} albums": "Εξώφυλλο από COV: {1} από {2} άλμπουμ",
+  "Merge into one album": "Συγχώνευση σε ένα άλμπουμ",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Συγχωνεύει τα επιλεγμένα άλμπουμ σε ένα, π.χ. δύο CD σε ξεχωριστούς φακέλους.",
+  "Split album": "Διαχωρισμός άλμπουμ",
+  "Undoes the merging of the selected albums.": "Αναιρεί τη συγχώνευση των επιλεγμένων άλμπουμ.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Αφήστε για να προσθέσετε τα αρχεία στο «{1}»",
+  "Merge albums": "Συγχώνευση άλμπουμ",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Συγχωνεύτηκε σε ένα άλμπουμ: {1} CD, το Ctrl+Z το αναιρεί",
+  "Add {1} files to “{2}”?": "Προσθήκη {1} αρχείων στο «{2}»;",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Ως ξεχωριστό CD κρατούν τους αριθμούς τους. Στο CD {1} αριθμούνται μετά το τελευταίο του κομμάτι.",
+  "As its own CD": "Ως ξεχωριστό CD",
+  "Add to CD {1}": "Προσθήκη στο CD {1}",
+  "Folders": "Φάκελοι",
+  "Files in the album folder": "Αρχεία στον φάκελο του άλμπουμ",
+  "Update cue sheets to the new names and take them along with the logs": "Ενημέρωση των CUE με τα νέα ονόματα και μεταφορά μαζί με τα log",
+  "Create missing cue sheets from the tags": "Δημιουργία των CUE που λείπουν από τις ετικέτες",
+  "{1} cue sheets created": "Δημιουργήθηκαν {1} αρχεία CUE"
 }

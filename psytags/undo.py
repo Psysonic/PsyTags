@@ -1,4 +1,4 @@
-"""Undo/redo for tag writes and renames."""
+"""Undo/redo for tag writes, renames and albums merged in the list."""
 from __future__ import annotations
 
 import copy
@@ -16,6 +16,8 @@ class _Change:
     after_fields: dict
     before_covers: list
     after_covers: list
+    before_link: object = None
+    after_link: object = None
 
 
 @dataclass
@@ -34,14 +36,14 @@ class Recorder:
     def before(self, track) -> None:
         if id(track) not in self._before:
             self._before[id(track)] = (track, track.path, copy.deepcopy(track._saved.fields),
-                                       list(track._saved.covers))
+                                       list(track._saved.covers), getattr(track, "album_link", None))
 
     def finish(self) -> Operation | None:
-        for track, path, fields, covers in self._before.values():
+        for track, path, fields, covers, link in self._before.values():
             c = _Change(track, path, track.path, fields, copy.deepcopy(track._saved.fields),
-                        covers, list(track._saved.covers))
+                        covers, list(track._saved.covers), link, getattr(track, "album_link", None))
             if c.before_path != c.after_path or c.before_fields != c.after_fields \
-                    or c.before_covers != c.after_covers:
+                    or c.before_covers != c.after_covers or c.before_link != c.after_link:
                 self.op.changes.append(c)
         return self.op if self.op.changes else None
 
@@ -91,6 +93,8 @@ def _apply_change(c: _Change, opts, forward: bool) -> None:
     target_path = c.after_path if forward else c.before_path
     fields = c.after_fields if forward else c.before_fields
     covers = c.after_covers if forward else c.before_covers
+    if hasattr(t, "album_link"):
+        t.album_link = c.after_link if forward else c.before_link
     if t.path != target_path:
         convert.rename(t, target_path)
     if t._saved.fields != fields or t._saved.covers != covers:

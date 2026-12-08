@@ -611,5 +611,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: kattintson egy borítóra, hogy átvegye ehhez: „{1}”",
   "Not a readable image": "Nem olvasható kép",
   "Cover too small ({1}x{2}, at least {3})": "A borító túl kicsi ({1}x{2}, legalább {3})",
-  "Cover from COV: {1} of {2} albums": "Borító innen: COV: {1} / {2} album"
+  "Cover from COV: {1} of {2} albums": "Borító innen: COV: {1} / {2} album",
+  "Merge into one album": "Egyesítés egy albummá",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Egyesíti a kijelölt albumokat, például két külön mappában lévő CD-t.",
+  "Split album": "Album szétválasztása",
+  "Undoes the merging of the selected albums.": "Visszavonja a kijelölt albumok egyesítését.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Engedje el a fájlok hozzáadásához ehhez: „{1}”",
+  "Merge albums": "Albumok egyesítése",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Egy albummá egyesítve: {1} CD, a Ctrl+Z visszavonja",
+  "Add {1} files to “{2}”?": "Hozzáad {1} fájlt ehhez: „{2}”?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Külön CD-ként megtartják a számukat. A(z) {1}. CD-hez adva az utolsó száma után folytatódik a számozás.",
+  "As its own CD": "Külön CD-ként",
+  "Add to CD {1}": "Hozzáadás a(z) {1}. CD-hez",
+  "Folders": "Mappák",
+  "Files in the album folder": "Fájlok az album mappájában",
+  "Update cue sheets to the new names and take them along with the logs": "A CUE-fájlok frissítése az új nevekre, és áthelyezésük a naplókkal együtt",
+  "Create missing cue sheets from the tags": "Hiányzó CUE-fájlok létrehozása a címkékből",
+  "{1} cue sheets created": "{1} CUE-fájl létrehozva"
 }
