@@ -15,7 +15,6 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Fixed
 
 - A disc folder such as "CD2" lying beside the first disc's folder, among other albums, was taken for a part of the folder around them: after renaming it stayed behind, the new album could be split over two places, and once that folder held nothing else, the whole folder went to the recycle bin. Such a disc folder now counts for itself.
-- Renaming with "Move old folders and leftovers to the recycle bin" left the old album folder behind on Linux when it lay on another drive than the home folder, such as a network share, and showed "These folders could not be removed". The folder now goes to the recycle bin of that drive, reported by Lincoln on Discord.
 
 ## [1.5.0] - 2026-12-07
 
