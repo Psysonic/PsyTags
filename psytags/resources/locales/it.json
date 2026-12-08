@@ -632,5 +632,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: fai clic su una copertina per prenderla per «{1}»",
   "Not a readable image": "Immagine non leggibile",
   "Cover too small ({1}x{2}, at least {3})": "Copertina troppo piccola ({1}x{2}, almeno {3})",
-  "Cover from COV: {1} of {2} albums": "Copertina da COV: {1} di {2} album"
+  "Cover from COV: {1} of {2} albums": "Copertina da COV: {1} di {2} album",
+  "Merge into one album": "Unisci in un album",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Unisce gli album selezionati in uno, ad esempio due CD in cartelle separate.",
+  "Split album": "Separa album",
+  "Undoes the merging of the selected albums.": "Annulla l'unione degli album selezionati.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Rilascia per aggiungere i file a «{1}»",
+  "Merge albums": "Unisci album",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Uniti in un album: {1} CD, Ctrl+Z annulla",
+  "Add {1} files to “{2}”?": "Aggiungere {1} file a «{2}»?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Come CD a sé mantengono i loro numeri. Aggiunti al CD {1}, vengono numerati dopo la sua ultima traccia.",
+  "As its own CD": "Come CD a sé",
+  "Add to CD {1}": "Aggiungi al CD {1}",
+  "Folders": "Cartelle",
+  "Files in the album folder": "File nella cartella dell'album",
+  "Update cue sheets to the new names and take them along with the logs": "Aggiornare i file CUE ai nuovi nomi e portarli insieme ai log",
+  "Create missing cue sheets from the tags": "Creare dai tag i file CUE mancanti",
+  "{1} cue sheets created": "{1} file CUE creati"
 }

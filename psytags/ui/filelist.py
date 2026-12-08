@@ -1,12 +1,13 @@
 """File list (left side of the main window), grouped by album."""
 from __future__ import annotations
 
+import bisect
 import re
 from dataclasses import dataclass, field
 
 from PySide6.QtCore import (QAbstractTableModel, QItemSelection, QItemSelectionModel,
                             QModelIndex, QMimeData, QPoint, QRect, QRectF, Qt, QTimer, QUrl, Signal)
-from PySide6.QtGui import QColor, QFont, QKeySequence, QPainter, QPen
+from PySide6.QtGui import QColor, QDrag, QFont, QFontMetrics, QKeySequence, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFileIconProvider, QFrame,
                                QHeaderView, QStyledItemDelegate, QStyleOptionViewItem, QTableView, QLineEdit)
 
@@ -20,6 +21,7 @@ from ..track import Track
 ICON_COL = 0
 ROW_HEIGHT = 28
 BAND_HEIGHT = 36
+DISC_HEIGHT = 24
 
 
 @dataclass
@@ -29,6 +31,32 @@ class AlbumBand:
     title: str
     info: str
     status: list[tuple[str, bool]] = field(default_factory=list)
+
+
+@dataclass
+class DiscLine:
+    """The line above each disc of an album with several discs or folders."""
+    tracks: list
+    label: str
+    folder: str             # shown when the album's files lie in more than one folder
+
+
+def disc_lines(bands: dict[int, AlbumBand]) -> dict[int, DiscLine]:
+    """Row -> line above it, for albums that have several discs or lie in several folders.
+    An album whose discs are not in order in the list gets none."""
+    from ..albummerge import disc
+    out = {}
+    for start, band in bands.items():
+        numbers = [disc(t) for t in band.tracks]
+        folders = {t.folder for t in band.tracks}
+        changes = [i for i, n in enumerate(numbers) if i == 0 or n != numbers[i - 1]]
+        if len(set(numbers)) < 2 and len(folders) < 2 or len(changes) > len(set(numbers)):
+            continue
+        for i in changes:
+            members = [t for t, n in zip(band.tracks, numbers) if n == numbers[i]]
+            folder = band.tracks[i].folder if len(folders) > 1 else ""
+            out[start + i] = DiscLine(members, tr("CD {1}", numbers[i]), folder)
+    return out
 
 
 DISCOGS = "discogs"         # status of an album tagged from Discogs: done, but not from MusicBrainz
@@ -194,6 +222,23 @@ class FileListModel(QAbstractTableModel):
         self._apply()
         self.endResetModel()
 
+    def gather_album(self, tracks: list[Track]) -> None:
+        """Bring the tracks of a merged album together at the place of its first track, in disc
+        and track order; the other rows keep their order."""
+        ids = {id(t) for t in tracks}
+        first = next((i for i, t in enumerate(self.all) if id(t) in ids), None)
+        if first is None:
+            return
+        rest = [t for t in self.all if id(t) not in ids]
+        place = sum(1 for t in self.all[:first] if id(t) not in ids)
+        album = sorted((t for t in self.all if id(t) in ids), key=sort_key)
+        self.keep_scroll = True
+        self.beginResetModel()
+        self.all = rest[:place] + album + rest[place:]
+        self._cache.clear()
+        self._apply()
+        self.endResetModel()
+
     def remove_tracks(self, tracks: list[Track]) -> None:
         ids = {id(t) for t in tracks}
         self.set_tracks([t for t in self.all if id(t) not in ids])
@@ -310,8 +355,7 @@ class _RowDelegate(_EditDelegate):
 
     def _cell(self, option, index) -> QRect:
         rect = QRect(option.rect)
-        if index.row() in self.view.bands:
-            rect.setTop(rect.top() + BAND_HEIGHT)
+        rect.setTop(rect.top() + self.view.heading_height(index.row()))
         return rect
 
     def paint(self, painter, option, index):
@@ -329,10 +373,17 @@ class FileListView(QTableView):
     columns_changed = Signal()              # width or order changed by the user
     sort_changed = Signal()
     header_menu = Signal(object)            # global position of a right click on the header
+    merge_dropped = Signal(list, list)      # dragged tracks, tracks of the album they were dropped on
+    drop_hint = Signal(str)                 # what letting go would do; empty when nothing
 
     def __init__(self, model: FileListModel, parent=None):
         super().__init__(parent)
         self.bands: dict[int, AlbumBand] = {}
+        self.discs: dict[int, DiscLine] = {}
+        self._starts: list[int] = []            # rows of the album headings, in order
+        self._press: QPoint | None = None       # a press on a heading, which may become a drag
+        self._drag_tracks: list | None = None   # tracks dragged inside the list
+        self._drop_row: int | None = None       # heading of the album a drag would go to
         self._restore_scroll: int | None = None
         self.setModel(model)
         self.setItemDelegate(_RowDelegate(self))
@@ -455,17 +506,21 @@ class FileListView(QTableView):
         m.keep_scroll = False
 
     def _forget_bands(self) -> None:
-        self.bands = {}
+        self.bands, self.discs, self._starts = {}, {}, []
         self._band_timer.start()
+
+    def heading_height(self, row: int) -> int:
+        """Room above the cells of ``row``: its album heading and its disc line."""
+        return (BAND_HEIGHT if row in self.bands else 0) + (DISC_HEIGHT if row in self.discs else 0)
 
     def _refresh_bands(self) -> None:
         new = album_bands(self.model().rows)
+        self.bands, self.discs, self._starts = new, disc_lines(new), sorted(new)
         vh = self.verticalHeader()
         for r in range(self.model().rowCount()):       # a reset keeps the old heights, so check every row
-            height = ROW_HEIGHT + BAND_HEIGHT if r in new else ROW_HEIGHT
+            height = ROW_HEIGHT + self.heading_height(r)
             if vh.sectionSize(r) != height:
                 vh.resizeSection(r, height)
-        self.bands = new
         if self._restore_scroll is not None:
             self.updateGeometries()                  # the range has to know the new row heights
             self.verticalScrollBar().setValue(self._restore_scroll)
@@ -478,8 +533,23 @@ class FileListView(QTableView):
             return self.bands[r]
         return None
 
+    def _disc_at(self, pos: QPoint) -> DiscLine | None:
+        r = self.rowAt(pos.y())
+        if r in self.discs:
+            top = self.rowViewportPosition(r) + (BAND_HEIGHT if r in self.bands else 0)
+            if top <= pos.y() < top + DISC_HEIGHT:
+                return self.discs[r]
+        return None
+
+    def _album_start(self, row: int) -> int | None:
+        """Row of the heading of the album ``row`` belongs to."""
+        i = bisect.bisect_right(self._starts, row) - 1
+        return self._starts[i] if row >= 0 and i >= 0 else None
+
     def mousePressEvent(self, e):
-        band = self._band_at(e.position().toPoint()) if e.button() in (
+        self._press = None
+        pos = e.position().toPoint()
+        band = (self._band_at(pos) or self._disc_at(pos)) if e.button() in (
             Qt.MouseButton.LeftButton, Qt.MouseButton.RightButton) else None
         if band is not None and e.button() == Qt.MouseButton.RightButton:
             # a right click on the heading selects the album, then the context menu opens;
@@ -493,8 +563,23 @@ class FileListView(QTableView):
                 self.toggle_tracks(band.tracks)      # Ctrl adds it to the selection or takes it out
             else:
                 self.select_tracks(band.tracks, band.tracks[0])
+            self._press = pos                        # dragging from here moves the album
             return
         super().mousePressEvent(e)
+
+    def mouseMoveEvent(self, e):
+        if self._press is not None:
+            if not e.buttons() & Qt.MouseButton.LeftButton:
+                self._press = None
+            elif (e.position().toPoint() - self._press).manhattanLength() >= QApplication.startDragDistance():
+                self._press = None
+                self.startDrag(Qt.DropAction.CopyAction)
+            return
+        super().mouseMoveEvent(e)
+
+    def mouseReleaseEvent(self, e):
+        self._press = None
+        super().mouseReleaseEvent(e)
 
     def paintEvent(self, e):
         super().paintEvent(e)
@@ -509,13 +594,47 @@ class FileListView(QTableView):
         for r in range(first, last + 1):
             if r in self.bands:
                 self._paint_band(p, r)
+            if r in self.discs:
+                self._paint_disc(p, r)
         p.end()
+
+    def _paint_disc(self, p: QPainter, row: int) -> None:
+        line = self.discs[row]
+        top = self.rowViewportPosition(row) + (BAND_HEIGHT if row in self.bands else 0)
+        rect = QRect(0, top, self.viewport().width(), DISC_HEIGHT)
+        p.fillRect(rect, QColor(theme.BACKGROUND))
+        if row not in self.bands:                    # the first disc sits right under the heading
+            p.fillRect(QRect(rect.left(), rect.top(), rect.width(), 1), QColor(theme.BORDER))
+        p.fillRect(QRect(rect.left(), rect.bottom(), rect.width(), 1), QColor(theme.BORDER))
+        strong = QFont(self.font())
+        strong.setPixelSize(12)
+        strong.setWeight(QFont.Weight.DemiBold)
+        p.setFont(strong)
+        p.setPen(QColor(theme.ACCENT_INK))
+        room = rect.adjusted(26, 0, -12, 0)
+        p.drawText(room, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, line.label)
+        if line.folder:
+            used = p.fontMetrics().horizontalAdvance(line.label) + 12
+            small = QFont(self.font())
+            small.setPixelSize(12)
+            p.setFont(small)
+            p.setPen(QColor(theme.SECONDARY))
+            rest = room.adjusted(used, 0, 0, 0)
+            text = p.fontMetrics().elidedText(line.folder, Qt.TextElideMode.ElideLeft, max(0, rest.width()))
+            p.drawText(rest, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, text)
 
     def _paint_band(self, p: QPainter, row: int) -> None:
         band = self.bands[row]
         rect = QRect(0, self.rowViewportPosition(row), self.viewport().width(), BAND_HEIGHT)
         p.fillRect(rect, QColor(theme.CHROME))
         p.fillRect(QRect(rect.left(), rect.bottom(), rect.width(), 1), QColor(theme.BORDER))
+        if row == self._drop_row:                    # a drag would add the dragged files here
+            tint = QColor(theme.ACCENT)
+            tint.setAlpha(46)
+            p.fillRect(rect, tint)
+            p.setPen(QPen(QColor(theme.ACCENT), 2))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRect(rect.adjusted(1, 1, -1, -1))
         right = self._paint_chips(p, rect, band.status)
         strong = QFont(self.font())
         strong.setWeight(QFont.Weight.DemiBold)
@@ -605,26 +724,150 @@ class FileListView(QTableView):
             self.select_tracks(self.selected_tracks() + list(tracks), tracks[0], scroll=False)
 
     # -- drag & drop ---------------------------------------------------------
+    # Files from outside load into the list. Files dragged inside the list onto another
+    # album become part of it.
+    def startDrag(self, actions):
+        """Drags the selected files with a small label instead of a picture of every row."""
+        self._drag_tracks = self.selected_tracks()
+        try:
+            rows = self.selectionModel().selectedRows()
+            if not rows or not self._drag_tracks:
+                return
+            drag = QDrag(self)
+            drag.setMimeData(self.model().mimeData(rows))
+            drag.setPixmap(self._drag_label(self._drag_tracks))
+            drag.setHotSpot(QPoint(-14, -10))
+            drag.exec(actions, Qt.DropAction.CopyAction)
+        finally:
+            self._drag_tracks = None
+            self._set_drop(None)
+
+    def drag_label_text(self, tracks: list) -> str:
+        from ..websources.albumauto import album_title, group_albums
+        albums = group_albums(tracks)
+        count = tr("{1} Titel", len(tracks))
+        return f"{count} · {album_title(albums[0])}" if len(albums) == 1 else count
+
+    def _drag_label(self, tracks: list) -> QPixmap:
+        font = QFont(self.font())
+        font.setWeight(QFont.Weight.DemiBold)
+        metrics = QFontMetrics(font)
+        text = metrics.elidedText(self.drag_label_text(tracks), Qt.TextElideMode.ElideRight, 360)
+        width, height = metrics.horizontalAdvance(text) + 28, metrics.height() + 14
+        ratio = self.devicePixelRatioF()
+        pix = QPixmap(int(width * ratio), int(height * ratio))
+        pix.setDevicePixelRatio(ratio)
+        pix.fill(Qt.GlobalColor.transparent)
+        p = QPainter(pix)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(QPen(QColor(theme.ACCENT), 1.5))
+        p.setBrush(QColor(theme.BUTTON))
+        p.drawRoundedRect(QRectF(0.75, 0.75, width - 1.5, height - 1.5), 8, 8)
+        p.setFont(font)
+        p.setPen(QColor(theme.TEXT))
+        p.drawText(QRect(14, 0, width - 28, height), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, text)
+        p.end()
+        return pix
+
+    def _set_drop(self, row: int | None) -> None:
+        if row == self._drop_row:
+            return
+        self._drop_row = row
+        band = self.bands.get(row) if row is not None else None
+        self.drop_hint.emit(tr("Loslassen legt die Dateien zu „{1}“", band.title) if band else "")
+        self.viewport().update()
+
+    def _drop_target(self, pos: QPoint) -> int | None:
+        """Heading of the album under ``pos`` if the dragged files may go there."""
+        start = self._album_start(self.rowAt(pos.y()))
+        if start is None or not self._drag_tracks:
+            return None
+        dragged = {id(t) for t in self._drag_tracks}
+        if any(id(t) in dragged for t in self.bands[start].tracks):
+            return None
+        return start
+
     def dragEnterEvent(self, e):
-        if e.source() is not self and e.mimeData().hasUrls():
+        if e.source() is self and self._drag_tracks:
+            e.setDropAction(Qt.DropAction.CopyAction)
+            e.accept()
+        elif e.source() is not self and e.mimeData().hasUrls():
             e.acceptProposedAction()
         else:
             e.ignore()
 
     def dragMoveEvent(self, e):
-        if e.source() is not self and e.mimeData().hasUrls():
+        if e.source() is self:
+            super().dragMoveEvent(e)                 # scrolls the list near its edges
+            row = self._drop_target(e.position().toPoint())
+            self._set_drop(row)
+            if row is None:
+                e.ignore()
+            else:
+                e.setDropAction(Qt.DropAction.CopyAction)
+                e.accept()
+        elif e.mimeData().hasUrls():
             e.acceptProposedAction()
         else:
             e.ignore()
 
+    def dragLeaveEvent(self, e):
+        self._set_drop(None)
+        super().dragLeaveEvent(e)
+
     def dropEvent(self, e):
+        if e.source() is self:
+            row = self._drop_target(e.position().toPoint())
+            moving = list(self._drag_tracks or [])
+            self._set_drop(None)
+            if row is not None and moving:
+                target = list(self.bands[row].tracks)
+                e.setDropAction(Qt.DropAction.CopyAction)
+                e.accept()
+                # after the drag has ended: a question may follow
+                QTimer.singleShot(0, lambda: self.merge_dropped.emit(moving, target))
+            else:
+                e.ignore()
+            return
         paths = [u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
         if paths:
             add = bool(e.modifiers() & Qt.KeyboardModifier.ControlModifier)
             self.files_dropped.emit(paths, add)
             e.acceptProposedAction()
 
+    def _step(self, e) -> bool:
+        """Up and Down go from album heading to album heading; with Ctrl, from track to track.
+        From a heading, Ctrl+Down goes to the album's first track, Ctrl+Up to the last track
+        of the album before."""
+        mods = e.modifiers() & ~Qt.KeyboardModifier.KeypadModifier
+        if not self._starts or mods not in (Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.ControlModifier):
+            return False
+        rows, row = self.model().rowCount(), self.currentIndex().row()
+        if row < 0:
+            return False
+        i = bisect.bisect_right(self._starts, row) - 1
+        start = self._starts[i]
+        end = (self._starts[i + 1] if i + 1 < len(self._starts) else rows) - 1
+        heading = self.selected_rows() == list(range(start, end + 1))
+        down = e.key() == Qt.Key.Key_Down
+        if mods == Qt.KeyboardModifier.NoModifier:
+            j = i + 1 if down else (i - 1 if heading else i)
+            if 0 <= j < len(self._starts):
+                band = self.bands[self._starts[j]]
+                self.select_tracks(band.tracks, band.tracks[0])
+            return True
+        if heading:
+            target = start if down else start - 1
+        else:
+            target = row + 1 if down else row - 1
+        if 0 <= target < rows:
+            t = self.model().rows[target]
+            self.select_tracks([t], t)
+        return True
+
     def keyPressEvent(self, e):
+        if e.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down) and self._step(e):
+            return
         if e.matches(QKeySequence.StandardKey.Copy) or e.matches(QKeySequence.StandardKey.Paste) \
                 or e.matches(QKeySequence.StandardKey.Cut) or e.matches(QKeySequence.StandardKey.SelectAll):
             e.ignore()           # handled by main window actions

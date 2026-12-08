@@ -611,5 +611,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags：点击封面即可用于“{1}”",
   "Not a readable image": "图像无法读取",
   "Cover too small ({1}x{2}, at least {3})": "封面太小（{1}x{2}，至少 {3}）",
-  "Cover from COV: {1} of {2} albums": "来自 COV 的封面：{2} 张专辑中的 {1} 张"
+  "Cover from COV: {1} of {2} albums": "来自 COV 的封面：{2} 张专辑中的 {1} 张",
+  "Merge into one album": "合并为一张专辑",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "将选中的专辑合并为一张，例如放在不同文件夹中的两张 CD。",
+  "Split album": "拆分专辑",
+  "Undoes the merging of the selected albums.": "撤销选中专辑的合并。",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "松开即可将文件加入“{1}”",
+  "Merge albums": "合并专辑",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "已合并为一张专辑：{1} 张 CD，Ctrl+Z 可撤销",
+  "Add {1} files to “{2}”?": "将 {1} 个文件加入“{2}”？",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "作为单独的 CD 时保留原编号。加入 CD {1} 时接在其最后一首之后编号。",
+  "As its own CD": "作为单独的 CD",
+  "Add to CD {1}": "加入 CD {1}",
+  "Folders": "文件夹",
+  "Files in the album folder": "专辑文件夹中的文件",
+  "Update cue sheets to the new names and take them along with the logs": "按新名称更新 CUE 文件，并与日志一起移动",
+  "Create missing cue sheets from the tags": "根据标签创建缺少的 CUE 文件",
+  "{1} cue sheets created": "已创建 {1} 个 CUE 文件"
 }

@@ -629,5 +629,22 @@
   "PsyTags: click a cover to take it for “{1}”": "PsyTags: klik op een hoes om die over te nemen voor ‘{1}’",
   "Not a readable image": "Geen leesbare afbeelding",
   "Cover too small ({1}x{2}, at least {3})": "Hoes te klein ({1}x{2}, minstens {3})",
-  "Cover from COV: {1} of {2} albums": "Hoes van COV: {1} van {2} albums"
+  "Cover from COV: {1} of {2} albums": "Hoes van COV: {1} van {2} albums",
+  "Merge into one album": "Samenvoegen tot één album",
+  "Merges the selected albums into one, such as two CDs in separate folders.": "Voegt de gemarkeerde albums samen tot één, bijvoorbeeld twee cd's in aparte mappen.",
+  "Split album": "Album splitsen",
+  "Undoes the merging of the selected albums.": "Maakt het samenvoegen van de gemarkeerde albums ongedaan.",
+  "CD {1}": "CD {1}",
+  "Let go to add the files to “{1}”": "Loslaten voegt de bestanden toe aan ‘{1}’",
+  "Merge albums": "Albums samenvoegen",
+  "Merged into one album: {1} CDs, Ctrl+Z undoes it": "Samengevoegd tot één album: {1} cd's, Ctrl+Z maakt het ongedaan",
+  "Add {1} files to “{2}”?": "{1} bestanden toevoegen aan ‘{2}’?",
+  "As a CD of their own they keep their numbers. Added to CD {1}, they are numbered on after its last track.": "Als eigen cd houden ze hun nummers. Toegevoegd aan cd {1} worden ze na het laatste nummer doorgenummerd.",
+  "As its own CD": "Als eigen cd",
+  "Add to CD {1}": "Aan cd {1} toevoegen",
+  "Folders": "Mappen",
+  "Files in the album folder": "Bestanden in de albummap",
+  "Update cue sheets to the new names and take them along with the logs": "CUE-bestanden aan de nieuwe namen aanpassen en met de logs meenemen",
+  "Create missing cue sheets from the tags": "Ontbrekende CUE-bestanden uit de tags aanmaken",
+  "{1} cue sheets created": "{1} CUE-bestanden aangemaakt"
 }

@@ -9,6 +9,22 @@
 - **Abspielen** (F4) startet die markierten Dateien.
 - **Entf** nimmt Dateien nur aus der Liste. Auf der Festplatte bleiben sie.
 
+## Mit der Tastatur durch die Liste
+
+- **Pfeil runter** und **Pfeil hoch** springen von Album zu Album und markieren jeweils das ganze Album. Rechts sehen Sie sofort Cover und Felder, etwa um vor dem Umbenennen jedes Cover zu prüfen. Ist ein einzelner Track markiert, geht es zum nächsten Album bzw. zurück zum Kopf des eigenen.
+- **Strg+Pfeil runter** und **Strg+Pfeil hoch** gehen Track für Track, auch über die Grenze zum nächsten Album. Von einem markierten Album aus führt Strg+Pfeil runter zu seinem ersten Track, Strg+Pfeil hoch zum letzten Track des Albums davor.
+- Mit **Umschalt** und den Pfeilen erweitern Sie die Markierung wie gewohnt.
+
+## Alben zusammenlegen
+
+Liegen die CDs eines Albums in eigenen Ordnern, zeigt die Liste sie als getrennte Alben. So legen Sie sie zusammen:
+
+1. Ziehen Sie das zweite Album an seiner Kopfzeile auf das erste. Oder markieren Sie beide und wählen **Zu einem Album zusammenlegen** (Strg+J) im Rechtsklick-Menü.
+2. Das gezogene Album wird die nächste CD und übernimmt Albumname, Albuminterpret und Jahr. Über jeder CD steht eine Zeile mit ihrer Nummer und ihrem Ordner.
+3. Taggen Sie das Album danach wie gewohnt, etwa über MusicBrainz. Beim Umbenennen landen alle CDs in einem Ordner.
+
+Einzelne Dateien lassen sich genauso auf ein Album ziehen. Dann fragt PsyTags, ob sie eine eigene CD werden oder an die letzte CD angehängt werden. **Album trennen** im Rechtsklick-Menü hebt das Zusammenlegen auf, Strg+Z nimmt es zurück.
+
 ## Das Tag-Panel
 
 Rechts stehen die Felder der markierten Dateien. Sind mehrere Dateien markiert und die Werte verschieden, steht das im Feld, und eine Änderung gilt für alle markierten. Ein Klick in ein Feld markiert seinen ganzen Inhalt, sodass Sie ihn gleich überschreiben. **Tag speichern** (Strg+S) schreibt sie. Das Panel blenden Sie mit Strg+Q aus und ein, **Tag-Panel anpassen…** im Menü ≡ bestimmt die Felder. Unten im Panel zeigt der Kasten **Aktivität**, was gerade läuft, mit Fortschritt und den letzten drei Meldungen. Im selben Fenster lässt er sich abschalten; dann stehen die Meldungen wie früher unten in der Statusleiste.

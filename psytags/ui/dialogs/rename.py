@@ -288,14 +288,30 @@ class SchemeEditor(QWidget):
         column = QVBoxLayout(body)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(8)
+        # two groups: where the album goes, and what goes into its folder besides the music
+        column.addWidget(self._group_label(tr("Ordner")))
         column.addWidget(self._target_part())
-        self.cover_box = QCheckBox(tr("Cover als Bilddatei in den Albumordner legen (cover.jpg)"))
-        self.cover_box.setChecked(namescheme.cover_file_enabled())
-        column.addWidget(self.cover_box)
         self.cleanup_box = QCheckBox(tr("Alte Ordner und Reste wie Bilder in den Papierkorb verschieben"))
         self.cleanup_box.setChecked(namescheme.cleanup_enabled())
         column.addWidget(self.cleanup_box)
+        column.addSpacing(10)
+        column.addWidget(self._group_label(tr("Dateien im Albumordner")))
+        self.cover_box = QCheckBox(tr("Cover als Bilddatei in den Albumordner legen (cover.jpg)"))
+        self.cover_box.setChecked(namescheme.cover_file_enabled())
+        column.addWidget(self.cover_box)
+        self.rip_box = QCheckBox(tr("CUE-Sheets an die neuen Namen anpassen und mit den Logs mitnehmen"))
+        self.rip_box.setChecked(namescheme.rip_files_enabled())
+        column.addWidget(self.rip_box)
+        self.cue_box = QCheckBox(tr("Fehlende CUE-Sheets aus den Tags anlegen"))
+        self.cue_box.setChecked(namescheme.new_cue_enabled())
+        column.addWidget(self.cue_box)
         return card
+
+    @staticmethod
+    def _group_label(text: str) -> QLabel:
+        label = QLabel(text)
+        label.setObjectName("FieldLabel")
+        return label
 
     def _target_part(self) -> QWidget:
         """Optional: finished albums go to a folder of their own instead of next to the old one."""
@@ -386,6 +402,12 @@ class SchemeEditor(QWidget):
     def cover_file(self) -> bool:
         return self.cover_box.isChecked()
 
+    def rip_files(self) -> bool:
+        return self.rip_box.isChecked()
+
+    def new_cue(self) -> bool:
+        return self.cue_box.isChecked()
+
     # ------------------------------------------------------------------ result
     def update_preview(self) -> None:
         self.chips.fit()
@@ -402,6 +424,8 @@ class SchemeEditor(QWidget):
         namescheme.save(self.tokens())
         namescheme.set_cleanup(self.cleanup())
         namescheme.set_cover_file(self.cover_file())
+        namescheme.set_rip_files(self.rip_files())
+        namescheme.set_new_cue(self.new_cue())
         namescheme.set_target(self.target_box.isChecked(), self.target_edit.text())
 
 
@@ -454,6 +478,12 @@ class RenameDialog(QDialog):
 
     def cover_file(self) -> bool:
         return self.scheme.cover_file()
+
+    def rip_files(self) -> bool:
+        return self.scheme.rip_files()
+
+    def new_cue(self) -> bool:
+        return self.scheme.new_cue()
 
     def accept(self) -> None:
         self.scheme.save()

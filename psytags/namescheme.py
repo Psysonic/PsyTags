@@ -143,3 +143,21 @@ def cover_file_enabled() -> bool:
 
 def set_cover_file(on: bool) -> None:
     config.settings().setValue("rename/cover_file", bool(on))
+
+
+def rip_files_enabled() -> bool:
+    """When renaming, point cue sheets at the new names and take them along with the logs."""
+    return config.settings().value("rename/rip_files", True) in (True, "true")
+
+
+def set_rip_files(on: bool) -> None:
+    config.settings().setValue("rename/rip_files", bool(on))
+
+
+def new_cue_enabled() -> bool:
+    """After renaming, write a cue sheet from the tags for albums that have none. Off unless asked for."""
+    return config.settings().value("rename/new_cue", False) in (True, "true")
+
+
+def set_new_cue(on: bool) -> None:
+    config.settings().setValue("rename/new_cue", bool(on))

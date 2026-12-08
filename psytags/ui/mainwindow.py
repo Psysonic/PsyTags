@@ -320,6 +320,8 @@ class MainWindow(QMainWindow):
         self.model.edited.connect(self._list_edited)
         self.view.files_dropped.connect(lambda p, add: self.load_paths(p, add))
         self.view.context_menu.connect(self._context_menu)
+        self.view.merge_dropped.connect(lambda moving, target: self.merge_albums(target, moving))
+        self.view.drop_hint.connect(lambda text: self.message(text))
         self.view.selectionModel().selectionChanged.connect(self._selection_changed)
         self.view.doubleClicked.connect(lambda i: None)
         self._restore_sort()
@@ -537,6 +539,10 @@ class MainWindow(QMainWindow):
                               "auto-all")
         self.act_batch_summary = A("Übersicht des letzten Laufs…", self.show_batch_summary, None,
                                    "Zeigt das Ergebnis des letzten automatischen Laufs.", "batch-summary")
+        self.act_merge = A("Zu einem Album zusammenlegen", lambda: self.merge_selected(), "Ctrl+J",
+                           "Legt die markierten Alben zu einem zusammen, etwa zwei CDs in getrennten Ordnern.")
+        self.act_split = A("Album trennen", lambda: self.split_selected(), None,
+                           "Hebt das Zusammenlegen der markierten Alben auf.")
         # Tools / misc
         self.act_play = A("Abspielen", self.play, "F4", "Öffnet die markierten Dateien im Standard-Player.", extra_shortcuts=["Ctrl+Shift+T"])
         # Help
@@ -658,6 +664,10 @@ class MainWindow(QMainWindow):
             a.setEnabled(bool(self.model.rows))
         self.act_batch_summary.setEnabled(bool(self._last_batch))
         self.act_save.setEnabled(has_sel)
+        selected = self.view.selected_tracks() if has_sel else []
+        from ..websources import albumauto
+        self.act_merge.setEnabled(len(albumauto.group_albums(selected)) > 1)
+        self.act_split.setEnabled(any(t.album_link is not None for t in selected))
         self.act_undo.setEnabled(self.undo.can_undo())
         self.act_redo.setEnabled(self.undo.can_redo() or self.last_action is not None)
 
@@ -955,7 +965,8 @@ class MainWindow(QMainWindow):
         self.panel.load(tracks)
 
     # ------------------------------------------------------------------ converters
-    def _rename(self, pairs: list[tuple[Track, str]], label: str, remove_old_albums: bool = False):
+    def _rename(self, pairs: list[tuple[Track, str]], label: str, remove_old_albums: bool = False,
+                rip_files: bool = False):
         rec = Recorder(label)
         errors = []
         moves = []
@@ -972,6 +983,8 @@ class MainWindow(QMainWindow):
         if errors:
             QMessageBox.warning(self, tr("Fehler"), "\n".join(errors[:30]))
         convert.fix_folder_case(moves)
+        if rip_files:                             # before the clean-up, which would take them along
+            convert.carry_rip_files(moves)
         if remove_old_albums:
             self._trash_old_albums(moves)
         self._update_actions()
@@ -986,6 +999,14 @@ class MainWindow(QMainWindow):
             self.message(tr("{1} alte Ordner oder Dateien in den Papierkorb verschoben", len(leftovers) - len(failed)), 8000)
         if failed:
             QMessageBox.warning(self, tr("Fehler"), tr("Diese Ordner konnten nicht entfernt werden:\n{1}", "\n".join(failed)))
+
+    def _write_cue_sheets(self, tracks: list[Track]) -> None:
+        """A cue sheet from the tags for every renamed album that has none."""
+        from .. import cuesheet
+        from ..websources import albumauto
+        written = cuesheet.write_missing(albumauto.group_albums(tracks))
+        if written:
+            self.message(tr("{1} CUE-Sheets angelegt", len(written)), 8000)
 
     def _write_cover_files(self, tracks: list[Track]) -> None:
         """The cover as cover.jpg in every album folder that has no image file yet."""
@@ -1802,6 +1823,84 @@ class MainWindow(QMainWindow):
         self._write(tr("Nummern schreiben"), ordered,
                     lambda t: [t.set(k, v) for k, v in plan.get(id(t), {}).items()])
 
+    # ------------------------------------------------------------------ merging albums
+    def merge_selected(self) -> None:
+        """The first selected album takes in the other selected tracks."""
+        from ..websources import albumauto
+        selected = self.view.selected_tracks()
+        if len(albumauto.group_albums(selected)) < 2:
+            return
+        albums = albumauto.group_albums(list(self.model.rows))
+        target = next(a for a in albums if any(t is selected[0] for t in a))
+        self.merge_albums(target, selected)
+
+    def merge_albums(self, target: list[Track], moving: list[Track], own_disc: bool | None = None) -> None:
+        """Make ``moving`` part of the album ``target``. Whole albums become its next discs;
+        for single files the user chooses between a disc of their own and the last disc."""
+        from .. import albummerge
+        from ..websources import albumauto
+        inside = {id(t) for t in target}
+        moving = [t for t in moving if id(t) not in inside]
+        if not target or not moving:
+            return
+        if own_disc is None:
+            if albummerge.is_whole_album(moving, albumauto.group_albums(list(self.model.rows))):
+                own_disc = True
+            else:
+                own_disc = self._ask_merge(target, moving)
+                if own_disc is None:
+                    return
+        link = next((t.album_link for t in target if t.album_link is not None), None) or albummerge.new_link()
+        plan = albummerge.plan(target, moving, own_disc, numbering.NumberFormat.load())
+        tracks = list(target) + moving
+
+        def mutate(t):
+            for name, values in plan.get(id(t), {}).items():
+                t.set(name, values)
+            t.album_link = link
+        self._write(tr("Alben zusammenlegen"), tracks, mutate)
+        self.model.gather_album(tracks)
+        first = sorted(tracks, key=albumorder.sort_key)[0]
+        self.view.select_tracks(tracks, first)
+        self.panel.load(tracks)
+        self.message(tr("Zu einem Album zusammengelegt: {1} CDs, Strg+Z macht es rückgängig",
+                        len(albummerge.discs(tracks))), 8000)
+
+    def _ask_merge(self, target: list[Track], moving: list[Track]) -> bool | None:
+        """True: the files become a disc of their own; False: they join the last disc; None: cancel."""
+        from .. import albummerge
+        from ..websources.albumauto import album_title
+        last = max(albummerge.discs(target))
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(tr("Alben zusammenlegen"))
+        box.setText(tr("{1} Dateien zu „{2}“ legen?", len(moving), album_title(target)))
+        box.setInformativeText(tr("Als eigene CD behalten sie ihre Nummern. Angehängt werden sie hinter dem letzten Track von CD {1} weiter nummeriert.", last))
+        own = box.addButton(tr("Als eigene CD"), QMessageBox.ButtonRole.AcceptRole)
+        join = box.addButton(tr("An CD {1} anhängen", last), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(own)
+        box.exec()
+        if box.clickedButton() is own:
+            return True
+        if box.clickedButton() is join:
+            return False
+        return None
+
+    def split_selected(self) -> None:
+        """Merged albums of the selection become separate again; the tags stay as they are."""
+        links = {t.album_link for t in self.view.selected_tracks() if t.album_link is not None}
+        tracks = [t for t in self.model.rows if t.album_link in links]
+        if not tracks:
+            return
+        rec = Recorder(tr("Album trennen"))
+        for t in tracks:
+            rec.before(t)
+            t.album_link = None
+        self.undo.push(rec.finish())
+        self.model.refresh_tracks(tracks)
+        self._update_actions()
+
     def number_selected(self, tracks=None) -> None:
         from ..websources import albumauto
         selection = self.view.selected_tracks()
@@ -1829,14 +1928,16 @@ class MainWindow(QMainWindow):
         if not d.exec():
             return
         tokens, cleanup, base = d.tokens(), d.cleanup() and namescheme.FOLDER in d.tokens(), d.target()
-        cover_file = d.cover_file()
+        cover_file, rip_files, new_cue = d.cover_file(), d.rip_files(), d.new_cue()
 
         def run() -> None:
             tracks = tracks_of()
             self._rename([(t, namescheme.target_path(t, tokens, base)) for t in tracks], tr("Umbenennen"),
-                         remove_old_albums=cleanup)
+                         remove_old_albums=cleanup, rip_files=rip_files)
             if cover_file:                        # after the clean-up, which would take old images along
                 self._write_cover_files(tracks)
+            if new_cue:
+                self._write_cue_sheets(tracks)
         run()
         self.last_action = run
 
@@ -2150,6 +2251,9 @@ class MainWindow(QMainWindow):
         m.addAction(self.act_ttf)
         m.addAction(self.act_ttf_all)
         m.addAction(self.act_numbers)
+        m.addAction(self.act_merge)
+        if self.act_split.isEnabled():
+            m.addAction(self.act_split)
         src = m.addMenu(tr("&Manuell suchen"))
         src.aboutToShow.connect(lambda: self._fill_sources_submenu(src))
         covers = m.addMenu(tr("Cover &holen"))
