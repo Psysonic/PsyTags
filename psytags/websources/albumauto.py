@@ -558,6 +558,22 @@ def attach_strays(entries: list) -> list:
     return out
 
 
+def merge_batch(old: list, new: list) -> list:
+    """The overview after a second run over some of its albums: a new row takes the place of the
+    row with the same files, the other albums stay; an album not yet listed comes at the end."""
+    out = list(old)
+    for entry in new:
+        ids = {id(t) for t in entry.tracks}
+        at = [i for i, e in enumerate(out) if any(id(t) in ids for t in e.tracks)]
+        if not at:
+            out.append(entry)
+            continue
+        out[at[0]] = entry
+        for i in reversed(at[1:]):
+            del out[i]
+    return out
+
+
 def album_title(tracks: list) -> str:
     t = tracks[0]
     album = _first(t, "ALBUM")

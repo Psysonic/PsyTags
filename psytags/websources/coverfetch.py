@@ -21,6 +21,7 @@ def _norm(s: str) -> str:
     s = unicodedata.normalize("NFKD", s or "")
     s = "".join(c for c in s if not unicodedata.combining(c)).casefold()
     s = s.replace("&", " and ").replace("’", "'")
+    s = re.sub(r"(?<=\d)(?=[^\W\d_])|(?<=[^\W\d_])(?=\d)", " ", s)     # "12x5" is "12 X 5"
     return re.sub(r"[^\w]+", " ", s).strip()
 
 

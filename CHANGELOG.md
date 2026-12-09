@@ -26,6 +26,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- "Recognize by fingerprint" on an album of the summary replaced the whole summary with that one album; the other albums of the run were gone. The album's row is now updated and the rest stays.
+- An album tagged with digits and letters run together, such as "12x5", was not found on MusicBrainz, where it is listed as "12 X 5": the search compares whole words. It now asks once more with the digits apart, and the automatic accepts the result.
 - A disc folder such as "CD2" lying beside the first disc's folder, among other albums, was taken for a part of the folder around them: after renaming it stayed behind, the new album could be split over two places, and once that folder held nothing else, the whole folder went to the recycle bin. Such a disc folder now counts for itself.
 - The building blocks of the naming scheme could not be dragged into a new order, only removed and added again. Dragging works again. Reported by Fetta, Lincoln and moldavia on Discord.
 - With "Move old folders and leftovers such as images to the recycle bin", the old album folder stayed behind empty on drives without a recycle bin, such as network shares, with an error, and the artist folder around it stayed too. Empty old folders are now deleted directly, and so are the folders above them that are left empty, up to the opened folder. Reported by Lincoln on Discord.

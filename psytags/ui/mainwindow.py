@@ -1757,7 +1757,7 @@ class MainWindow(QMainWindow):
             if acoustid.ready():                    # no tags to go by, or nothing certain: listen
                 entry = self._sound_one(tracks, res.reason)
                 if entry.ok or entry.by_sound:
-                    self._last_batch = [entry]
+                    self._remember_batch([entry], keep=True)
                     self._update_actions()
                     self.show_batch_summary()
                     return
@@ -2133,9 +2133,10 @@ class MainWindow(QMainWindow):
         clicked = box.clickedButton()
         return True if clicked is again else False if clicked is skip else None
 
-    def _run_albums(self, todo: list, title: str, started: float, one=None) -> None:
+    def _run_albums(self, todo: list, title: str, started: float, one=None, keep: bool = False) -> None:
         """Album by album with a progress window, then the statistics and the summary.
-        ``one`` handles an album instead of the tag sources."""
+        ``one`` handles an album instead of the tag sources. ``keep``: a second run over some
+        albums of the overview, which keeps the rows of the others."""
         from ..websources import albumauto
         src, _rest = tagorder.sources()
         dlg = _StayingProgress("", len(todo), self)
@@ -2155,10 +2156,14 @@ class MainWindow(QMainWindow):
         finally:
             dlg.finish()
             entries = albumauto.attach_strays(entries)
-            self._last_batch = entries
+            self._remember_batch(entries, keep)
             self._update_actions()
         self.message(run_statistics(entries, time.monotonic() - started))      # stays until the next message
         self.show_batch_summary()
+
+    def _remember_batch(self, entries: list, keep: bool) -> None:
+        from ..websources import albumauto
+        self._last_batch = albumauto.merge_batch(self._last_batch, entries) if keep else entries
 
     def _fill_gaps(self, tracks: list[Track]):
         """Files added to an album that is already tagged (bonus tracks, say) take its values
@@ -2273,7 +2278,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, tr("Per Fingerabdruck erkennen"), problem)
             return
         self._run_albums(albumauto.group_albums(tracks), tr("Per Fingerabdruck erkennen"), time.monotonic(),
-                         one=lambda group: self._sound_one(group))
+                         one=lambda group: self._sound_one(group), keep=True)
 
     def _sound_problem(self) -> str:
         """Why the sound cannot be used yet, in plain words; empty when it can."""
