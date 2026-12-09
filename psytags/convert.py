@@ -130,6 +130,29 @@ def emptied_album_folders(moves: list[tuple[str, str]]) -> list[str]:
             and not any(_is_inside(new, root) for new in news) and not _has_audio(root)]
 
 
+def remove_empty_folders(folders: list[str], stop: str = "") -> list[str]:
+    """Delete each of ``folders`` that is empty, then every parent left empty by that, up to but
+    not including ``stop`` (the folder the user opened). Without ``stop`` only the folders
+    themselves go. Empty folders need no recycle bin, which network drives often lack.
+    Returns what was removed."""
+    removed: list[str] = []
+    for folder in folders:
+        current = os.path.normpath(folder)
+        while len(pathlib.PurePath(current).parts) > 2:              # never a drive or a top folder
+            try:
+                if os.listdir(current):
+                    break
+                os.rmdir(current)
+            except OSError:
+                break
+            removed.append(current)
+            parent = os.path.dirname(current)
+            if not stop or not _is_inside(parent, stop):
+                break
+            current = parent
+    return removed
+
+
 def _is_audio(name: str) -> bool:
     from .tags import SUPPORTED_EXTENSIONS
     return os.path.splitext(name)[1].lower().lstrip(".") in SUPPORTED_EXTENSIONS

@@ -197,7 +197,8 @@ class SchemeEditor(QWidget):
         self.chips.setResizeMode(QListView.ResizeMode.Adjust)
         self.chips.setSpacing(3)
         self.chips.setFixedHeight(2 * (CHIP_HEIGHT + 6) + 2)
-        self.chips.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        # Qt only drags selected items; the delegate never paints the selection.
+        self.chips.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.chips.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
         self.chips.setDefaultDropAction(Qt.DropAction.MoveAction)
         self.chips.itemClicked.connect(self.remove)

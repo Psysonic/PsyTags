@@ -1000,7 +1000,15 @@ class MainWindow(QMainWindow):
         (images, cue sheets, ...), go to the recycle bin."""
         from PySide6.QtCore import QFile
         leftovers = convert.emptied_album_folders(moves) + convert.leftovers_in_renamed_albums(moves)
+        stop = getattr(self, "current_dir", "") or ""
+        removed = convert.remove_empty_folders(leftovers, stop)
+        leftovers = [f for f in leftovers if f not in removed and os.path.exists(f)]
         failed = [f for f in leftovers if not QFile.moveToTrash(f)]
+        # trashing a folder's last leftovers can leave it and its parents empty
+        parents = {os.path.dirname(f) for f in leftovers if f not in failed}
+        parents |= {os.path.dirname(old) for old, _new in moves}
+        convert.remove_empty_folders(sorted(parents, key=len, reverse=True), stop)
+        leftovers += removed
         if len(leftovers) > len(failed):
             self.message(tr("{1} alte Ordner oder Dateien in den Papierkorb verschoben", len(leftovers) - len(failed)), 8000)
         if failed:
