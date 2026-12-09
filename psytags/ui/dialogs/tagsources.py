@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import QItemSelectionModel, QObject, QRunnable, QThreadPool, QTimer, QUrl, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QDesktopServices, QImage, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
-                               QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel,
+                               QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QPushButton, QSplitter, QStyledItemDelegate,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -104,6 +104,25 @@ class SearchDialog(QDialog):
             field.addWidget(c)
             lay.addLayout(field)
             self.inputs.append(c)
+        self.address: QLineEdit | None = None
+        address = getattr(source, "address_field", "")
+        if address:                                 # or straight to one release by its page
+            self.address = QLineEdit()
+            self.address.setPlaceholderText("https://www.discogs.com/release/…")
+            self.address.setClearButtonEnabled(True)
+            self.address.setToolTip(tr("Release- oder Master-Seite einfügen, dann lädt PsyTags genau diese Ausgabe."))
+            either = QLabel(tr("oder"))
+            either.setObjectName("FieldLabel")
+            either.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lay.addWidget(either)
+            field = QVBoxLayout()
+            field.setSpacing(4)
+            label = QLabel(tr(address))
+            label.setObjectName("FieldLabel")
+            label.setBuddy(self.address)
+            field.addWidget(label)
+            field.addWidget(self.address)
+            lay.addLayout(field)
         lay.addWidget(_buttons(self, ok_text=tr("&Suchen")))
         remember(self, "ts_search")
 
@@ -115,6 +134,8 @@ class SearchDialog(QDialog):
             hist = [x for x in config.string_list(s, f"tagsources/history/{name}") if x != v]
             s.setValue(f"tagsources/history/{name}", [v] + hist[:19])
             out.append(v)
+        if self.address is not None and self.address.text().strip():
+            out.append(self.address.text().strip())
         return out
 
 
@@ -665,11 +686,14 @@ class BatchSummaryDialog(QDialog):
         """Result column and highlight: an album with files left over is not done yet."""
         check = albumauto.needs_check(entry)
         if check:
-            item.setText(1, tr("Prüfen · {1} übrig", len(entry.leftovers)))
+            text = tr("Prüfen · {1} übrig", len(entry.leftovers))
         elif from_second_source(entry):
-            item.setText(1, tr("Erledigt · {1}", entry.source))
+            text = tr("Erledigt · {1}", entry.source)
         else:
-            item.setText(1, tr("Erledigt") if entry.ok else tr("Offen"))
+            text = tr("Erledigt") if entry.ok else tr("Offen")
+        if getattr(entry, "by_sound", False):
+            text += " · " + tr("Fingerabdruck")
+        item.setText(1, text)
         marked = check or from_second_source(entry)     # stands out: work left, or not from the first source
         warning = QBrush(QColor(theme.WARNING_TEXT)) if marked else None
         background = QBrush(QColor(theme.WARNING_BACKGROUND)) if marked else None
@@ -738,8 +762,10 @@ class BatchSummaryDialog(QDialog):
 
     def _update(self) -> None:
         done, check, still_open = albumauto.run_counts(self.entries)
-        self.counts.setText(tr("{1} erledigt, {2} zu prüfen, {3} offen", done, check, still_open) if check
-                            else tr("{1} erledigt, {2} offen", done, still_open))
+        counts = (tr("{1} erledigt, {2} zu prüfen, {3} offen", done, check, still_open) if check
+                  else tr("{1} erledigt, {2} offen", done, still_open))
+        heard = albumauto.by_sound_count(self.entries)
+        self.counts.setText(counts + (" · " + tr("{1} am Klang erkannt", heard) if heard else ""))
         ticked = len(self._checked())
         self.trash_btn.setText(tr("In den Papierkorb ({1})", ticked) if ticked else tr("In den Papierkorb"))
         self.trash_btn.setEnabled(ticked > 0)

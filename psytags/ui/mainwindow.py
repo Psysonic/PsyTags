@@ -11,7 +11,7 @@ from PySide6.QtCore import (QEvent, QObject, Qt, QThread, QTimer, QUrl, Signal)
 from PySide6.QtGui import (QAction, QDesktopServices, QKeySequence, QShortcut)
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayout,
                                QLabel, QMainWindow, QMenu, QMessageBox, QProgressBar, QSizePolicy,
-                               QDialog, QPushButton, QStatusBar, QVBoxLayout, QWidget)
+                               QDialog, QPushButton, QStatusBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import albumorder, config, convert, longpath, namescheme, numbering, tags
 from ..config import Options
@@ -56,6 +56,10 @@ class _ScrollOnlyGuard(QObject):
         if kind == QEvent.Type.Wheel:
             return obj is not view.viewport() and not any(obj is b for b in bars)
         return kind in self.BLOCKED and not any(obj is b for b in bars)
+
+
+# Genres and Moods always close the tag panel; setting up the panel leaves them where they are.
+_FIXED_PANEL_FIELDS = ("GENRE", "MOOD")
 
 
 def _front_covers(tracks) -> list:
@@ -359,6 +363,8 @@ class MainWindow(QMainWindow):
         self.panel.directory_chosen.connect(lambda d: self.load_paths([os.path.expanduser(d)], False))
         self.panel.cover.request.connect(self._cover_command)
         self.panel.cover.fetch_entries = self._cover_fetch_entries
+        self.panel.customize_requested.connect(self.customize_panel)
+        self.panel.hide_requested.connect(self.hide_panel_field)
         host = QWidget()
         host.setObjectName("PanelHost")
         host.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -367,13 +373,21 @@ class MainWindow(QMainWindow):
         column.setSpacing(0)
         head = QHBoxLayout()
         head.setContentsMargins(12, 10, 12, 4)
-        title = QLabel(tr("Tag-Panel"))
+        self.panel_title = title = QLabel(tr("Tag-Panel"))
         title.setObjectName("PanelTitle")
         self.panel_count = QLabel()
         self.panel_count.setObjectName("PanelCount")
+        self.panel_customize = QToolButton()
+        self.panel_customize.setObjectName("PanelCustomize")
+        self.panel_customize.setIcon(icon("options"))
+        self.panel_customize.setAutoRaise(True)
+        self.panel_customize.setToolTip(tr("Tag-Panel anpassen…"))
+        self.panel_customize.setAccessibleName(tr("Tag-Panel anpassen…").rstrip("…"))
+        self.panel_customize.clicked.connect(self.customize_panel)
         head.addWidget(title)
         head.addStretch(1)
         head.addWidget(self.panel_count)
+        head.addWidget(self.panel_customize)
         column.addLayout(head)
         column.addWidget(self.panel, 1)
         self._panel_column = column             # the status box joins it with the status bar
@@ -406,6 +420,7 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         self.sources_menu = m.addMenu(tr("&Taggen"))
         self.sources_menu.aboutToShow.connect(self._fill_sources_menu)
+        m.addAction(self.act_cleanup)
         m.addSeparator()
         for a in (self.act_open_cfg, self.act_help, self.act_whats_new, self.act_update, self.act_about):
             m.addAction(a)
@@ -531,6 +546,9 @@ class MainWindow(QMainWindow):
         self.act_auto_mb = A("Tags automatisch", self.auto_musicbrainz, "Ctrl+Shift+B",
                              "Taggt das markierte Album, wenn es sicher erkannt wird, sonst öffnet sich die Trefferliste.",
                              "auto-album")
+        self.act_by_sound = A("Per Fingerabdruck erkennen", self.recognize_by_sound, None,
+                              "Erkennt die markierten Alben an ihrem Klang über AcoustID, auch ohne Tags.",
+                              "fingerprint")
         self.act_auto_mb_all = A("Tags für alle Alben", self.musicbrainz_all, None,
                                  "Taggt alle Alben der Liste ohne MusicBrainz-Album-ID, wenn sie sicher erkannt "
                                  "werden; Moods bleiben außen vor.", "auto-album")
@@ -543,6 +561,8 @@ class MainWindow(QMainWindow):
                            "Legt die markierten Alben zu einem zusammen, etwa zwei CDs in getrennten Ordnern.")
         self.act_split = A("Album trennen", lambda: self.split_selected(), None,
                            "Hebt das Zusammenlegen der markierten Alben auf.")
+        self.act_cleanup = A("Bibliothek aufräumen…", lambda: self.cleanup_library(), None,
+                             "Sucht Alben, deren Titel in mehreren Ordnern liegen, und führt sie zusammen.")
         # Tools / misc
         self.act_play = A("Abspielen", self.play, "F4", "Öffnet die markierten Dateien im Standard-Player.", extra_shortcuts=["Ctrl+Shift+T"])
         # Help
@@ -657,7 +677,7 @@ class MainWindow(QMainWindow):
         for a in (self.act_remove, self.act_copy, self.act_remove_files, self.act_ttf,
                   self.act_numbers, self.act_moods, self.act_ext_tags, self.act_play,
                   self.act_cover_add, self.act_cover_fetch, self.act_lastfm,
-                  self.act_auto_mb):
+                  self.act_auto_mb, self.act_by_sound):
             a.setEnabled(has_sel)
         for a in (self.act_auto_all, self.act_moods_all, self.act_ttf_all, self.act_auto_mb_all,
                   self.act_numbers_all, self.act_cover_fetch_all, self.act_lastfm_all):
@@ -994,7 +1014,15 @@ class MainWindow(QMainWindow):
         (images, cue sheets, ...), go to the recycle bin."""
         from PySide6.QtCore import QFile
         leftovers = convert.emptied_album_folders(moves) + convert.leftovers_in_renamed_albums(moves)
+        stop = getattr(self, "current_dir", "") or ""
+        removed = convert.remove_empty_folders(leftovers, stop)
+        leftovers = [f for f in leftovers if f not in removed and os.path.exists(f)]
         failed = [f for f in leftovers if not QFile.moveToTrash(f)]
+        # trashing a folder's last leftovers can leave it and its parents empty
+        parents = {os.path.dirname(f) for f in leftovers if f not in failed}
+        parents |= {os.path.dirname(old) for old, _new in moves}
+        convert.remove_empty_folders(sorted(parents, key=len, reverse=True), stop)
+        leftovers += removed
         if len(leftovers) > len(failed):
             self.message(tr("{1} alte Ordner oder Dateien in den Papierkorb verschoben", len(leftovers) - len(failed)), 8000)
         if failed:
@@ -1023,8 +1051,8 @@ class MainWindow(QMainWindow):
         self._add_source_entries(m.addMenu(tr("&Manuell suchen")))
         self._add_cover_entries(m.addMenu(tr("Cover &holen")))
         m.addSeparator()
-        for a in (self.act_moods, self.act_moods_all, self.act_auto_mb, self.act_auto_mb_all, self.act_auto_all,
-                  self.act_batch_summary):
+        for a in (self.act_moods, self.act_moods_all, self.act_auto_mb, self.act_by_sound, self.act_auto_mb_all,
+                  self.act_auto_all, self.act_batch_summary):
             m.addAction(a)
         m.addSeparator()
         m.addAction(self.act_lastfm)
@@ -1577,7 +1605,7 @@ class MainWindow(QMainWindow):
 
     def _rebuild_panel(self):
         """Tag Panel from usrfields.ini; Genres and Moods always close it with full-width rows."""
-        fields = [f for f in config.load_panel() if f.value.upper() not in ("GENRE", "MOOD")]
+        fields = [f for f in config.load_panel() if f.value.upper() not in _FIXED_PANEL_FIELDS]
         fields += [config.PanelField(tr("Genres"), "GENRE", size=12, version=1),
                    config.PanelField(tr("Moods"), "MOOD", size=12, version=1)]
         self.panel.build(fields, config.load_custom_values())
@@ -1725,6 +1753,14 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, src.name, str(e))
             return
         if res.match is None:
+            from ..websources import acoustid
+            if acoustid.ready():                    # no tags to go by, or nothing certain: listen
+                entry = self._sound_one(tracks, res.reason)
+                if entry.ok or entry.by_sound:
+                    self._last_batch = [entry]
+                    self._update_actions()
+                    self.show_batch_summary()
+                    return
             self.run_source(quick=True, note=tr("Nicht sicher erkannt: {1}", res.reason), src=src)
             return
         self._import_match(used, res.match, interactive=True)
@@ -1887,6 +1923,88 @@ class MainWindow(QMainWindow):
             return False
         return None
 
+    # ------------------------------------------------------------------ library clean-up
+    def cleanup_library(self) -> None:
+        from .dialogs.cleanup import CleanupDialog
+        CleanupDialog(self, self.current_dir or "", self).exec()
+
+    def _loaded(self, tracks: list[Track]) -> list[Track]:
+        """The list's own objects for files it shows already, so it follows moves and undo."""
+        rows = {os.path.normcase(t.path): t for t in self.model.rows}
+        return [rows.get(os.path.normcase(t.path), t) for t in tracks]
+
+    def bring_together(self, splits: list, library: str) -> tuple[int, int, list[str]]:
+        """Moves the songs of each album into its target folder, as one step for Ctrl+Z. The old
+        folders, with what is left in them (images, ...), go to the recycle bin; folders left
+        empty above them are removed. Returns moved files, removed folders, errors."""
+        from PySide6.QtCore import QFile
+        from .. import librarycleanup
+        rec = Recorder(tr("Bibliothek aufräumen"))
+        moves, errors, touched = [], [], []
+        for split in splits:
+            for t, new in librarycleanup.moves(split):
+                [t] = self._loaded([t])
+                rec.before(t)
+                old = t.path
+                try:
+                    convert.rename(t, new)
+                except Exception as e:      # noqa: BLE001 - the file stays where it is
+                    errors.append(f"{t.filename}: {e}")
+                    continue
+                moves.append((old, t.path))
+                touched.append(t)
+        self.undo.push(rec.finish())
+        self.model.refresh_tracks(touched)
+        convert.carry_rip_files(moves)
+        old_folders = convert.emptied_album_folders(moves)
+        trashed = [f for f in old_folders if QFile.moveToTrash(f)]
+        parents = [os.path.dirname(f) for f in trashed]
+        removed = len(trashed) + len(librarycleanup.remove_empty_folders(parents, library))
+        self._show_for_check([t for split in splits
+                              for t in sorted(self._loaded(split.tracks), key=albumorder.sort_key)])
+        self._update_actions()
+        self.message(tr("{1} Alben zusammengeführt, Strg+Z macht es rückgängig", len(splits)), 8000)
+        return len(moves), removed, errors
+
+    def _show_for_check(self, tracks: list[Track]) -> None:
+        """The albums just brought together become the list, all selected, to be checked."""
+        if self.panel.dirty and self.panel.tracks and not self._save_or_drop(self.panel.tracks):
+            self.model.add_tracks(tracks)
+        else:
+            self._auto_done.clear()
+            self._mood_done.clear()
+            self.model.set_tracks(tracks)
+        self.view.apply_widths()
+        if tracks:
+            self.view.select_tracks(tracks, sorted(tracks, key=albumorder.sort_key)[0])
+            self.panel.load(tracks)
+
+    def load_for_tagging(self, splits: list) -> None:
+        """Puts the parts of each album into the list as one album, to tag it as one release."""
+        from .. import albummerge
+        new = []
+        rec = Recorder(tr("Bibliothek aufräumen"))
+        everything = []
+        for split in splits:
+            tracks = self._loaded(split.tracks)
+            known = {id(t) for t in self.model.rows}
+            new += [t for t in tracks if id(t) not in known]
+            link = albummerge.new_link()
+            for t in tracks:
+                rec.before(t)
+                t.album_link = link
+            everything.append(tracks)
+        if new:
+            self.model.add_tracks(new)
+        self.undo.push(rec.finish())
+        for tracks in everything:
+            self.model.gather_album(tracks)
+        all_tracks = [t for tracks in everything for t in tracks]
+        self.view.select_tracks(all_tracks, sorted(all_tracks, key=albumorder.sort_key)[0])
+        self.panel.load(all_tracks)
+        self._update_actions()
+        self.message(tr("{1} Alben als je ein Album in der Liste: jetzt „Tags“, dann „Rename“", len(splits)), 10000)
+
     def split_selected(self) -> None:
         """Merged albums of the selection become separate again; the tags stay as they are."""
         links = {t.album_link for t in self.view.selected_tracks() if t.album_link is not None}
@@ -2015,8 +2133,9 @@ class MainWindow(QMainWindow):
         clicked = box.clickedButton()
         return True if clicked is again else False if clicked is skip else None
 
-    def _run_albums(self, todo: list, title: str, started: float) -> None:
-        """Album by album with a progress window, then the statistics and the summary."""
+    def _run_albums(self, todo: list, title: str, started: float, one=None) -> None:
+        """Album by album with a progress window, then the statistics and the summary.
+        ``one`` handles an album instead of the tag sources."""
         from ..websources import albumauto
         src, _rest = tagorder.sources()
         dlg = _StayingProgress("", len(todo), self)
@@ -2032,7 +2151,7 @@ class MainWindow(QMainWindow):
                     break
                 dlg.setLabelText(albumauto.album_title(tracks))
                 dlg.setValue(i)
-                entries.append(self._fill_gaps(tracks) or self._auto_one(src, tracks))
+                entries.append(one(tracks) if one else self._fill_gaps(tracks) or self._auto_one(src, tracks))
         finally:
             dlg.finish()
             entries = albumauto.attach_strays(entries)
@@ -2071,6 +2190,9 @@ class MainWindow(QMainWindow):
             used, res = self._background(tr("{1} durchsuchen: {2}", src.name, title),
                                          lambda: albumauto.find_with_fallback(src, second, tracks, self.opts.prefer_digital))
             if res.match is None:
+                from ..websources import acoustid
+                if acoustid.ready():                # no tags to go by, or nothing certain: listen
+                    return self._sound_one(tracks, res.reason)
                 return albumauto.BatchEntry(title, tracks, False, res.reason)
             with self._undo_group(title):
                 cover, genres = self._import_match(used, res.match, interactive=False)
@@ -2088,6 +2210,80 @@ class MainWindow(QMainWindow):
                                      source=used.name)
         _remember_covers(entry)
         return entry
+
+    def _sound_one(self, tracks: list[Track], reason: str = ""):
+        """One album recognized by its sound: the files are fingerprinted, AcoustID names the
+        songs, MusicBrainz the release. If no release fits, each song it knows gets its own
+        title and artist, and the album stays open."""
+        from ..websources import acoustid, albumauto, musicbrainz, soundmatch
+        from ..websources import http as wshttp
+        title = albumauto.album_title(tracks)
+        src = musicbrainz.Source()
+        lead = [reason] if reason else []
+        try:
+            heard = self._background(tr("Am Klang erkennen: {1}", title), lambda: acoustid.hear(tracks))
+            res = self._background(tr("{1} durchsuchen: {2}", src.name, title),
+                                   lambda: soundmatch.find_by_sound(src, tracks, heard, self.opts.prefer_digital))
+            known = acoustid.known(heard)
+            if res.match is None:
+                if not known:
+                    return albumauto.BatchEntry(title, tracks, False, " · ".join(lead + [res.reason]))
+                plan = self._background(tr("{1} durchsuchen: {2}", src.name, title),
+                                        lambda: soundmatch.single_plan(tracks, heard, musicbrainz.recording_values))
+                return self._write_single_songs(title, tracks, plan, res.reason)
+            with self._undo_group(title):
+                cover, genres = self._import_match(src, res.match, interactive=False)
+        except Exception as e:                      # one album must not end the whole run
+            text = e.plain if isinstance(e, wshttp.FetchError) else (str(e) or type(e).__name__).splitlines()[0]
+            return albumauto.BatchEntry(title, tracks, False, " · ".join(lead + [text]))
+        if self._group_errors:
+            return albumauto.BatchEntry(title, tracks, False, tr("Schreibfehler: {1}", " · ".join(self._group_errors[:3])))
+        self._auto_done.update({id(t): t for t in tracks})
+        detail = " · ".join([albumauto.release_label(res.match), tr("{1} von {2} Titeln am Klang erkannt", known, len(tracks))]
+                            + albumauto.match_notes(res.match) + [n for n in (cover, genres) if n])
+        entry = albumauto.BatchEntry(title, tracks, True, detail, list(res.match.leftover_keys), cover, genres,
+                                     source=src.name, by_sound=True)
+        _remember_covers(entry)
+        return entry
+
+    def _write_single_songs(self, title: str, tracks: list[Track], plan: list, reason: str):
+        """Songs without an album that fits (a mix tape): their own tags, the album stays open."""
+        from ..websources import albumauto
+        values = {id(t): v for t, v in plan}
+
+        def apply(t: Track):
+            for name, value in values[id(t)].items():
+                t.set(name, value)
+        if plan:
+            with self._undo_group(title):
+                self._write(tr("Titel am Klang erkannt"), [t for t, _v in plan], apply)
+            if self._group_errors:
+                return albumauto.BatchEntry(title, tracks, False, tr("Schreibfehler: {1}", " · ".join(self._group_errors[:3])))
+        detail = tr("Kein Album gefunden ({1}) · {2} Titel einzeln am Klang erkannt, Album offen", reason, len(plan))
+        return albumauto.BatchEntry(title, tracks, False, detail, by_sound=bool(plan))
+
+    def recognize_by_sound(self) -> None:
+        """Right-click: the selected albums by their sound, whatever their tags say."""
+        from ..websources import albumauto
+        tracks = self.view.selected_tracks()
+        if not tracks:
+            return
+        problem = self._sound_problem()
+        if problem:
+            QMessageBox.information(self, tr("Per Fingerabdruck erkennen"), problem)
+            return
+        self._run_albums(albumauto.group_albums(tracks), tr("Per Fingerabdruck erkennen"), time.monotonic(),
+                         one=lambda group: self._sound_one(group))
+
+    def _sound_problem(self) -> str:
+        """Why the sound cannot be used yet, in plain words; empty when it can."""
+        from ..websources import acoustid
+        if acoustid.fpcalc_path() is None:
+            return tr("Für das Erkennen am Klang fehlt das Programm fpcalc. Es gehört zum Paket von PsyTags; "
+                      "bei einer eigenen Installation bitte Chromaprint (fpcalc) installieren.")
+        if not acoustid.app_key():
+            return tr("Diese Ausgabe von PsyTags bringt keinen AcoustID-Schlüssel mit.")
+        return ""
 
     def show_batch_summary(self) -> None:
         from .dialogs.tagsources import BatchSummaryDialog
@@ -2142,7 +2338,56 @@ class MainWindow(QMainWindow):
         entry.detail = entry.detail.replace(f" · {failed}", f" · {entry.cover}" if entry.cover else "")
 
     def customize_panel(self):
+        """Set up the fields inside the tag panel: sort, switch on and off, add from the catalog."""
+        if self.panel.customizing:
+            self.panel.editor.search.setFocus()
+            return
+        if self.panel.dirty and self.panel.tracks and not self._save_or_drop(self.panel.tracks):
+            return
+        from .panelcustomize import PanelCustomizer
+        stored = config.load_panel()
+        fixed = [f for f in stored if f.value.upper() in _FIXED_PANEL_FIELDS]
+        editor = PanelCustomizer([f for f in stored if f not in fixed],
+                                 [f for f in config.DEFAULT_PANEL if f.value.upper() not in _FIXED_PANEL_FIELDS])
+        editor.finished.connect(lambda fields: self._end_customizing(fields + fixed))
+        editor.advanced.connect(self.customize_panel_advanced)
+        if not self.panel_dock.isVisible():
+            self.panel_dock.show()
+        self.panel.start_customizing(editor)
+        self.panel_title.setText(tr("Tag-Panel anpassen"))
+        self.panel_customize.setEnabled(False)
+        editor.done.setFocus()
+
+    def _end_customizing(self, fields) -> None:
+        config.save_panel(fields)
+        self._leave_customizing()
+        self._rebuild_panel()
+
+    def _leave_customizing(self) -> None:
+        self.panel.end_customizing()
+        self.panel_title.setText(tr("Tag-Panel"))
+        self.panel_customize.setEnabled(True)
+
+    def hide_panel_field(self, field: str) -> None:
+        """Switch a field of the tag panel off, from the menu of its label."""
+        if self.panel.dirty and self.panel.tracks and not self._save_or_drop(self.panel.tracks):
+            return
+        from .. import fieldcatalog
+        fields = config.load_panel()
+        for f in fields:
+            if f.enabled and f.value.upper() == field.upper():
+                f.enabled = False
+                config.save_panel(fields)
+                self._rebuild_panel()
+                self.message(tr("„{1}“ ausgeblendet. Über „Tag-Panel anpassen“ kommt es zurück.",
+                                tr(fieldcatalog.label(f.name, f.value)).replace("&", "")), 8000)
+                return
+
+    def customize_panel_advanced(self):
+        """The list editor with own names, widths and formulas, as in Mp3tag."""
         from .dialogs.options import PanelDialog
+        if self.panel.customizing:
+            self._leave_customizing()
         d = PanelDialog(config.load_panel(), self)
         if d.exec():
             config.save_panel(d.fields)
@@ -2262,6 +2507,7 @@ class MainWindow(QMainWindow):
         m.addAction(self.act_moods)
         m.addAction(self.act_moods_all)
         m.addAction(self.act_auto_mb)
+        m.addAction(self.act_by_sound)
         m.addSeparator()
         m.addAction(self.act_remove_files)
         m.exec(pos)

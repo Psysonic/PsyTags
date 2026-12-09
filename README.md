@@ -29,6 +29,7 @@
     <img src=".github/psy-suite/psytags-light.svg" alt="PsyTags" width="360">
   </picture>
 </h1>
+<p align="center"><em>Unleash Your Music</em></p>
 
 PsyTags is a tag editor for music collections. It runs on Windows, Linux and macOS, and its interface is available in English and German.
 

@@ -5,3 +5,4 @@ dist/
 *.egg-info/
 .venv/
 psytags/lastfm.key
+psytags/acoustid.key

@@ -14,7 +14,7 @@ A click on an album name leads to that album in the list of the main window, a c
 | Column | Meaning |
 |---|---|
 | Album | Artist and album |
-| Result | **Done** or **Open**; **Check · 2 left over** on yellow while files without a track are still in the album; **Done · Discogs** on yellow when Discogs stepped in |
+| Result | **Done** or **Open**; **Check · 2 left over** on yellow while files without a track are still in the album; **Done · Discogs** on yellow when Discogs stepped in; **· fingerprint** when the album was recognized by its sound ([AcoustID](help:sources)) |
 | Cover, Genres | ☒ worked, ☐ failed, – did not run. The tooltip gives the reason. |
 | Details | The chosen release and notes such as "From Discogs" or "Last track missing"; for open albums, the reason |
 

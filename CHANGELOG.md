@@ -4,23 +4,32 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-08
+## [1.6.0] - 2026-12-09
 
 ### Added
 
 - Albums can be merged in the file list: drag one album by its heading onto another, or select both and choose "Merge into one album" (Ctrl+J). The CDs of an album that lie in folders of their own become one album with several CDs, are tagged as one release and end up in one folder when renamed. Single files can be dragged onto an album too; PsyTags asks whether they become a CD of their own or join the last one. "Split album" and Ctrl+Z take it back. Requested by Lincoln on Discord.
+- "Clean up library…" in the app menu finds albums whose songs lie in several folders, such as "Band", "Band feat. Guest" and "Band with Guest", from the tags alone and without asking a tag source. Albums with matching tags are moved into the folder with the most songs in one step, the old folders go to the recycle bin, and the albums are then selected in the file list for a check; Ctrl+Z moves the songs back. Albums whose tags differ, and duplicate copies, are only listed, with each folder's album name and year side by side; "Load into the list" merges their parts there into one album for tagging. Requested by Lincoln on Discord.
 - Albums with several CDs or folders show a line above each CD with its number and, for several folders, the folder it comes from.
 - Renaming updates cue sheets to the new file names and takes them along with the rip logs into the new album folder ("Update cue sheets to the new names and take them along with the logs", on by default); the encoding of a cue sheet stays as it is, logs are never changed. A name already taken there gets a number. On request, "Create missing cue sheets from the tags" writes a cue sheet for albums that have none, one per CD.
 - The options of the rename dialog are grouped into "Folders" and "Files in the album folder".
+- The welcome page of the setup and the About dialog show the suite motto "Unleash Your Music" under the wordmark.
+- Albums can be recognized by their sound through AcoustID. When an album has no usable tags or MusicBrainz finds nothing certain, the automatic fingerprints the songs on the computer, asks AcoustID which MusicBrainz recordings they are, and tags the release they fit like any other MusicBrainz match; only the fingerprints leave the computer. The right-click "Recognize by fingerprint" does this for the selected albums whatever their tags say. If no release fits, as with a mix tape, each recognized song gets its own title, artist and year and the album stays open. The summary marks such albums with "fingerprint". The AcoustID account is linked under Options → Accounts and sources → AcoustID with one click in the browser. The packages bring fpcalc of Chromaprint for the fingerprints.
 - Up and Down jump from album to album in the file list and bring the chosen album to the top, so the covers can be checked one album after the other; Ctrl+Up and Ctrl+Down go track by track.
+- The tag panel is set up inside the panel: the button at its top, or "Customize tag panel" on the right-click of a field name, lists its fields with a switch each to drag into order, and adds more from a list of about 40 fields in plain words with a line on what each holds, such as "MusicBrainz release: the exact CD or record on MusicBrainz", grouped and searchable. A right-click on a field name hides it right away. Names, widths and formulas of one's own stay under "Advanced …".
+- The Discogs release ID can be shown in the tag panel beside the MusicBrainz one, and new installations show both. An ID field has a button that opens its page on MusicBrainz or Discogs. Requested by Lincoln on Discord.
+- The Discogs search also takes the address of a release or master page, as in PsyAudio: a release page loads exactly that edition, a master page lists all its releases. Requested by Lincoln on Discord.
 
 ### Changed
 
 - Version 1.6.0 instead of 1.5.1, because this release adds features.
+- Release candidates carry their number in the file names of their downloads (`PsyTags-Setup-1.6.0-rc.2.exe`), so a downloaded candidate can be told apart from the release.
 
 ### Fixed
 
 - A disc folder such as "CD2" lying beside the first disc's folder, among other albums, was taken for a part of the folder around them: after renaming it stayed behind, the new album could be split over two places, and once that folder held nothing else, the whole folder went to the recycle bin. Such a disc folder now counts for itself.
+- The building blocks of the naming scheme could not be dragged into a new order, only removed and added again. Dragging works again. Reported by Fetta, Lincoln and moldavia on Discord.
+- With "Move old folders and leftovers such as images to the recycle bin", the old album folder stayed behind empty on drives without a recycle bin, such as network shares, with an error, and the artist folder around it stayed too. Empty old folders are now deleted directly, and so are the folders above them that are left empty, up to the opened folder. Reported by Lincoln on Discord.
 
 ## [1.5.0] - 2026-12-07
 

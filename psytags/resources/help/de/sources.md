@@ -26,6 +26,18 @@ Discogs braucht einen Token. Sie bekommen ihn kostenlos unter [discogs.com/setti
 
 Bei Discogs gelten dieselben Regeln, zusätzlich müssen alle Tracklängen bekannt sein. Von dort kommen nur Texte und nie Bilder, denn Cover sind dort meist Fotos von Nutzern. Das Cover holen die übrigen Quellen.
 
+## Am Klang erkennen (AcoustID)
+
+Hat ein Album keine brauchbaren Tags, etwa „Track01.flac“ in „Neuer Ordner“, oder findet MusicBrainz nichts Sicheres, hört PsyTags sich die Titel an. Aus jeder Datei entsteht auf Ihrem Rechner ein Fingerabdruck. Nur dieser geht an AcoustID, nie das Audio. AcoustID nennt die passenden Aufnahmen bei MusicBrainz und die Releases, auf denen sie stehen. Das Release mit den meisten Ihrer Titel wird dann wie jeder andere Treffer geprüft: Jede Datei muss ihren Track finden, die Längen müssen stimmen.
+
+So erkannte Alben tragen danach dieselben Tags und MusicBrainz-IDs, als wären sie über die Tags gefunden worden. In der [Übersicht](help:summary) steht beim Ergebnis **Fingerabdruck**.
+
+Passt kein Release, etwa bei einem Mixtape, bekommt jeder erkannte Titel einzeln Titel, Interpret und Jahr. Das Album bleibt offen; Albumname und Nummern setzen Sie selbst.
+
+Die Automatik fragt AcoustID von selbst, solange **Optionen → Konten und Quellen → AcoustID** eingeschaltet ist. Über den Rechtsklick **Per Fingerabdruck erkennen** erkennen Sie markierte Alben gezielt am Klang, egal was ihre Tags sagen.
+
+AcoustID braucht ein kostenloses Konto. **Mit AcoustID verbinden** in den Optionen öffnet den Browser; dort melden Sie sich an und bestätigen. Danach steht dort **Verbunden mit AcoustID**.
+
 ## Von Hand
 
 **MusicBrainz durchsuchen** (Strg+I) oder **Manuell suchen → Discogs …** im Rechtsklick-Menü öffnen das Suchformular. Danach wählen Sie aus der Trefferliste.

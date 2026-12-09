@@ -1,9 +1,10 @@
 """Prints the release text of a version: its CHANGELOG.md section plus the download table.
 
-    python packaging/release_notes.py [VERSION]
+    python packaging/release_notes.py [VERSION [TAG]]
     python packaging/release_notes.py --whats-new VERSION
 
-Without VERSION it takes the version of the package. Exits with 1 if the section is missing or empty.
+Without VERSION it takes the version of the package. With the TAG of a release candidate
+(v1.6.0-rc.1) the download table names the files as the candidate publishes them. Exits with 1 if the section is missing or empty.
 --whats-new prints the section of WHATS_NEW.md instead: the highlights shown in the app and
 attached to the release as whats-new.md.
 """
@@ -37,12 +38,18 @@ def section(text: str, version: str) -> str:
     return ""
 
 
-def notes(text: str, version: str) -> str:
+def file_label(version: str, tag: str | None) -> str:
+    """The version as the file names carry it: a release candidate adds its number."""
+    label = (tag or "").removeprefix("v")
+    return label if label.startswith(version) else version
+
+
+def notes(text: str, version: str, tag: str | None = None) -> str:
     body = section(text, version)
     if not body:
         raise ValueError(f"CHANGELOG.md has no section for {version}")
     body = re.sub(r"^### ", "## ", body, flags=re.MULTILINE)
-    return f"{body}\n\n{DOWNLOADS.format(version=version)}"
+    return f"{body}\n\n{DOWNLOADS.format(version=file_label(version, tag))}"
 
 
 def package_version() -> str:
@@ -66,8 +73,9 @@ def main(argv: list[str]) -> int:
             return 1
         return 0
     version = argv[1] if len(argv) > 1 else package_version()
+    tag = argv[2] if len(argv) > 2 else None
     try:
-        print(notes((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version))
+        print(notes((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version, tag))
     except ValueError as e:
         print(e, file=sys.stderr)
         return 1

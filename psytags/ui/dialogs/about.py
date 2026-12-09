@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPlainTextE
 
 from ... import __version__
 from ...i18n import tr
-from ..icons import logo_pixmap
+from ..brand import wordmark_with_motto
 from ..persist import remember
 
 REPOSITORY = "https://github.com/Psysonic/PsyTags"
@@ -65,6 +65,16 @@ def _ffmpeg_label() -> str:
     return tr("je nach Build")
 
 
+def _fpcalc_text() -> str:
+    """Chromaprint's license, packaged next to fpcalc."""
+    package = getattr(sys, "_MEIPASS", "")
+    notice = os.path.join(package, "fpcalc", "LICENSE.md") if package else ""
+    if notice and os.path.isfile(notice):
+        with open(notice, encoding="utf-8", errors="replace") as handle:
+            return handle.read()
+    return tr("fpcalc kommt aus der Paketverwaltung. Es gilt die Lizenz des installierten Builds.")
+
+
 def sections() -> list[tuple[str, str, list[Entry]]]:
     return [
         ("PsyTags", tr("Schlanker Tag-Editor mit Automatik und Mood-Analyse aus dem Audio."), [
@@ -78,7 +88,9 @@ def sections() -> list[tuple[str, str, list[Entry]]]:
                   "BSD-3-Clause", license_text("numpy.txt")),
             Entry("ONNX Runtime", _version("onnxruntime"), tr("Führt die Mood-Modelle aus"),
                   "MIT", license_text("onnxruntime.txt")),
-            Entry("FFmpeg", "", tr("Liest das Audio für die Mood-Analyse"), _ffmpeg_label(), _ffmpeg_text())]),
+            Entry("FFmpeg", "", tr("Liest das Audio für die Mood-Analyse"), _ffmpeg_label(), _ffmpeg_text()),
+            Entry("Chromaprint (fpcalc)", "1.6.2", tr("Fingerabdrücke für das Erkennen am Klang"),
+                  "LGPL-2.1-or-later", _fpcalc_text(), "https://acoustid.org/chromaprint")]),
         (tr("Daten und Dienste"), tr("Von hier kommen Modelle, Tags, Cover und Farben."), [
             Entry("Music Technology Group", "", tr("Mood-Modelle, werden beim ersten Mal geladen"), "CC BY-NC-SA 4.0",
                   tr("Die Modelle discogs-effnet und mtg_jamendo_moodtheme liegen nicht im Paket."),
@@ -87,6 +99,9 @@ def sections() -> list[tuple[str, str, list[Entry]]]:
                   "https://musicbrainz.org"),
             Entry("Cover Art Archive", "", tr("Cover"), tr("Hinweis"),
                   tr("Die Cover gehören ihren jeweiligen Rechteinhabern."), "https://coverartarchive.org"),
+            Entry("AcoustID", "", tr("Erkennt Titel an ihrem Klang"), tr("Nicht kommerziell"),
+                  tr("Der Dienst ist für nicht kommerzielle Nutzung frei; seine Daten stehen unter CC BY-SA."),
+                  "https://acoustid.org"),
             Entry("Last.fm", "", tr("Genres"), tr("Nicht kommerziell"),
                   tr("Die Bedingungen von Last.fm erlauben nur nicht kommerzielle Nutzung."), "https://www.last.fm"),
             Entry("Discogs", "", tr("Zweite Quelle für offene Alben, mit eigenem Token"), tr("Hinweis"),
@@ -179,10 +194,7 @@ class AboutDialog(QDialog):
         head.setObjectName("OptionsHeader")
         row = QHBoxLayout(head)
         row.setContentsMargins(30, 16, 30, 10)
-        logo = QLabel(head)
-        logo.setPixmap(logo_pixmap(30))
-        logo.setAccessibleName("PsyTags")
-        row.addWidget(logo)
+        row.addWidget(wordmark_with_motto(head, 30))
         row.addStretch(1)
         for title, _intro, _entries in all_sections:
             link = QPushButton(title, head)

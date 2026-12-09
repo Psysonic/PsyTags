@@ -347,6 +347,15 @@ def i_auto_album(p):
     _bolt(p)
 
 
+def i_fingerprint(p):
+    """Open rings around a line, like the ridges of a fingerprint: recognize by the sound."""
+    p.setPen(_pen())
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    for r, start, span in ((6.2, 10, 160), (4.4, -40, 260), (2.4, -70, 320)):
+        p.drawArc(QRectF(8 - r, 8 - r, 2 * r, 2 * r), int(start * 16), int(span * 16))
+    p.drawLine(QPointF(8, 8), QPointF(8, 14))
+
+
 def i_auto_all(p):
     """Two discs with a bolt: all albums automatically."""
     p.setPen(_pen())
@@ -419,6 +428,14 @@ def i_move_down(p):
     _arrow(p, False)
 
 
+def i_external_link(p):
+    """A page with an arrow out of it: opens the entry on the web."""
+    p.setPen(_pen(INK, 1.3))
+    _poly(p, [(7, 3.5), (3.5, 3.5), (3.5, 12.5), (12.5, 12.5), (12.5, 9)], close=False)
+    p.drawLine(QPointF(8, 8), QPointF(13, 3))
+    _poly(p, [(9.5, 3), (13, 3), (13, 6.5)], close=False)
+
+
 PAINTED = {
     "save": i_save, "remove": i_remove, "undo": i_undo, "redo": i_redo,
     "folder-open": i_folder_open, "folder-add": i_folder_add, "folder-playlist": i_folder_playlist,
@@ -429,9 +446,9 @@ PAINTED = {
     "actions": i_actions, "quick-action": i_quick_action, "extended": i_extended,
     "export": i_export, "playlist": i_playlist, "playlist-sel": i_playlist_sel,
     "numbering": i_numbering, "freedb": i_freedb, "web": i_web, "options": i_options,
-    "play": i_play, "genres": i_genres, "moods": i_moods, "auto-album": i_auto_album,
+    "play": i_play, "genres": i_genres, "moods": i_moods, "auto-album": i_auto_album, "fingerprint": i_fingerprint,
     "auto-all": i_auto_all, "batch-summary": i_batch_summary, "live": i_live, "whats-new": i_whats_new,
-    "move-up": i_move_up, "move-down": i_move_down,
+    "move-up": i_move_up, "move-down": i_move_down, "external-link": i_external_link,
 }
 
 

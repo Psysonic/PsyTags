@@ -14,7 +14,7 @@ Ein Klick auf den Albumnamen führt zu diesem Album in der Liste des Hauptfenste
 | Spalte | Bedeutung |
 |---|---|
 | Album | Künstler und Album |
-| Ergebnis | **Erledigt** oder **Offen**; **Prüfen · 2 übrig**, gelb hinterlegt, wenn noch Dateien ohne Track im Album liegen; **Erledigt · Discogs**, gelb hinterlegt, wenn Discogs eingesprungen ist |
+| Ergebnis | **Erledigt** oder **Offen**; **Prüfen · 2 übrig**, gelb hinterlegt, wenn noch Dateien ohne Track im Album liegen; **Erledigt · Discogs**, gelb hinterlegt, wenn Discogs eingesprungen ist; **· Fingerabdruck**, wenn das Album am Klang erkannt wurde ([AcoustID](help:sources)) |
 | Cover, Genres | ☒ hat geklappt, ☐ hat nicht geklappt, – ist nicht gelaufen. Der Tooltip nennt den Grund. |
 | Details | Das gewählte Release und Hinweise, etwa „Von Discogs“ oder „Letzter Track fehlt“, bei offenen Alben der Grund |
 

@@ -185,10 +185,10 @@ jobs:
           merge-multiple: true
       - name: Draft anlegen oder aktualisieren
         run: |
-          python3 packaging/release_notes.py "$VERSION" > notes.md
-          files=(assets/PsyTags-Setup-"$VERSION".exe assets/PsyTags-"$VERSION"-x86_64.AppImage
-                 assets/psytags_"$VERSION"_amd64.deb assets/psytags-"$VERSION"-1.x86_64.rpm
-                 assets/PsyTags-"$VERSION"-macOS-arm64.dmg assets/PsyTags-"$VERSION"-macOS-x86_64.dmg)
+          python3 packaging/release_notes.py "$VERSION" "$TAG" > notes.md
+          # a release candidate publishes its packages with the RC number in the file name
+          mapfile -t files < <(python3 packaging/asset_names.py "$VERSION" "$TAG" assets)
+          test "${#files[@]}" -eq 6
           # whats-new.md: the highlights PsyTags shows after the update (checked in "Tag bestimmen")
           if python3 packaging/release_notes.py --whats-new "$VERSION" > whats-new.md; then
             files+=(whats-new.md)

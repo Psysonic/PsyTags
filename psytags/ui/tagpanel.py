@@ -9,9 +9,10 @@ from PySide6.QtGui import QDrag, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QApplication, QComboBox, QCompleter, QFrame, QHBoxLayout, QLabel, QMenu, QScrollArea, QSizePolicy,
                                QToolButton, QVBoxLayout, QWidget)
 
-from .. import genremood, tags
+from .. import fieldcatalog, genremood, tags
 from ..config import PanelField
 from ..i18n import tr
+from .icons import icon
 
 KEEP = "(je Datei lassen)"
 BLANK = "(leeren)"
@@ -288,11 +289,16 @@ class TagPanel(QWidget):
     changed = Signal()                 # any user edit (enables "save")
     directory_chosen = Signal(str)
     save_requested = Signal()
+    customize_requested = Signal()     # "set up the panel" from the menu of a label
+    hide_requested = Signal(str)       # field name: switch this field off
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.fields: list[PanelField] = []
         self.combos: dict[str, FieldCombo] = {}
+        self.links: dict[str, tuple] = {}             # field -> (button, follow, combo) of an ID field
+        self.editor: QWidget | None = None
+        self.last_menu: QMenu | None = None
         self.blank_comments = True                  # several files start with the comment on "< blank >"
         self.own_comments: dict[int, str] = {}      # id(track) -> the comment the user wrote there
         self.comment_preset = False
@@ -337,6 +343,7 @@ class TagPanel(QWidget):
             elif it.layout():
                 _clear_layout(it.layout())
         self.combos.clear()
+        self.links.clear()
         self.dir_combo = None
         self.grid.addWidget(self.cover_row)
         row: QHBoxLayout | None = None
@@ -353,8 +360,14 @@ class TagPanel(QWidget):
             used += frac
             box = QVBoxLayout()
             box.setSpacing(3)
-            lab = QLabel(tr(f.name).replace("&", ""))   # default labels are translated, own ones stay
+            # default labels are translated, own ones stay
+            lab = QLabel(tr(fieldcatalog.label(f.name, f.value)).replace("&", ""))
             lab.setObjectName("FieldLabel")
+            entry = fieldcatalog.find(f.value)
+            if entry is not None:
+                lab.setToolTip(f"{tr(entry.hint)} ({entry.field})")
+            lab.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            lab.customContextMenuRequested.connect(lambda pos, w=lab, fv=f.value: self._label_menu(w, fv, pos))
             box.addWidget(lab)
             if f.value.upper() == "_DIRECTORY":
                 combo = QComboBox()
@@ -376,12 +389,79 @@ class TagPanel(QWidget):
                 combo.lineEdit().returnPressed.connect(self.save_requested, Qt.ConnectionType.QueuedConnection)
                 self.combos[f.value.upper()] = combo
             lab.setBuddy(combo)
-            box.addWidget(combo)
+            if entry is not None and entry.link and isinstance(combo, FieldCombo):
+                line = QHBoxLayout()
+                line.setSpacing(4)
+                line.addWidget(combo, 1)
+                line.addWidget(self._link_button(entry, combo))
+                box.addLayout(line)
+            else:
+                box.addWidget(combo)
             row.addLayout(box, int(round(frac * 1000)))
         if row is not None and used < 0.999:
             row.addStretch(int(round((1 - used) * 1000)))
         self.grid.addStretch(1)
         self.load(self.tracks)
+
+    def _link_button(self, entry, combo: FieldCombo) -> QToolButton:
+        """Opens the page of the ID in the field; off while the field holds no single ID."""
+        site = "Discogs" if "discogs" in entry.link else "MusicBrainz"
+        b = QToolButton()
+        b.setObjectName("FieldLink")
+        b.setIcon(icon("external-link"))
+        b.setAutoRaise(True)
+        b.setToolTip(tr("Auf {1} öffnen", site))
+        b.setAccessibleName(tr("{1} auf {2} öffnen", tr(entry.name), site))
+        b.clicked.connect(lambda: self._open_link(entry.field, combo.currentText()))
+
+        def follow(text: str) -> None:
+            b.setEnabled(bool(fieldcatalog.link(entry.field, text)) and combo.isEnabled())
+        combo.editTextChanged.connect(follow)
+        self.links[entry.field] = (b, follow, combo)
+        return b
+
+    def _open_link(self, field: str, value: str) -> None:
+        url = fieldcatalog.link(field, value)
+        if url:
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl(url))
+
+    def _label_menu(self, label: QLabel, field: str, pos) -> None:
+        m = QMenu(self)
+        if field.upper() not in ("GENRE", "MOOD"):          # those two always close the panel
+            m.addAction(tr("„{1}“ ausblenden", label.text())).triggered.connect(
+                lambda _=False: self.hide_requested.emit(field))
+        m.addAction(tr("Feld hinzufügen …")).triggered.connect(lambda _=False: self.customize_requested.emit())
+        m.addSeparator()
+        m.addAction(tr("Tag-Panel anpassen…")).triggered.connect(lambda _=False: self.customize_requested.emit())
+        self.last_menu = m
+        m.exec(label.mapToGlobal(pos))
+
+    # -- setting up the fields inside the panel ----------------------------------------
+    def start_customizing(self, editor: QWidget) -> None:
+        """Show ``editor`` in place of the fields; the fields keep what was typed."""
+        self.end_customizing()
+        host = QWidget()
+        lay = QVBoxLayout(host)
+        lay.setContentsMargins(12, 4, 12, 10)
+        lay.addWidget(editor)
+        lay.addStretch(1)
+        self.scroll.takeWidget()                   # the fields stay alive for later
+        self.scroll.setWidget(host)
+        self.editor = editor
+
+    def end_customizing(self) -> None:
+        if self.editor is None:
+            return
+        host = self.scroll.takeWidget()
+        self.scroll.setWidget(self.inner)
+        host.deleteLater()
+        self.editor = None
+
+    @property
+    def customizing(self) -> bool:
+        return self.editor is not None
 
     def _save_custom(self, field: str, combo: FieldCombo) -> None:
         v = combo.currentText()
@@ -446,6 +526,8 @@ class TagPanel(QWidget):
             choices += [e for e in extra if e not in choices]
             combo.set_values(current, choices)
             combo.setEnabled(n > 0)
+            if name in self.links:
+                self.links[name][1](current)
         self.covers_dirty = False
         if n == 0:
             self.cover.show_covers([], False)

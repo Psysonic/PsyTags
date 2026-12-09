@@ -127,6 +127,7 @@ QLabel#FieldLabel { color: $SECONDARY; font-size: 12px; }
 QLabel#ProgressTitle { font-size: 14px; font-weight: 600; }
 QLabel#DialogTitle { font-size: 16px; font-weight: 600; }
 QLabel#DialogSubtitle { color: $SECONDARY; font-size: 12px; }
+QLabel#Motto { color: $SECONDARY; font-size: 13px; }
 QAbstractItemView#DialogList { background: $BACKGROUND; border: 1px solid $BORDER; border-radius: 8px; padding: 2px; }
 QTreeView#DialogList::item, QListView#DialogList::item { height: 28px; }
 QLabel#CoverBox { background: $FIELD; border: 1px solid $BORDER; border-radius: 8px; }
@@ -265,6 +266,7 @@ QLabel#NewsCardTitle { color: $ACCENT_INK; font-weight: 600; font-size: 14px; }
 QLabel#NewsCardTitleSecond { color: $ACCENT_2; font-weight: 600; font-size: 14px; }
 QLabel#NewsLead { font-size: 14px; }
 QFrame#OptionsCard { background: $BUTTON; border: 1px solid $BORDER; border-radius: 8px; }
+QFrame#LinkRow { background: $FIELD; border-radius: 6px; }
 QFrame#OptionsCard QLabel, QFrame#OptionsCard > QWidget { background: transparent; }
 QLabel#StepBadge { background: $BUTTON; color: $ACCENT_INK; border-radius: 11px; font-size: 12px; font-weight: 700;
     min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px; }

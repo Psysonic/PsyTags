@@ -37,6 +37,10 @@ def _dynamic_texts() -> list[str]:
         out.append(group)
         out += [text for _key, text in items]
     out += [c.name for c in config.DEFAULT_COLUMNS] + [f.name for f in config.DEFAULT_PANEL]
+    from psytags import fieldcatalog
+    from psytags.websources import discogs
+    out += [s for c in fieldcatalog.CATALOG for s in (c.name, c.hint)] + list(fieldcatalog.GROUPS)
+    out.append(discogs.Source.address_field)
     return out
 
 
