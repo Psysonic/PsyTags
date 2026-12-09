@@ -428,6 +428,14 @@ def i_move_down(p):
     _arrow(p, False)
 
 
+def i_external_link(p):
+    """A page with an arrow out of it: opens the entry on the web."""
+    p.setPen(_pen(INK, 1.3))
+    _poly(p, [(7, 3.5), (3.5, 3.5), (3.5, 12.5), (12.5, 12.5), (12.5, 9)], close=False)
+    p.drawLine(QPointF(8, 8), QPointF(13, 3))
+    _poly(p, [(9.5, 3), (13, 3), (13, 6.5)], close=False)
+
+
 PAINTED = {
     "save": i_save, "remove": i_remove, "undo": i_undo, "redo": i_redo,
     "folder-open": i_folder_open, "folder-add": i_folder_add, "folder-playlist": i_folder_playlist,
@@ -440,7 +448,7 @@ PAINTED = {
     "numbering": i_numbering, "freedb": i_freedb, "web": i_web, "options": i_options,
     "play": i_play, "genres": i_genres, "moods": i_moods, "auto-album": i_auto_album, "fingerprint": i_fingerprint,
     "auto-all": i_auto_all, "batch-summary": i_batch_summary, "live": i_live, "whats-new": i_whats_new,
-    "move-up": i_move_up, "move-down": i_move_down,
+    "move-up": i_move_up, "move-down": i_move_down, "external-link": i_external_link,
 }
 
 

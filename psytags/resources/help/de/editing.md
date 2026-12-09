@@ -38,7 +38,11 @@ Unter **Ähnlich, Tags weichen ab** stehen Alben, deren Teile sich etwa im Jahr 
 
 ## Das Tag-Panel
 
-Rechts stehen die Felder der markierten Dateien. Sind mehrere Dateien markiert und die Werte verschieden, steht das im Feld, und eine Änderung gilt für alle markierten. Ein Klick in ein Feld markiert seinen ganzen Inhalt, sodass Sie ihn gleich überschreiben. **Tag speichern** (Strg+S) schreibt sie. Das Panel blenden Sie mit Strg+Q aus und ein, **Tag-Panel anpassen…** im Menü ≡ bestimmt die Felder. Unten im Panel zeigt der Kasten **Aktivität**, was gerade läuft, mit Fortschritt und den letzten drei Meldungen. Im selben Fenster lässt er sich abschalten; dann stehen die Meldungen wie früher unten in der Statusleiste.
+Rechts stehen die Felder der markierten Dateien. Sind mehrere Dateien markiert und die Werte verschieden, steht das im Feld, und eine Änderung gilt für alle markierten. Ein Klick in ein Feld markiert seinen ganzen Inhalt, sodass Sie ihn gleich überschreiben. **Tag speichern** (Strg+S) schreibt sie. Das Panel blenden Sie mit Strg+Q aus und ein.
+
+Die Felder richten Sie im Panel selbst ein: der Knopf oben rechts, **Tag-Panel anpassen…** im Menü ≡ oder ein Rechtsklick auf einen Feldnamen. Dort ziehen Sie die Felder in eine neue Reihenfolge, schalten sie mit dem Schalter ein und aus und holen unter **Feld hinzufügen** weitere aus einer Liste mit verständlichen Namen, etwa **MusicBrainz-Ausgabe** oder **Discogs-Ausgabe**. **Fertig** übernimmt alles. Ein Rechtsklick auf einen Feldnamen blendet das Feld auch sofort aus. Bei den Kennungen von MusicBrainz und Discogs öffnet der Knopf neben dem Feld die Seite im Browser. Eigene Namen, Breiten und Formeln wie in Mp3tag gibt es unter **Erweitert …**.
+
+Unten im Panel zeigt der Kasten **Aktivität**, was gerade läuft, mit Fortschritt und den letzten drei Meldungen. Unter **Erweitert …** lässt er sich abschalten; dann stehen die Meldungen wie früher unten in der Statusleiste.
 
 **Alle Felder** (Alt+T) zeigt alle Felder einer Datei, auch seltene.
 

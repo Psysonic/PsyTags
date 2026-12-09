@@ -153,7 +153,8 @@ DEFAULT_PANEL = [
     PanelField("Komponist", "COMPOSER"), PanelField("Disc-Nummer", "DISCNUMBER", size=3),
     PanelField("&Verzeichnis", "_DIRECTORY"),
     PanelField("Label/Verlag", "PUBLISHER"),
-    PanelField("MusicBrainz Album-ID", "MUSICBRAINZ_ALBUMID"),
+    PanelField("MusicBrainz-Ausgabe", "MUSICBRAINZ_ALBUMID"),
+    PanelField("Discogs-Ausgabe", "DISCOGS_RELEASE_ID"),
     PanelField("Albumtyp", "MUSICBRAINZ_ALBUMTYPE"),
 ]
 

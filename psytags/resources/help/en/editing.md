@@ -38,7 +38,11 @@ Some taggers name the folders after the artist of every single song. An album th
 
 ## The Tag Panel
 
-On the right are the fields of the selected files. If several files are selected and their values differ, the field says so, and a change applies to all selected files. A click into a field selects all of its text, so you can type over it right away. **Save tag** (Ctrl+S) writes it. Ctrl+Q hides and shows the panel, **Customize Tag Panel…** in the ≡ menu decides which fields it has. At the foot of the panel, the **Activity** box shows what is running, with progress and the last three messages. It can be switched off in the same window; the messages then appear in the status bar as before.
+On the right are the fields of the selected files. If several files are selected and their values differ, the field says so, and a change applies to all selected files. A click into a field selects all of its text, so you can type over it right away. **Save tag** (Ctrl+S) writes it. Ctrl+Q hides and shows the panel.
+
+The fields are set up in the panel itself: the button at its top right, **Customize Tag Panel…** in the ≡ menu, or a right click on a field name. There you drag the fields into a new order, show or hide them with the switch, and add more under **Add a field** from a list in plain words, such as **MusicBrainz release** or **Discogs release**. **Done** takes it all. A right click on a field name also hides the field at once. For the IDs of MusicBrainz and Discogs, the button beside the field opens the page in the browser. Own names, widths and formulas, as in Mp3tag, are under **Advanced …**.
+
+At the foot of the panel, the **Activity** box shows what is running, with progress and the last three messages. It can be switched off under **Advanced …**; the messages then appear in the status bar as before.
 
 **All fields** (Alt+T) shows all fields of a file, even rare ones.
 

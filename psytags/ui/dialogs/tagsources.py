@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import QItemSelectionModel, QObject, QRunnable, QThreadPool, QTimer, QUrl, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QDesktopServices, QImage, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
-                               QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel,
+                               QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QPushButton, QSplitter, QStyledItemDelegate,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -104,6 +104,25 @@ class SearchDialog(QDialog):
             field.addWidget(c)
             lay.addLayout(field)
             self.inputs.append(c)
+        self.address: QLineEdit | None = None
+        address = getattr(source, "address_field", "")
+        if address:                                 # or straight to one release by its page
+            self.address = QLineEdit()
+            self.address.setPlaceholderText("https://www.discogs.com/release/…")
+            self.address.setClearButtonEnabled(True)
+            self.address.setToolTip(tr("Release- oder Master-Seite einfügen, dann lädt PsyTags genau diese Ausgabe."))
+            either = QLabel(tr("oder"))
+            either.setObjectName("FieldLabel")
+            either.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lay.addWidget(either)
+            field = QVBoxLayout()
+            field.setSpacing(4)
+            label = QLabel(tr(address))
+            label.setObjectName("FieldLabel")
+            label.setBuddy(self.address)
+            field.addWidget(label)
+            field.addWidget(self.address)
+            lay.addLayout(field)
         lay.addWidget(_buttons(self, ok_text=tr("&Suchen")))
         remember(self, "ts_search")
 
@@ -115,6 +134,8 @@ class SearchDialog(QDialog):
             hist = [x for x in config.string_list(s, f"tagsources/history/{name}") if x != v]
             s.setValue(f"tagsources/history/{name}", [v] + hist[:19])
             out.append(v)
+        if self.address is not None and self.address.text().strip():
+            out.append(self.address.text().strip())
         return out
 
 
