@@ -31,7 +31,7 @@
 </h1>
 <p align="center"><em>Unleash Your Music</em></p>
 
-PsyTags is a tag editor for music collections. It runs on Windows, Linux and macOS, and its interface is available in English and German.
+PsyTags is a tag editor for music collections. It runs on Windows, Linux and macOS, and its interface is available in 16 languages.
 
 The main window has a file list and a tag panel. One command tags every loaded album, and each step can also be run on its own. Moods are determined locally from the audio.
 
@@ -81,12 +81,12 @@ For each album in the list, in this order:
 | Step | Result |
 |---|---|
 | Moods | Each song is analyzed and the MOOD field is written. |
-| MusicBrainz | The matching release is looked up and the tags are written. If it stays open, Discogs is asked when a token is entered. |
+| MusicBrainz | The matching release is looked up and the tags are written. Without usable tags, the songs are recognized by their sound through AcoustID. If it stays open, Discogs is asked when a token is entered. |
 | Numbers | Track and disc numbers are written. |
 | Cover | The enabled cover sources are asked in order. |
 | Genres | Genres are fetched from Last.fm. |
 
-An album is only tagged when the match is certain. A release must have a file for every track, matched by title. Otherwise the album stays unchanged apart from its moods, and the summary lists it as open.
+An album is only tagged when the match is certain. A release must have a file for every track, matched by title or by sound. Otherwise the album stays unchanged apart from its moods, and the summary lists it as open.
 
 ## MCP server
 
@@ -105,6 +105,7 @@ The analysis uses two models of about 20 MB, downloaded on first use. No audio l
 | MusicBrainz | Tags | None |
 | Cover Art Archive | Covers | None |
 | COV ([covers.musichoarders.xyz](https://covers.musichoarders.xyz)) | Covers you pick by hand in the browser | None |
+| AcoustID | Recognizing songs by their sound; only the fingerprints leave your computer | Free account, linked in the browser with one click |
 | Discogs | Second source for albums MusicBrainz leaves open, text only | Free personal token |
 | Last.fm | Genres | None |
 
