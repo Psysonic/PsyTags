@@ -690,7 +690,6 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} melodii",
   "Waiting: the target folder already has {1}": "În așteptare: dosarul țintă are deja {1}",
   "Not moved:": "Nemutate:",
-  "→ all into {1}": "→ toate în {1}",
   "Differs: {1}": "Diferă: {1}",
   "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Albumele sunt acum selectate în fereastra principală: verificați-le acolo. Ctrl+Z le mută înapoi.",
   "Recognize by fingerprint": "Recunoaște după amprentă",
@@ -728,5 +727,7 @@
   "Recognize by sound": "Recunoaștere după sunet",
   "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Dacă un album nu are etichete utilizabile sau MusicBrainz nu găsește nimic sigur, PsyTags recunoaște piesele după sunet. Amprentele se creează pe acest calculator; doar ele ajung la AcoustID.",
   "fingerprint": "amprentă",
-  "{1} recognized by sound": "{1} recunoscute după sunet"
+  "{1} recognized by sound": "{1} recunoscute după sunet",
+  "Target: {1}": "Țintă: {1}",
+  "Load into the list": "Încarcă în listă"
 }

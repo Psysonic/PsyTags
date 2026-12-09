@@ -679,7 +679,6 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} morceaux",
   "Waiting: the target folder already has {1}": "En attente : le dossier cible contient déjà {1}",
   "Not moved:": "Non déplacés :",
-  "→ all into {1}": "→ tout dans {1}",
   "Differs: {1}": "Diffère : {1}",
   "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Les albums sont maintenant sélectionnés dans la fenêtre principale : vérifiez-les là. Ctrl+Z les remet en place.",
   "Recognize by fingerprint": "Reconnaître par empreinte",
@@ -717,5 +716,7 @@
   "Recognize by sound": "Reconnaître par le son",
   "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Si un album n'a pas de tags utilisables ou si MusicBrainz ne trouve rien de sûr, PsyTags reconnaît les morceaux à leur son. Les empreintes sont créées sur cet ordinateur ; seules elles vont à AcoustID.",
   "fingerprint": "empreinte",
-  "{1} recognized by sound": "{1} reconnus par le son"
+  "{1} recognized by sound": "{1} reconnus par le son",
+  "Target: {1}": "Cible : {1}",
+  "Load into the list": "Charger dans la liste"
 }

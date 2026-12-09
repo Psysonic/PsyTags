@@ -676,7 +676,6 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} песни",
   "Waiting: the target folder already has {1}": "Чака: в целевата папка вече има {1}",
   "Not moved:": "Не са преместени:",
-  "→ all into {1}": "→ всички в {1}",
   "Differs: {1}": "Различава се: {1}",
   "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Албумите вече са маркирани в главния прозорец: проверете ги там. Ctrl+Z ги връща обратно.",
   "Recognize by fingerprint": "Разпознаване по пръстов отпечатък",
@@ -714,5 +713,7 @@
   "Recognize by sound": "Разпознаване по звука",
   "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Ако албумът няма използваеми тагове или MusicBrainz не намира нищо сигурно, PsyTags разпознава песните по звука им. Пръстовите отпечатъци се създават на този компютър; само те отиват към AcoustID.",
   "fingerprint": "пръстов отпечатък",
-  "{1} recognized by sound": "Разпознати по звука: {1}"
+  "{1} recognized by sound": "Разпознати по звука: {1}",
+  "Target: {1}": "Цел: {1}",
+  "Load into the list": "Зареждане в списъка"
 }

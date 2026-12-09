@@ -676,7 +676,6 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} sanger",
   "Waiting: the target folder already has {1}": "Venter: målmappen har allerede {1}",
   "Not moved:": "Ikke flyttet:",
-  "→ all into {1}": "→ alt til {1}",
   "Differs: {1}": "Avviker: {1}",
   "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Albumene er nå markert i hovedvinduet: sjekk dem der. Ctrl+Z flytter dem tilbake.",
   "Recognize by fingerprint": "Gjenkjenn med fingeravtrykk",
@@ -714,5 +713,7 @@
   "Recognize by sound": "Gjenkjenn på lyden",
   "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Har et album ingen brukbare tagger, eller finner MusicBrainz ikke noe sikkert, gjenkjenner PsyTags sangene på lyden. Fingeravtrykkene lages på denne datamaskinen; bare de sendes til AcoustID.",
   "fingerprint": "fingeravtrykk",
-  "{1} recognized by sound": "{1} gjenkjent på lyden"
+  "{1} recognized by sound": "{1} gjenkjent på lyden",
+  "Target: {1}": "Mål: {1}",
+  "Load into the list": "Last inn i listen"
 }

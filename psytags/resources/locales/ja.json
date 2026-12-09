@@ -658,7 +658,6 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} 曲",
   "Waiting: the target folder already has {1}": "保留: 移動先フォルダーにすでに {1} があります",
   "Not moved:": "移動しなかったファイル:",
-  "→ all into {1}": "→ すべて {1} へ",
   "Differs: {1}": "違い: {1}",
   "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "アルバムはメインウィンドウで選択されています。そこで確認してください。Ctrl+Z で元に戻せます。",
   "Recognize by fingerprint": "フィンガープリントで認識",
@@ -696,5 +695,7 @@
   "Recognize by sound": "音で認識",
   "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "アルバムに使えるタグがない場合や MusicBrainz で確実な結果がない場合、PsyTags は曲を音から認識します。フィンガープリントはこのコンピューターで作成され、それだけが AcoustID に送られます。",
   "fingerprint": "フィンガープリント",
-  "{1} recognized by sound": "音から認識: {1}"
+  "{1} recognized by sound": "音から認識: {1}",
+  "Target: {1}": "移動先: {1}",
+  "Load into the list": "リストに読み込む"
 }

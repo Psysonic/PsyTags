@@ -70,6 +70,8 @@ class WindowTests(_Base):
         self.assertEqual(self.d.checked(self.d.similar_tree), [])
         self.assertEqual(self.d.next_button.text(), "1 Alben zusammenführen")
         self.assertFalse(self.d.load_button.isEnabled())
+        self.assertEqual(self.d.load_button.text(), "In die Liste laden")       # no "0 albums"
+        self.assertEqual(self.d.same_tree.accessibleName(), "Tags gleich, nur verteilt")
 
     def test_bringing_together_moves_the_song_and_trashes_the_old_folder(self):
         with mock.patch("PySide6.QtCore.QFile.moveToTrash", side_effect=lambda f: __import__("shutil").rmtree(f) or True):

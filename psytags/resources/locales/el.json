@@ -679,7 +679,6 @@
   "{1}  ·  {2} songs": "{1}  ·  {2} τραγούδια",
   "Waiting: the target folder already has {1}": "Αναμονή: ο φάκελος στόχος έχει ήδη {1}",
   "Not moved:": "Δεν μετακινήθηκαν:",
-  "→ all into {1}": "→ όλα στο {1}",
   "Differs: {1}": "Διαφέρει: {1}",
   "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Τα άλμπουμ είναι τώρα επιλεγμένα στο κύριο παράθυρο: ελέγξτε τα εκεί. Το Ctrl+Z τα επαναφέρει.",
   "Recognize by fingerprint": "Αναγνώριση με αποτύπωμα",
@@ -717,5 +716,7 @@
   "Recognize by sound": "Αναγνώριση από τον ήχο",
   "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Αν ένα άλμπουμ δεν έχει χρήσιμες ετικέτες ή το MusicBrainz δεν βρίσκει κάτι σίγουρο, το PsyTags αναγνωρίζει τα τραγούδια από τον ήχο τους. Τα αποτυπώματα δημιουργούνται σε αυτόν τον υπολογιστή· μόνο αυτά πηγαίνουν στο AcoustID.",
   "fingerprint": "αποτύπωμα",
-  "{1} recognized by sound": "{1} αναγνωρίστηκαν από τον ήχο"
+  "{1} recognized by sound": "{1} αναγνωρίστηκαν από τον ήχο",
+  "Target: {1}": "Στόχος: {1}",
+  "Load into the list": "Φόρτωση στη λίστα"
 }

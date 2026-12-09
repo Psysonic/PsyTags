@@ -693,7 +693,6 @@
   "{1}  ·  {2} songs": "{1}  ·  пісень: {2}",
   "Waiting: the target folder already has {1}": "Чекає: у цільовій теці вже є {1}",
   "Not moved:": "Не переміщено:",
-  "→ all into {1}": "→ усе до {1}",
   "Differs: {1}": "Відрізняється: {1}",
   "The albums are now selected in the main window: check them there. Ctrl+Z moves them back.": "Альбоми тепер виділені в головному вікні: перевірте їх там. Ctrl+Z поверне їх назад.",
   "Recognize by fingerprint": "Розпізнати за відбитком",
@@ -731,5 +730,7 @@
   "Recognize by sound": "Розпізнавання за звучанням",
   "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Якщо в альбому немає придатних тегів або MusicBrainz не знаходить нічого певного, PsyTags розпізнає пісні за звучанням. Відбитки створюються на цьому комп’ютері; до AcoustID ідуть лише вони.",
   "fingerprint": "відбиток",
-  "{1} recognized by sound": "Розпізнано за звучанням: {1}"
+  "{1} recognized by sound": "Розпізнано за звучанням: {1}",
+  "Target: {1}": "Ціль: {1}",
+  "Load into the list": "Завантажити до списку"
 }

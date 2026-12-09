@@ -57,6 +57,13 @@ class FindTests(unittest.TestCase):
         self.assertIn("YEAR", split.differences)
         self.assertIn("ALBUM", split.differences)
 
+    def test_each_part_shows_its_own_values_of_the_differing_fields(self):
+        tracks = [_song("Band/Album", 1, "One"), _song("Other/Album (Deluxe)", 2, "Two", album="Album (Deluxe)",
+                                                       YEAR="2004")]
+        [split] = lc.find(tracks)
+        self.assertEqual([lc.part_values(p, split.differences) for p in split.parts],
+                         ["Album, 1999", "Album (Deluxe), 2004"])
+
     def test_two_copies_of_the_same_album_are_not_merged_on_their_own(self):
         tracks = [_song("Band/Album", 1, "One"), _song("Band/Album", 2, "Two"),
                   _song("Copies/Album", 1, "One"), _song("Copies/Album", 2, "Two")]
