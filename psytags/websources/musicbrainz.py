@@ -231,6 +231,21 @@ def _parse_album(release: dict, audio_only: bool = False) -> Album:
     return album
 
 
+RECORDING_API = "https://musicbrainz.org/ws/2/recording/"
+
+
+def recording_values(recording_id: str) -> dict[str, str]:
+    """Tags for one song alone, for files without an album that fits: title, artist, the
+    year it first came out and the IDs."""
+    data = _get(f"{RECORDING_API}{urllib.parse.quote(recording_id, safe='')}?inc=artists+artist-credits+isrcs&fmt=json")
+    artist, sort, ids = _credits(data.get("artist-credit"))
+    values = {"TITLE": _text(data.get("title")), "ARTIST": artist, "ARTISTSORT": sort,
+              "MUSICBRAINZ_ARTISTID": ids, "MUSICBRAINZ_TRACKID": _text(data.get("id")),
+              "YEAR": _text(data.get("first-release-date"))[:4],
+              "ISRC": ", ".join(_text(i) for i in data.get("isrcs") or [])}
+    return {k: v for k, v in values.items() if v}
+
+
 class Source:
     name = "MusicBrainz"
     search_fields = ("Album", "Interpret")

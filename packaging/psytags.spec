@@ -58,17 +58,51 @@ def lastfm_key_files():
     return [(path, "psytags")]
 
 
+def acoustid_key_files():
+    """datas for the AcoustID application key, found like the Last.fm key: PSYTAGS_ACOUSTID_KEY
+    (CI) or psytags/acoustid.key of the checkout. Without either the package brings none."""
+    key = os.environ.get("PSYTAGS_ACOUSTID_KEY", "").strip()
+    local = os.path.join(root, "psytags", "acoustid.key")
+    if not key and os.path.isfile(local):
+        with open(local, encoding="utf-8") as fh:
+            key = fh.read().strip()
+    if not key:
+        print("No AcoustID key (PSYTAGS_ACOUSTID_KEY or psytags/acoustid.key): the package brings none")
+        return []
+    path = os.path.join(workpath, "acoustid.key")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(key)
+    return [(path, "psytags")]
+
+
+def fpcalc_files():
+    """(binaries, datas) for fpcalc of Chromaprint, which makes the fingerprints: the one in
+    PSYTAGS_FPCALC, else one in the PATH. Its license goes with it. Without fpcalc the package
+    is built anyway; recognizing by the sound then says what is missing."""
+    found = os.environ.get("PSYTAGS_FPCALC") or shutil.which("fpcalc")
+    if not found:
+        print("No fpcalc (PSYTAGS_FPCALC or the PATH): the package cannot recognize by the sound")
+        return [], []
+    exe = os.path.realpath(found)
+    notices = [(os.path.join(os.path.dirname(exe), n), "fpcalc") for n in os.listdir(os.path.dirname(exe))
+               if n.upper().startswith(("LICENSE", "COPYING", "NOTICE"))]
+    if MAC:                             # a program in the bundle must be signed like a library
+        return [(exe, "fpcalc")], notices
+    return [], [(exe, "fpcalc")] + notices
+
+
 EXCLUDES = ["tkinter", "PySide6.QtQml", "PySide6.QtQuick",
             "PySide6.QtWebEngineCore", "PySide6.QtMultimedia", "PySide6.Qt3DCore"]
 root = os.path.abspath(".")
 ffmpeg_binaries, ffmpeg_datas = ffmpeg_files()
+fpcalc_binaries, fpcalc_datas = fpcalc_files()
 a = Analysis(
     [os.path.join(root, "packaging", "psytags_main.py")],
     pathex=[root],
     datas=[(os.path.join(root, "psytags", "resources"), os.path.join("psytags", "resources")),
            (os.path.join(root, "WHATS_NEW.md"), "."), (os.path.join(root, "CHANGELOG.md"), ".")]
-    + ffmpeg_datas + lastfm_key_files(),
-    binaries=collect_dynamic_libs("onnxruntime") + ffmpeg_binaries,
+    + ffmpeg_datas + fpcalc_datas + lastfm_key_files() + acoustid_key_files(),
+    binaries=collect_dynamic_libs("onnxruntime") + ffmpeg_binaries + fpcalc_binaries,
     hiddenimports=["mutagen._constants", "psytags.moodanalysis", "onnxruntime"],
     excludes=EXCLUDES,
 )
@@ -88,7 +122,7 @@ cli = Analysis(
     pathex=[root],
     datas=[(os.path.join(root, "psytags", "resources"), os.path.join("psytags", "resources")),
            (os.path.join(root, "WHATS_NEW.md"), "."), (os.path.join(root, "CHANGELOG.md"), ".")]
-    + lastfm_key_files(),
+    + lastfm_key_files() + acoustid_key_files(),
     hiddenimports=["mutagen._constants"],
     excludes=EXCLUDES,
 )

@@ -74,10 +74,14 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: python -m unittest discover tests
+      - name: fpcalc
+        run: python packaging/get_fpcalc.py fpcalc windows-x86_64
       - name: Paket
         env:
           PSYTAGS_FFMPEG: ${{ github.workspace }}\ffmpeg\bin\ffmpeg.exe
+          PSYTAGS_FPCALC: ${{ github.workspace }}\fpcalc\fpcalc.exe
           PSYTAGS_LASTFM_KEY: ${{ secrets.LASTFM_API_KEY }}
+          PSYTAGS_ACOUSTID_KEY: ${{ secrets.ACOUSTID_API_KEY }}
         run: python -m PyInstaller --noconfirm --clean packaging/psytags.spec
       - name: Installer
         shell: pwsh
@@ -102,6 +106,8 @@ jobs:
           $p = Start-Process $setup.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/CURRENTUSER","/NORESTART","/TASKS=","/DIR=`"$dir`"" -Wait -PassThru
           if ($p.ExitCode) { throw "Installation: $($p.ExitCode)" }
           if (-not (Test-Path "$dir\PsyTags.exe")) { throw "PsyTags.exe fehlt" }
+          & "$dir\_internal\fpcalc\fpcalc.exe" -version
+          if ($LASTEXITCODE) { throw "fpcalc.exe fehlt oder startet nicht: $LASTEXITCODE" }
           & "$dir\psytags-cli.exe" mcp --help
           if ($LASTEXITCODE) { throw "psytags-cli.exe startet nicht: $LASTEXITCODE" }
           $u = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
@@ -135,10 +141,14 @@ jobs:
           path: ffmpeg
       - run: chmod +x ffmpeg/bin/ffmpeg
       - run: pip install . pyinstaller
+      - name: fpcalc
+        run: python packaging/get_fpcalc.py fpcalc linux-x86_64
       - name: Paket
         env:
           PSYTAGS_FFMPEG: ${{ github.workspace }}/ffmpeg/bin/ffmpeg
+          PSYTAGS_FPCALC: ${{ github.workspace }}/fpcalc/fpcalc
           PSYTAGS_LASTFM_KEY: ${{ secrets.LASTFM_API_KEY }}
+          PSYTAGS_ACOUSTID_KEY: ${{ secrets.ACOUSTID_API_KEY }}
         run: python -m PyInstaller --noconfirm --clean packaging/psytags.spec
       - run: packaging/build_appimage.sh
       - name: Startet das AppImage?
@@ -193,10 +203,14 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: python -m unittest discover tests
+      - name: fpcalc
+        run: python packaging/get_fpcalc.py fpcalc macos-${{ matrix.arch }}
       - name: Paket
         env:
           PSYTAGS_FFMPEG: ${{ github.workspace }}/ffmpeg/bin/ffmpeg
+          PSYTAGS_FPCALC: ${{ github.workspace }}/fpcalc/fpcalc
           PSYTAGS_LASTFM_KEY: ${{ secrets.LASTFM_API_KEY }}
+          PSYTAGS_ACOUSTID_KEY: ${{ secrets.ACOUSTID_API_KEY }}
         run: python -m PyInstaller --noconfirm --clean packaging/psytags.spec
       # Signing needs the Apple secrets; pull requests from forks have none and stay unsigned.
       - name: Signieren
@@ -225,13 +239,14 @@ jobs:
           security list-keychains -d user -s "$keychain" $existing
           packaging/sign_macos.sh dist/PsyTags.app "$APPLE_SIGNING_IDENTITY"
           echo "signed=true" >> "$GITHUB_OUTPUT"
-      - name: Startet PsyTags.app, läuft ffmpeg darin?
+      - name: Startet PsyTags.app, laufen ffmpeg und fpcalc darin?
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
           app=dist/PsyTags.app
           test "$(lipo -archs "$app/Contents/MacOS/PsyTags")" = "${{ matrix.arch }}"
           "$app/Contents/Frameworks/ffmpeg/ffmpeg" -hide_banner -version | head -1
+          "$app/Contents/Frameworks/fpcalc/fpcalc" -version
           "$app/Contents/MacOS/PsyTags" &
           pid=$!
           sleep 15

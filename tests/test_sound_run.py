@@ -1,0 +1,141 @@
+"""The automatic run with AcoustID: when it listens, what it writes, what the summary shows."""
+import os
+import unittest
+from contextlib import nullcontext
+from types import SimpleNamespace
+from unittest import mock
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from psytags.config import Options
+from psytags.ui.mainwindow import MainWindow
+from psytags.websources import acoustid, albumauto, musicbrainz, soundmatch
+from psytags.websources.acoustid import Heard, Recording
+from psytags.websources.albumauto import AutoResult
+
+
+def _window():
+    win = mock.MagicMock()
+    win.opts = Options()
+    win._group_errors = []
+    win._auto_done = {}
+    win._background.side_effect = lambda label, call: call()
+    win._undo_group.return_value = nullcontext()
+    win._sound_one.side_effect = lambda *a: MainWindow._sound_one(win, *a)
+    win._write_single_songs.side_effect = lambda *a: MainWindow._write_single_songs(win, *a)
+    return win
+
+
+def _tracks(n=2):
+    tracks = []
+    for i in range(n):
+        store = {}
+        t = SimpleNamespace(filename=f"Track0{i + 1}.flac", path=f"/home/user/Music/Track0{i + 1}.flac",
+                            folder="/home/user/Music/New folder",
+                            get=lambda name, s=store: s.get(name, []), store=store,
+                            data=SimpleNamespace(info=SimpleNamespace(length=200)))
+        t.set = lambda name, value, s=store: s.__setitem__(name, [value])
+        tracks.append(t)
+    return tracks
+
+
+def _match(n):
+    album = SimpleNamespace(value=lambda name, i: "", partial=False)
+    return SimpleNamespace(release=SimpleNamespace(key=album), leftover_keys=[], mapping={i: i for i in range(n)})
+
+
+class SoundFallbackTests(unittest.TestCase):
+    def test_an_album_musicbrainz_leaves_open_is_heard_when_acoustid_is_ready(self):
+        win, tracks = _window(), _tracks()
+        win._tag_fallback.return_value = []
+        win._sound_one.side_effect = None
+        win._sound_one.return_value = "heard"
+        with mock.patch.object(albumauto, "find_with_fallback", return_value=(None, AutoResult(None, "Kein Album-Tag"))), \
+                mock.patch.object(acoustid, "ready", return_value=True):
+            self.assertEqual(MainWindow._auto_one(win, SimpleNamespace(name="MusicBrainz"), tracks), "heard")
+        win._sound_one.assert_called_once_with(tracks, "Kein Album-Tag")
+
+    def test_without_acoustid_the_album_stays_open_as_before(self):
+        win, tracks = _window(), _tracks()
+        win._tag_fallback.return_value = []
+        with mock.patch.object(albumauto, "find_with_fallback", return_value=(None, AutoResult(None, "Kein Album-Tag"))), \
+                mock.patch.object(acoustid, "ready", return_value=False):
+            entry = MainWindow._auto_one(win, SimpleNamespace(name="MusicBrainz"), tracks)
+        self.assertFalse(entry.ok)
+        self.assertEqual(entry.detail, "Kein Album-Tag")
+        win._sound_one.assert_not_called()
+
+    def test_a_heard_album_is_tagged_from_musicbrainz_and_marked(self):
+        win, tracks = _window(), _tracks()
+        win._import_match.return_value = ("", "")
+        heard = [Heard(0.9, [Recording("r1", "One")]), Heard(0.9, [Recording("r2", "Two")])]
+        with mock.patch.object(acoustid, "hear", return_value=heard), \
+                mock.patch.object(soundmatch, "find_by_sound", return_value=AutoResult(_match(2))), \
+                mock.patch.object(albumauto, "release_label", return_value="Album (2004)"), \
+                mock.patch.object(albumauto, "match_notes", return_value=[]), \
+                mock.patch("psytags.ui.mainwindow._remember_covers"):
+            entry = MainWindow._sound_one(win, tracks)
+        self.assertTrue(entry.ok)
+        self.assertTrue(entry.by_sound)
+        self.assertEqual(entry.source, "MusicBrainz")
+        self.assertIn("2 von 2", entry.detail)
+        win._import_match.assert_called_once()
+
+    def test_a_mix_tape_gets_its_songs_and_stays_open(self):
+        win, tracks = _window(), _tracks()
+        win._write.side_effect = lambda name, files, apply: [apply(t) for t in files]
+        heard = [Heard(0.9, [Recording("r1", "One")]), None]
+        with mock.patch.object(acoustid, "hear", return_value=heard), \
+                mock.patch.object(soundmatch, "find_by_sound", return_value=AutoResult(None, "no release")), \
+                mock.patch.object(musicbrainz, "recording_values", return_value={"TITLE": "One", "ARTIST": "Band"}):
+            entry = MainWindow._sound_one(win, tracks)
+        self.assertFalse(entry.ok)
+        self.assertTrue(entry.by_sound)
+        self.assertEqual(tracks[0].store["TITLE"], ["One"])
+        self.assertEqual(tracks[1].store, {})
+        self.assertIn("Album offen", entry.detail)
+
+    def test_nothing_heard_keeps_the_reason(self):
+        win, tracks = _window(), _tracks()
+        with mock.patch.object(acoustid, "hear", return_value=[None, None]), \
+                mock.patch.object(soundmatch, "find_by_sound", return_value=AutoResult(None, "unknown")):
+            entry = MainWindow._sound_one(win, tracks, "Kein Album-Tag")
+        self.assertFalse(entry.ok)
+        self.assertFalse(entry.by_sound)
+        self.assertEqual(entry.detail, "Kein Album-Tag · unknown")
+
+    def test_a_failure_ends_only_this_album(self):
+        win, tracks = _window(), _tracks()
+        with mock.patch.object(acoustid, "hear", side_effect=acoustid.NotSetUp("no fpcalc")):
+            entry = MainWindow._sound_one(win, tracks)
+        self.assertFalse(entry.ok)
+        self.assertIn("no fpcalc", entry.detail)
+
+    def test_the_right_click_says_what_is_missing(self):
+        win = _window()
+        win.view.selected_tracks.return_value = _tracks()
+        win._sound_problem.return_value = "fpcalc fehlt"
+        with mock.patch("psytags.ui.mainwindow.QMessageBox") as box:
+            MainWindow.recognize_by_sound(win)
+        box.information.assert_called_once()
+        win._run_albums.assert_not_called()
+
+
+class SummaryTests(unittest.TestCase):
+    def test_the_summary_counts_albums_heard(self):
+        entries = [albumauto.BatchEntry("A", [], True, "", by_sound=True), albumauto.BatchEntry("B", [], True, "")]
+        self.assertEqual(albumauto.by_sound_count(entries), 1)
+
+    def test_the_result_column_names_the_fingerprint(self):
+        from PySide6.QtWidgets import QApplication, QTreeWidgetItem
+        from psytags.ui.dialogs import tagsources
+        QApplication.instance() or QApplication([])
+        item = QTreeWidgetItem()
+        entry = albumauto.BatchEntry("A", [], True, "", by_sound=True, source="MusicBrainz")
+        with mock.patch.object(tagsources, "first_source", return_value="MusicBrainz"):
+            tagsources.BatchSummaryDialog._show_result(None, item, entry)
+        self.assertEqual(item.text(1), "Erledigt · Fingerabdruck")
+
+
+if __name__ == "__main__":
+    unittest.main()

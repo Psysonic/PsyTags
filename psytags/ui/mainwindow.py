@@ -532,6 +532,9 @@ class MainWindow(QMainWindow):
         self.act_auto_mb = A("Tags automatisch", self.auto_musicbrainz, "Ctrl+Shift+B",
                              "Taggt das markierte Album, wenn es sicher erkannt wird, sonst öffnet sich die Trefferliste.",
                              "auto-album")
+        self.act_by_sound = A("Per Fingerabdruck erkennen", self.recognize_by_sound, None,
+                              "Erkennt die markierten Alben an ihrem Klang über AcoustID, auch ohne Tags.",
+                              "fingerprint")
         self.act_auto_mb_all = A("Tags für alle Alben", self.musicbrainz_all, None,
                                  "Taggt alle Alben der Liste ohne MusicBrainz-Album-ID, wenn sie sicher erkannt "
                                  "werden; Moods bleiben außen vor.", "auto-album")
@@ -660,7 +663,7 @@ class MainWindow(QMainWindow):
         for a in (self.act_remove, self.act_copy, self.act_remove_files, self.act_ttf,
                   self.act_numbers, self.act_moods, self.act_ext_tags, self.act_play,
                   self.act_cover_add, self.act_cover_fetch, self.act_lastfm,
-                  self.act_auto_mb):
+                  self.act_auto_mb, self.act_by_sound):
             a.setEnabled(has_sel)
         for a in (self.act_auto_all, self.act_moods_all, self.act_ttf_all, self.act_auto_mb_all,
                   self.act_numbers_all, self.act_cover_fetch_all, self.act_lastfm_all):
@@ -1026,8 +1029,8 @@ class MainWindow(QMainWindow):
         self._add_source_entries(m.addMenu(tr("&Manuell suchen")))
         self._add_cover_entries(m.addMenu(tr("Cover &holen")))
         m.addSeparator()
-        for a in (self.act_moods, self.act_moods_all, self.act_auto_mb, self.act_auto_mb_all, self.act_auto_all,
-                  self.act_batch_summary):
+        for a in (self.act_moods, self.act_moods_all, self.act_auto_mb, self.act_by_sound, self.act_auto_mb_all,
+                  self.act_auto_all, self.act_batch_summary):
             m.addAction(a)
         m.addSeparator()
         m.addAction(self.act_lastfm)
@@ -1728,6 +1731,14 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, src.name, str(e))
             return
         if res.match is None:
+            from ..websources import acoustid
+            if acoustid.ready():                    # no tags to go by, or nothing certain: listen
+                entry = self._sound_one(tracks, res.reason)
+                if entry.ok or entry.by_sound:
+                    self._last_batch = [entry]
+                    self._update_actions()
+                    self.show_batch_summary()
+                    return
             self.run_source(quick=True, note=tr("Nicht sicher erkannt: {1}", res.reason), src=src)
             return
         self._import_match(used, res.match, interactive=True)
@@ -2100,8 +2111,9 @@ class MainWindow(QMainWindow):
         clicked = box.clickedButton()
         return True if clicked is again else False if clicked is skip else None
 
-    def _run_albums(self, todo: list, title: str, started: float) -> None:
-        """Album by album with a progress window, then the statistics and the summary."""
+    def _run_albums(self, todo: list, title: str, started: float, one=None) -> None:
+        """Album by album with a progress window, then the statistics and the summary.
+        ``one`` handles an album instead of the tag sources."""
         from ..websources import albumauto
         src, _rest = tagorder.sources()
         dlg = _StayingProgress("", len(todo), self)
@@ -2117,7 +2129,7 @@ class MainWindow(QMainWindow):
                     break
                 dlg.setLabelText(albumauto.album_title(tracks))
                 dlg.setValue(i)
-                entries.append(self._fill_gaps(tracks) or self._auto_one(src, tracks))
+                entries.append(one(tracks) if one else self._fill_gaps(tracks) or self._auto_one(src, tracks))
         finally:
             dlg.finish()
             entries = albumauto.attach_strays(entries)
@@ -2156,6 +2168,9 @@ class MainWindow(QMainWindow):
             used, res = self._background(tr("{1} durchsuchen: {2}", src.name, title),
                                          lambda: albumauto.find_with_fallback(src, second, tracks, self.opts.prefer_digital))
             if res.match is None:
+                from ..websources import acoustid
+                if acoustid.ready():                # no tags to go by, or nothing certain: listen
+                    return self._sound_one(tracks, res.reason)
                 return albumauto.BatchEntry(title, tracks, False, res.reason)
             with self._undo_group(title):
                 cover, genres = self._import_match(used, res.match, interactive=False)
@@ -2173,6 +2188,80 @@ class MainWindow(QMainWindow):
                                      source=used.name)
         _remember_covers(entry)
         return entry
+
+    def _sound_one(self, tracks: list[Track], reason: str = ""):
+        """One album recognized by its sound: the files are fingerprinted, AcoustID names the
+        songs, MusicBrainz the release. If no release fits, each song it knows gets its own
+        title and artist, and the album stays open."""
+        from ..websources import acoustid, albumauto, musicbrainz, soundmatch
+        from ..websources import http as wshttp
+        title = albumauto.album_title(tracks)
+        src = musicbrainz.Source()
+        lead = [reason] if reason else []
+        try:
+            heard = self._background(tr("Am Klang erkennen: {1}", title), lambda: acoustid.hear(tracks))
+            res = self._background(tr("{1} durchsuchen: {2}", src.name, title),
+                                   lambda: soundmatch.find_by_sound(src, tracks, heard, self.opts.prefer_digital))
+            known = acoustid.known(heard)
+            if res.match is None:
+                if not known:
+                    return albumauto.BatchEntry(title, tracks, False, " · ".join(lead + [res.reason]))
+                plan = self._background(tr("{1} durchsuchen: {2}", src.name, title),
+                                        lambda: soundmatch.single_plan(tracks, heard, musicbrainz.recording_values))
+                return self._write_single_songs(title, tracks, plan, res.reason)
+            with self._undo_group(title):
+                cover, genres = self._import_match(src, res.match, interactive=False)
+        except Exception as e:                      # one album must not end the whole run
+            text = e.plain if isinstance(e, wshttp.FetchError) else (str(e) or type(e).__name__).splitlines()[0]
+            return albumauto.BatchEntry(title, tracks, False, " · ".join(lead + [text]))
+        if self._group_errors:
+            return albumauto.BatchEntry(title, tracks, False, tr("Schreibfehler: {1}", " · ".join(self._group_errors[:3])))
+        self._auto_done.update({id(t): t for t in tracks})
+        detail = " · ".join([albumauto.release_label(res.match), tr("{1} von {2} Titeln am Klang erkannt", known, len(tracks))]
+                            + albumauto.match_notes(res.match) + [n for n in (cover, genres) if n])
+        entry = albumauto.BatchEntry(title, tracks, True, detail, list(res.match.leftover_keys), cover, genres,
+                                     source=src.name, by_sound=True)
+        _remember_covers(entry)
+        return entry
+
+    def _write_single_songs(self, title: str, tracks: list[Track], plan: list, reason: str):
+        """Songs without an album that fits (a mix tape): their own tags, the album stays open."""
+        from ..websources import albumauto
+        values = {id(t): v for t, v in plan}
+
+        def apply(t: Track):
+            for name, value in values[id(t)].items():
+                t.set(name, value)
+        if plan:
+            with self._undo_group(title):
+                self._write(tr("Titel am Klang erkannt"), [t for t, _v in plan], apply)
+            if self._group_errors:
+                return albumauto.BatchEntry(title, tracks, False, tr("Schreibfehler: {1}", " · ".join(self._group_errors[:3])))
+        detail = tr("Kein Album gefunden ({1}) · {2} Titel einzeln am Klang erkannt, Album offen", reason, len(plan))
+        return albumauto.BatchEntry(title, tracks, False, detail, by_sound=bool(plan))
+
+    def recognize_by_sound(self) -> None:
+        """Right-click: the selected albums by their sound, whatever their tags say."""
+        from ..websources import albumauto
+        tracks = self.view.selected_tracks()
+        if not tracks:
+            return
+        problem = self._sound_problem()
+        if problem:
+            QMessageBox.information(self, tr("Per Fingerabdruck erkennen"), problem)
+            return
+        self._run_albums(albumauto.group_albums(tracks), tr("Per Fingerabdruck erkennen"), time.monotonic(),
+                         one=lambda group: self._sound_one(group))
+
+    def _sound_problem(self) -> str:
+        """Why the sound cannot be used yet, in plain words; empty when it can."""
+        from ..websources import acoustid
+        if acoustid.fpcalc_path() is None:
+            return tr("Für das Erkennen am Klang fehlt das Programm fpcalc. Es gehört zum Paket von PsyTags; "
+                      "bei einer eigenen Installation bitte Chromaprint (fpcalc) installieren.")
+        if not acoustid.app_key():
+            return tr("Diese Ausgabe von PsyTags bringt keinen AcoustID-Schlüssel mit.")
+        return ""
 
     def show_batch_summary(self) -> None:
         from .dialogs.tagsources import BatchSummaryDialog
@@ -2347,6 +2436,7 @@ class MainWindow(QMainWindow):
         m.addAction(self.act_moods)
         m.addAction(self.act_moods_all)
         m.addAction(self.act_auto_mb)
+        m.addAction(self.act_by_sound)
         m.addSeparator()
         m.addAction(self.act_remove_files)
         m.exec(pos)

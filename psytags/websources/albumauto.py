@@ -577,11 +577,16 @@ class BatchEntry:
     cover_seen: list | None = None     # the front covers when the cover step failed
     genres_seen: list | None = None    # the genres when the genre step failed
     source: str = ""                   # the tag source that tagged the album
+    by_sound: bool = False             # recognized by its sound (AcoustID), not by its tags
 
 
 def needs_check(entry) -> bool:
     """Tagged, but files without a track are still in the album: not done until they are dealt with."""
     return entry.ok and bool(entry.leftovers)
+
+
+def by_sound_count(entries) -> int:
+    return sum(1 for e in entries if getattr(e, "by_sound", False))
 
 
 def run_counts(entries) -> tuple[int, int, int]:
