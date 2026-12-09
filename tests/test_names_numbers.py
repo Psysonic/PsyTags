@@ -566,6 +566,24 @@ class DialogTests(unittest.TestCase):
         self.assertEqual(len(d.tokens()), len(namescheme.DEFAULT) - 1)
         self.assertNotIn(namescheme.DEFAULT[0], d.tokens()[:1])
 
+    def test_dragging_a_block_starts_a_move(self):
+        from PySide6.QtCore import QPoint, Qt
+        from PySide6.QtTest import QTest
+        d = self._rename()
+        d.show()
+        QTest.qWaitForWindowExposed(d)
+        chips = d.scheme.chips
+        dragged = []
+        with mock.patch.object(type(chips), "startDrag",
+                               lambda view, _actions: dragged.append(view.selectedIndexes())):
+            start = chips.visualItemRect(chips.item(1)).center()
+            QTest.mousePress(chips.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+            for step in (10, 40, 80):
+                QTest.mouseMove(chips.viewport(), start + QPoint(step, 0))
+        self.assertEqual(len(dragged), 1)
+        self.assertEqual([i.row() for i in dragged[0]], [1])
+        d.close()
+
     def test_a_block_says_what_a_click_does(self):
         d = self._rename()
         self.assertEqual(d.scheme.chips.item(0).data(Qt_role()), "Albuminterpret entfernen")

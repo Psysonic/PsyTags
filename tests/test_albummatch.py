@@ -1210,6 +1210,52 @@ class OldFolderTests(unittest.TestCase):
         self.assertEqual(emptied_album_folders([(os.path.join(os.sep, "x.mp3"), os.path.join(os.sep, "n", "x.mp3"))]), [])
 
 
+class EmptyFolderTests(unittest.TestCase):
+    """Folders a move left empty are deleted directly (network drives often have no recycle
+    bin), and so are the parents left empty, up to the folder the user opened."""
+
+    def setUp(self):
+        import tempfile
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.opened = os.path.join(d.name, "Music", "Unprocessed")
+        self.album = os.path.join(self.opened, "Band", "Album")
+        os.makedirs(self.album)
+
+    def _remove(self, folders, stop=None):
+        from psytags.convert import remove_empty_folders
+        return remove_empty_folders(folders, self.opened if stop is None else stop)
+
+    def test_the_empty_album_and_artist_folders_go(self):
+        removed = self._remove([self.album])
+        self.assertFalse(os.path.exists(os.path.join(self.opened, "Band")))
+        self.assertEqual(len(removed), 2)
+
+    def test_the_opened_folder_stays(self):
+        self._remove([self.album])
+        self.assertTrue(os.path.isdir(self.opened))
+
+    def test_a_folder_with_anything_left_stays(self):
+        with open(os.path.join(self.album, "cover.jpg"), "wb") as f:
+            f.write(b"x")
+        self.assertEqual(self._remove([self.album]), [])
+        self.assertTrue(os.path.isdir(self.album))
+
+    def test_an_artist_folder_with_another_album_stays(self):
+        os.makedirs(os.path.join(self.opened, "Band", "Other"))
+        self._remove([self.album])
+        self.assertFalse(os.path.exists(self.album))
+        self.assertTrue(os.path.isdir(os.path.join(self.opened, "Band")))
+
+    def test_without_an_opened_folder_only_the_folder_itself_goes(self):
+        self._remove([self.album], stop="")
+        self.assertFalse(os.path.exists(self.album))
+        self.assertTrue(os.path.isdir(os.path.join(self.opened, "Band")))
+
+    def test_a_missing_folder_is_skipped(self):
+        self.assertEqual(self._remove([os.path.join(self.opened, "Gone")]), [])
+
+
 class WrapperFolderTests(unittest.TestCase):
     """An unpacked archive often sits in a folder of the same name: Temp/X/X/<files>.
     The outer folder only wraps the album; the new album goes next to it, and it goes too."""
