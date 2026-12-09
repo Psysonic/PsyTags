@@ -142,7 +142,7 @@ class WindowTests(Base):
         d.status_box.setChecked(False)
         with mock.patch("psytags.ui.dialogs.options.PanelDialog", return_value=d), \
                 mock.patch.object(d, "exec", return_value=1):
-            w.customize_panel()
+            w.customize_panel_advanced()
         self.assertFalse(statusbox.enabled(config.settings()))
         self.assertTrue(w._status_holder.isHidden())
 

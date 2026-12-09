@@ -25,6 +25,8 @@ _DISC_AND_TRACK = re.compile(r"^(?:[a-z]+\s*)?(\d+)[-.](\d+)$", re.IGNORECASE)
 _MUSICBRAINZ_FIELDS = ("MUSICBRAINZ_ALBUMID", "MUSICBRAINZ_RELEASEGROUPID", "MUSICBRAINZ_ALBUMARTISTID",
                        "MUSICBRAINZ_ALBUMTYPE", "MUSICBRAINZ_ALBUMRELEASECOUNTRY", "MUSICBRAINZ_TRACKID",
                        "MUSICBRAINZ_ARTISTID")
+# a release or master page, also in a language of the site: discogs.com/de/release/123-Band-Album
+_PAGE = re.compile(r"discogs\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?(release|master)/(\d+)", re.IGNORECASE)
 _lock = threading.Lock()
 _last_call = [0.0]
 
@@ -109,6 +111,46 @@ def _row(result: dict) -> dict[str, str]:
     }
 
 
+def page_of(address: str) -> tuple[str, str] | None:
+    """("release" or "master", number) of the address of a Discogs page; None for anything else."""
+    m = _PAGE.search(address.strip())
+    return (m.group(1).lower(), m.group(2)) if m else None
+
+
+def _release_row(release: dict) -> dict[str, str]:
+    """A whole release as a row of the result list."""
+    labels = release.get("labels") or [{}]
+    tracks = [t for t in release.get("tracklist") or [] if t.get("type_", "track") == "track"]
+    return {
+        "_preview": f"https://www.discogs.com/release/{_text(release.get('id'))}",
+        "_url": _text(release.get("id")),
+        "Artist": _artists(release.get("artists")),
+        "Album": _text(release.get("title")).strip(),
+        "Tracks": str(len(tracks)) if tracks else "",
+        "Year": _year(release),
+        "Country": _text(release.get("country")),
+        "Format": ", ".join(_text(f.get("name")) for f in release.get("formats") or []),
+        "Publisher": _clean_name(labels[0].get("name")),
+        "CatNo": _text(labels[0].get("catno")),
+    }
+
+
+def _version_row(version: dict, artist: str) -> dict[str, str]:
+    """One release of a master, as the list of versions gives it."""
+    return {
+        "_preview": f"https://www.discogs.com/release/{_text(version.get('id'))}",
+        "_url": _text(version.get("id")),
+        "Artist": artist,
+        "Album": _text(version.get("title")).strip(),
+        "Tracks": "",
+        "Year": _text(version.get("released"))[:4],
+        "Country": _text(version.get("country")),
+        "Format": _text(version.get("format")),
+        "Publisher": _clean_name(version.get("label")),
+        "CatNo": _text(version.get("catno")),
+    }
+
+
 def _year(data: dict) -> str:
     return _text(data.get("year") or "") if data.get("year") else _text(data.get("released"))[:4]
 
@@ -172,6 +214,7 @@ def _parse_album(release: dict, first_year: str) -> Album:
 class Source:
     name = "Discogs"
     search_fields = ("Album", "Interpret")
+    address_field = "Adresse einer Discogs-Seite"
     index_columns = ("Artist", "Album", "Year", "Country", "Format", "Publisher", "CatNo")
 
     def __init__(self, token: str):
@@ -186,13 +229,27 @@ class Source:
         return [title.strip(), artist.strip()]
 
     def search(self, values: list[str]) -> list[dict[str, str]]:
-        album, artist = (list(values) + ["", ""])[:2]
+        album, artist, address = (list(values) + ["", "", ""])[:3]
+        if address.strip():
+            return self._by_address(address)
         rows = self._search({"release_title": album, "artist": artist})
         if not rows and artist and album:
             # the artist filter of Discogs finds nothing for some names, often ones with a "!"
             # (not even a single word of the name matches); the ranking afterwards checks the artist
             rows = self._search({"release_title": album})
         return rows
+
+    def _by_address(self, address: str) -> list[dict[str, str]]:
+        """The release of a release page, or every release of a master page."""
+        page = page_of(address)
+        if page is None:
+            return []
+        kind, number = page
+        if kind == "release":
+            return [_release_row(_get(f"{API}/releases/{number}", self.token))]
+        artist = _artists(_get(f"{API}/masters/{number}", self.token).get("artists"))
+        versions = _get(f"{API}/masters/{number}/versions?per_page=100", self.token).get("versions") or []
+        return [_version_row(v, artist) for v in versions]
 
     def _search(self, fields: dict[str, str]) -> list[dict[str, str]]:
         query = urllib.parse.urlencode({**fields, "type": "release", "per_page": 50})

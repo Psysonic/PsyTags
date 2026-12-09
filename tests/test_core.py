@@ -334,7 +334,8 @@ if __name__ == "__main__":
 
 
 class DefaultPanelTests(unittest.TestCase):
-    def test_the_album_type_is_a_default_field_after_the_album_id(self):
+    def test_the_album_type_is_a_default_field_after_the_release_ids(self):
         from psytags import config
         values = [f.value for f in config.DEFAULT_PANEL]
-        self.assertEqual(values.index("MUSICBRAINZ_ALBUMTYPE"), values.index("MUSICBRAINZ_ALBUMID") + 1)
+        self.assertEqual(values.index("DISCOGS_RELEASE_ID"), values.index("MUSICBRAINZ_ALBUMID") + 1)
+        self.assertEqual(values.index("MUSICBRAINZ_ALBUMTYPE"), values.index("DISCOGS_RELEASE_ID") + 1)

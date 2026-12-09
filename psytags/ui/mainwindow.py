@@ -11,7 +11,7 @@ from PySide6.QtCore import (QEvent, QObject, Qt, QThread, QTimer, QUrl, Signal)
 from PySide6.QtGui import (QAction, QDesktopServices, QKeySequence, QShortcut)
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayout,
                                QLabel, QMainWindow, QMenu, QMessageBox, QProgressBar, QSizePolicy,
-                               QDialog, QPushButton, QStatusBar, QVBoxLayout, QWidget)
+                               QDialog, QPushButton, QStatusBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import albumorder, config, convert, longpath, namescheme, numbering, tags
 from ..config import Options
@@ -56,6 +56,10 @@ class _ScrollOnlyGuard(QObject):
         if kind == QEvent.Type.Wheel:
             return obj is not view.viewport() and not any(obj is b for b in bars)
         return kind in self.BLOCKED and not any(obj is b for b in bars)
+
+
+# Genres and Moods always close the tag panel; setting up the panel leaves them where they are.
+_FIXED_PANEL_FIELDS = ("GENRE", "MOOD")
 
 
 def _front_covers(tracks) -> list:
@@ -359,6 +363,8 @@ class MainWindow(QMainWindow):
         self.panel.directory_chosen.connect(lambda d: self.load_paths([os.path.expanduser(d)], False))
         self.panel.cover.request.connect(self._cover_command)
         self.panel.cover.fetch_entries = self._cover_fetch_entries
+        self.panel.customize_requested.connect(self.customize_panel)
+        self.panel.hide_requested.connect(self.hide_panel_field)
         host = QWidget()
         host.setObjectName("PanelHost")
         host.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -367,13 +373,21 @@ class MainWindow(QMainWindow):
         column.setSpacing(0)
         head = QHBoxLayout()
         head.setContentsMargins(12, 10, 12, 4)
-        title = QLabel(tr("Tag-Panel"))
+        self.panel_title = title = QLabel(tr("Tag-Panel"))
         title.setObjectName("PanelTitle")
         self.panel_count = QLabel()
         self.panel_count.setObjectName("PanelCount")
+        self.panel_customize = QToolButton()
+        self.panel_customize.setObjectName("PanelCustomize")
+        self.panel_customize.setIcon(icon("options"))
+        self.panel_customize.setAutoRaise(True)
+        self.panel_customize.setToolTip(tr("Tag-Panel anpassen…"))
+        self.panel_customize.setAccessibleName(tr("Tag-Panel anpassen…").rstrip("…"))
+        self.panel_customize.clicked.connect(self.customize_panel)
         head.addWidget(title)
         head.addStretch(1)
         head.addWidget(self.panel_count)
+        head.addWidget(self.panel_customize)
         column.addLayout(head)
         column.addWidget(self.panel, 1)
         self._panel_column = column             # the status box joins it with the status bar
@@ -1591,7 +1605,7 @@ class MainWindow(QMainWindow):
 
     def _rebuild_panel(self):
         """Tag Panel from usrfields.ini; Genres and Moods always close it with full-width rows."""
-        fields = [f for f in config.load_panel() if f.value.upper() not in ("GENRE", "MOOD")]
+        fields = [f for f in config.load_panel() if f.value.upper() not in _FIXED_PANEL_FIELDS]
         fields += [config.PanelField(tr("Genres"), "GENRE", size=12, version=1),
                    config.PanelField(tr("Moods"), "MOOD", size=12, version=1)]
         self.panel.build(fields, config.load_custom_values())
@@ -2324,7 +2338,56 @@ class MainWindow(QMainWindow):
         entry.detail = entry.detail.replace(f" · {failed}", f" · {entry.cover}" if entry.cover else "")
 
     def customize_panel(self):
+        """Set up the fields inside the tag panel: sort, switch on and off, add from the catalog."""
+        if self.panel.customizing:
+            self.panel.editor.search.setFocus()
+            return
+        if self.panel.dirty and self.panel.tracks and not self._save_or_drop(self.panel.tracks):
+            return
+        from .panelcustomize import PanelCustomizer
+        stored = config.load_panel()
+        fixed = [f for f in stored if f.value.upper() in _FIXED_PANEL_FIELDS]
+        editor = PanelCustomizer([f for f in stored if f not in fixed],
+                                 [f for f in config.DEFAULT_PANEL if f.value.upper() not in _FIXED_PANEL_FIELDS])
+        editor.finished.connect(lambda fields: self._end_customizing(fields + fixed))
+        editor.advanced.connect(self.customize_panel_advanced)
+        if not self.panel_dock.isVisible():
+            self.panel_dock.show()
+        self.panel.start_customizing(editor)
+        self.panel_title.setText(tr("Tag-Panel anpassen"))
+        self.panel_customize.setEnabled(False)
+        editor.done.setFocus()
+
+    def _end_customizing(self, fields) -> None:
+        config.save_panel(fields)
+        self._leave_customizing()
+        self._rebuild_panel()
+
+    def _leave_customizing(self) -> None:
+        self.panel.end_customizing()
+        self.panel_title.setText(tr("Tag-Panel"))
+        self.panel_customize.setEnabled(True)
+
+    def hide_panel_field(self, field: str) -> None:
+        """Switch a field of the tag panel off, from the menu of its label."""
+        if self.panel.dirty and self.panel.tracks and not self._save_or_drop(self.panel.tracks):
+            return
+        from .. import fieldcatalog
+        fields = config.load_panel()
+        for f in fields:
+            if f.enabled and f.value.upper() == field.upper():
+                f.enabled = False
+                config.save_panel(fields)
+                self._rebuild_panel()
+                self.message(tr("„{1}“ ausgeblendet. Über „Tag-Panel anpassen“ kommt es zurück.",
+                                tr(fieldcatalog.label(f.name, f.value)).replace("&", "")), 8000)
+                return
+
+    def customize_panel_advanced(self):
+        """The list editor with own names, widths and formulas, as in Mp3tag."""
         from .dialogs.options import PanelDialog
+        if self.panel.customizing:
+            self._leave_customizing()
         d = PanelDialog(config.load_panel(), self)
         if d.exec():
             config.save_panel(d.fields)
