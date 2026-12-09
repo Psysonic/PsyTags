@@ -266,6 +266,7 @@ QLabel#NewsCardTitle { color: $ACCENT_INK; font-weight: 600; font-size: 14px; }
 QLabel#NewsCardTitleSecond { color: $ACCENT_2; font-weight: 600; font-size: 14px; }
 QLabel#NewsLead { font-size: 14px; }
 QFrame#OptionsCard { background: $BUTTON; border: 1px solid $BORDER; border-radius: 8px; }
+QFrame#LinkRow { background: $FIELD; border-radius: 6px; }
 QFrame#OptionsCard QLabel, QFrame#OptionsCard > QWidget { background: transparent; }
 QLabel#StepBadge { background: $BUTTON; color: $ACCENT_INK; border-radius: 11px; font-size: 12px; font-weight: 700;
     min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px; }
