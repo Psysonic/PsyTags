@@ -2,6 +2,11 @@ import unittest
 
 
 class CoverMatchTests(unittest.TestCase):
+    def test_rank_sees_12x5_and_12_x_5_as_the_same_title(self):
+        from psytags.websources.coverfetch import rank
+        rows = [{"_url": "a", "Title": "12 X 5", "Artist": "Band", "Tracks": "12", "Kind": "Album"}]
+        self.assertEqual([m.row["_url"] for m in rank(rows, "12x5", "Band", 12)], ["a"])
+
     def test_rank(self):
         from psytags.websources.coverfetch import confident, rank
         rows = [{"_url": "a", "Title": "Zeit (Remixes) - Single", "Artist": "Rammstein", "Tracks": "2", "Kind": "Album"},

@@ -85,6 +85,18 @@ class SearchTest(unittest.TestCase):
                          "https://musicbrainz.org/ws/2/release/?fmt=json&limit=50"
                          "&query=release:%28Revelation~+of+Doom~%29%20AND%20artist:%28Vadder~%29")
 
+    def test_digits_glued_to_letters_are_asked_apart_before_the_loose_question(self):
+        # An album tagged "12x5" is listed as "12 X 5": the search compares whole words.
+        _rows, fetch = self._search(["12x5", "Band"], {"releases": []})
+        self.assertEqual(fetch.call_args_list[1][0][0],
+                         "https://musicbrainz.org/ws/2/release/?fmt=json&limit=50"
+                         "&query=release:12+x+5%20AND%20artist:%28Band%29")
+        self.assertEqual(fetch.call_count, 3)
+
+    def test_a_title_without_such_digits_is_not_asked_twice(self):
+        _rows, fetch = self._search(["Album", "Band"], {"releases": []})
+        self.assertEqual(fetch.call_count, 2)
+
     def test_query_syntax_is_escaped(self):
         _rows, fetch = self._search(["Funhouse", "P!nk"], {"releases": []})
         self.assertEqual(fetch.call_args_list[0][0][0],
