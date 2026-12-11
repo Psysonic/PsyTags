@@ -26,7 +26,7 @@ def track_count(row: dict, n_files: int | None = None) -> int | None:
     m = re.match(r"\s*(\d+)", row.get("Tracks", ""))
     count = int(m.group(1)) if m else None
     audio = row.get("_audio_tracks", "")
-    if audio.isdigit() and n_files is not None and (count is None or n_files < count):
+    if audio.isdecimal() and n_files is not None and (count is None or n_files < count):
         return int(audio)
     return count
 
@@ -34,7 +34,7 @@ def track_count(row: dict, n_files: int | None = None) -> int | None:
 def _dvd_tracks_possible(row: dict, n_files: int) -> bool:
     """More files than the CDs of a release with a DVD have: some may be tracks of the DVD."""
     audio, whole = row.get("_audio_tracks", ""), re.match(r"\s*(\d+)", row.get("Tracks", ""))
-    return audio.isdigit() and whole is not None and int(audio) < n_files < int(whole.group(1))
+    return audio.isdecimal() and whole is not None and int(audio) < n_files < int(whole.group(1))
 
 
 def for_files(album: Album, n_files: int) -> Album:
@@ -106,7 +106,7 @@ def tag_total(tracks: list) -> int | None:
     totals = set()
     for t in tracks:
         total = _first(t, "TRACK").partition("/")[2] or _first(t, "TRACKTOTAL") or _first(t, "TOTALTRACKS")
-        if total.strip().isdigit():
+        if total.strip().isdecimal():
             totals.add(int(total))
     if len(totals) != 1:
         return None
