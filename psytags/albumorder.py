@@ -18,7 +18,7 @@ def album_root(folder: str) -> str:
 
 
 def natural_key(s: str):
-    return [(0, int(t), "") if t.isdigit() else (1, 0, t.lower())
+    return [(0, int(t), "") if t.isdecimal() else (1, 0, t.lower())
             for t in re.split(r"(\d+)", s) if t != ""]
 
 

@@ -24,7 +24,7 @@ def new_link() -> int:
 
 def disc(track) -> int:
     d = numbering._disc_of(track)
-    return int(d) if d.isdigit() and int(d) > 0 else 1
+    return int(d) if d.isdecimal() and int(d) > 0 else 1
 
 
 def _track_number(track) -> int:

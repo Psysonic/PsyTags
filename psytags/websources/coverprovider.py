@@ -184,7 +184,7 @@ def _walk(value, path: str) -> list:
             elif isinstance(v, dict):
                 if part in v:
                     following.append(v[part])
-            elif isinstance(v, list) and part.isdigit() and int(part) < len(v):
+            elif isinstance(v, list) and part.isdecimal() and int(part) < len(v):
                 following.append(v[int(part)])
         found = following
     return found
