@@ -4,6 +4,8 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-12
+
 PsyTags 1.6.0 recognizes albums by their sound, merges albums split over several folders and lets you set up the tag panel right where you use it.
 
 ### Recognize albums by their sound
