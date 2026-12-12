@@ -711,7 +711,6 @@
   "The time to confirm has run out.": "De tijd om te bevestigen is verstreken.",
   "AcoustID": "AcoustID",
   "Recognize by sound": "Herkennen aan het geluid",
-  "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Heeft een album geen bruikbare tags of vindt MusicBrainz niets zekers, dan herkent PsyTags de nummers aan hun geluid. De vingerafdrukken worden op deze computer gemaakt; alleen die gaan naar AcoustID.",
   "fingerprint": "vingerafdruk",
   "{1} recognized by sound": "{1} herkend aan het geluid",
   "Target: {1}": "Doel: {1}",
@@ -811,5 +810,8 @@
   "Beats per minute": "Slagen per minuut",
   "e.g. Am or 8A": "bijv. Am of 8A",
   "Program or person who made the file": "Programma of persoon die het bestand maakte",
-  "The words of the song": "De tekst van het nummer"
+  "The words of the song": "De tekst van het nummer",
+  "Recognize open albums by fingerprint ({1})": "Open albums herkennen via vingerafdruk ({1})",
+  "Recognizes the open albums by their sound through AcoustID.": "Herkent de open albums aan hun geluid via AcoustID.",
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Alleen op verzoek: via rechtsklik of in het overzicht. De vingerafdrukken worden op deze computer gemaakt; alleen die gaan naar AcoustID."
 }

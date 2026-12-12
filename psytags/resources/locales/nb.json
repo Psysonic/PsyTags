@@ -711,7 +711,6 @@
   "The time to confirm has run out.": "Tiden for bekreftelse er ute.",
   "AcoustID": "AcoustID",
   "Recognize by sound": "Gjenkjenn på lyden",
-  "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Har et album ingen brukbare tagger, eller finner MusicBrainz ikke noe sikkert, gjenkjenner PsyTags sangene på lyden. Fingeravtrykkene lages på denne datamaskinen; bare de sendes til AcoustID.",
   "fingerprint": "fingeravtrykk",
   "{1} recognized by sound": "{1} gjenkjent på lyden",
   "Target: {1}": "Mål: {1}",
@@ -811,5 +810,8 @@
   "Beats per minute": "Slag per minutt",
   "e.g. Am or 8A": "f.eks. Am eller 8A",
   "Program or person who made the file": "Program eller person som laget filen",
-  "The words of the song": "Teksten til låten"
+  "The words of the song": "Teksten til låten",
+  "Recognize open albums by fingerprint ({1})": "Gjenkjenn åpne album med fingeravtrykk ({1})",
+  "Recognizes the open albums by their sound through AcoustID.": "Gjenkjenner de åpne albumene på lyden via AcoustID.",
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Bare når du ber om det: med høyreklikk eller i oversikten. Fingeravtrykkene lages på denne datamaskinen; bare de sendes til AcoustID."
 }

@@ -30,6 +30,8 @@ If the second source tagged an album because the first found nothing certain, it
 
 **Missing cover or genres:** the **Retry** button asks again. For a cover, you can pick from the results when no match is certain. The summary notices a cover you set some other way the next time it opens.
 
+**Recognize open albums by their sound:** with AcoustID connected, **Recognize open albums by fingerprint** tries all open albums by their sound ([AcoustID](help:sources)). The number on the button says how many there are; albums already tried by their sound do not count.
+
 **Files without a track:** when the release has no track for a file, such as a bonus track or a duplicate, the album is not done yet: it is listed as **Check** on top, with the files below it, already ticked. **Tick all** ticks or unticks every file of the album. Untick what should stay and press **Move to recycle bin**; then the album is done. Up to three files in the folder of a finished album that found no match join them, such as a bonus track with another album tag: they belong to that album and do not stay unnoticed beside the renamed folder.
 
 ## Why an album stays open

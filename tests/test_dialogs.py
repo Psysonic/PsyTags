@@ -374,6 +374,34 @@ class BlockMoveTests(unittest.TestCase):
         self.addCleanup(d.deleteLater)
         self.assertIn("18", d.hint.text())
 
+    def test_the_title_and_length_of_the_source_can_be_resized(self):
+        from PySide6.QtWidgets import QHeaderView
+        d = self._dialog(2)
+        header = d.source_table.header()
+        for column in range(header.count() - 1):
+            self.assertEqual(header.sectionResizeMode(column), QHeaderView.ResizeMode.Interactive)
+
+    def test_a_state_saved_by_an_older_version_does_not_lock_the_columns(self):
+        from PySide6.QtWidgets import QHeaderView
+        from psytags.ui import persist
+        d = self._dialog(2)
+        d.source_table.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        persist._save(d, "ts_adjust")                  # what an older version left behind
+        header = self._dialog(2).source_table.header()
+        self.assertEqual(header.sectionResizeMode(1), QHeaderView.ResizeMode.Interactive)
+
+    def test_a_long_source_title_fits_its_column_at_first(self):
+        from psytags.track import Track
+        from psytags.ui.dialogs.tagsources import AdjustDialog
+        from psytags.websources.base import Album
+        long = "A Very Long Song Title (Extended Live Version Recorded Somewhere Far Away)"
+        folder = os.path.join(tempfile.gettempdir(), "album")
+        files = [Track(os.path.join(folder, "file0.mp3"))]
+        d = AdjustDialog(Album(fields={"TITLE": [long]}, per_track={"TITLE"}, tracks=1), files)
+        self.addCleanup(d.deleteLater)
+        needed = d.source_table.fontMetrics().horizontalAdvance(long)
+        self.assertGreaterEqual(d.source_table.columnWidth(1), needed)
+
     def _mark(self, d, *rows):
         d.table.clearSelection()
         for r in rows:

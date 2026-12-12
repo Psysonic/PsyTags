@@ -4,6 +4,14 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Changed
+
+- The automatic no longer fingerprints albums it cannot find by their tags. With a song missing on the disk, the fingerprint often found every song but no album, and the run spent minutes on one album. After a run, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound; the right-click "Recognize by fingerprint" stays. The AcoustID switch in the options is gone, as the fingerprint only runs when asked for.
+
+### Fixed
+
+- In "Check the assignment", the title and length columns of the source can be resized, and long titles fit at first instead of being cut off. Reported by moldavia on Discord.
+
 ## [1.6.0] - 2026-12-12
 
 ### Added

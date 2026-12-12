@@ -661,7 +661,9 @@ EN_MORE: dict[str, str] = {
     'Die Zeit für die Bestätigung ist abgelaufen.': 'The time to confirm has run out.',
     'AcoustID': 'AcoustID',
     'Erkennen am Klang': 'Recognize by sound',
-    'Hat ein Album keine brauchbaren Tags oder findet MusicBrainz nichts Sicheres, erkennt PsyTags die Titel an ihrem Klang. Die Fingerabdrücke entstehen auf diesem Rechner, nur sie gehen an AcoustID.': 'If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.',
+    'Offene per Fingerabdruck erkennen ({1})': 'Recognize open albums by fingerprint ({1})',
+    'Erkennt die offenen Alben an ihrem Klang über AcoustID.': 'Recognizes the open albums by their sound through AcoustID.',
+    'Nur auf Abruf: per Rechtsklick oder in der Übersicht. Die Fingerabdrücke entstehen auf diesem Rechner, nur sie gehen an AcoustID.': 'Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.',
     'Fingerabdruck': 'fingerprint',
     '{1} am Klang erkannt': '{1} recognized by sound',
     # the field catalog of the tag panel and setting the panel up

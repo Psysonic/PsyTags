@@ -677,13 +677,10 @@ class OptionsDialog(QDialog):
         self.discogs_token.textChanged.connect(self._show_tag_order)
         self._show_tag_order()
 
-        from ...websources import acoustid
         from .acoustidlink import AcoustIDLink
-        area, self.acoustid_on = self._card(column, "acoustid", tr("AcoustID"), tr("Erkennen am Klang"),
-                                            switch=acoustid.enabled())
-        self._hint(area, tr("Hat ein Album keine brauchbaren Tags oder findet MusicBrainz nichts Sicheres, erkennt "
-                            "PsyTags die Titel an ihrem Klang. Die Fingerabdrücke entstehen auf diesem Rechner, "
-                            "nur sie gehen an AcoustID."))
+        area, _ = self._card(column, "acoustid", tr("AcoustID"), tr("Erkennen am Klang"))
+        self._hint(area, tr("Nur auf Abruf: per Rechtsklick oder in der Übersicht. Die Fingerabdrücke entstehen "
+                            "auf diesem Rechner, nur sie gehen an AcoustID."))
         self.acoustid_link = AcoustIDLink()
         area.addWidget(self.acoustid_link)
         self.finished.connect(lambda _result: self.acoustid_link.done())
@@ -793,8 +790,6 @@ class OptionsDialog(QDialog):
         s.setValue("lastfm/api_key", key)
         s.setValue("lastfm/enabled", self.lastfm_on.isChecked() and bool(lastfm.key(key)))
         s.setValue("discogs/token", self.discogs_token.text().strip())
-        from ...websources import acoustid
-        acoustid.set_enabled(self.acoustid_on.isChecked())
         s.setValue("tagsources/cover_min_size", self.cover_min.value())
         o = self.opts
         o.language = self.lang.currentData()

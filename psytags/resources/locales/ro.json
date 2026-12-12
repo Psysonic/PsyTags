@@ -725,7 +725,6 @@
   "The time to confirm has run out.": "Timpul pentru confirmare a expirat.",
   "AcoustID": "AcoustID",
   "Recognize by sound": "Recunoaștere după sunet",
-  "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Dacă un album nu are etichete utilizabile sau MusicBrainz nu găsește nimic sigur, PsyTags recunoaște piesele după sunet. Amprentele se creează pe acest calculator; doar ele ajung la AcoustID.",
   "fingerprint": "amprentă",
   "{1} recognized by sound": "{1} recunoscute după sunet",
   "Target: {1}": "Țintă: {1}",
@@ -825,5 +824,8 @@
   "Beats per minute": "Bătăi pe minut",
   "e.g. Am or 8A": "de ex. Am sau 8A",
   "Program or person who made the file": "Programul sau persoana care a creat fișierul",
-  "The words of the song": "Versurile piesei"
+  "The words of the song": "Versurile piesei",
+  "Recognize open albums by fingerprint ({1})": "Recunoaște albumele deschise după amprentă ({1})",
+  "Recognizes the open albums by their sound through AcoustID.": "Recunoaște albumele deschise după sunet prin AcoustID.",
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Doar la cerere: cu clic dreapta sau în rezumat. Amprentele se creează pe acest computer; doar ele ajung la AcoustID."
 }

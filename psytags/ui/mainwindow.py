@@ -1753,14 +1753,6 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, src.name, str(e))
             return
         if res.match is None:
-            from ..websources import acoustid
-            if acoustid.ready():                    # no tags to go by, or nothing certain: listen
-                entry = self._sound_one(tracks, res.reason)
-                if entry.ok or entry.by_sound:
-                    self._remember_batch([entry], keep=True)
-                    self._update_actions()
-                    self.show_batch_summary()
-                    return
             self.run_source(quick=True, note=tr("Nicht sicher erkannt: {1}", res.reason), src=src)
             return
         self._import_match(used, res.match, interactive=True)
@@ -2194,10 +2186,7 @@ class MainWindow(QMainWindow):
             second = self._tag_fallback(src)
             used, res = self._background(tr("{1} durchsuchen: {2}", src.name, title),
                                          lambda: albumauto.find_with_fallback(src, second, tracks, self.opts.prefer_digital))
-            if res.match is None:
-                from ..websources import acoustid
-                if acoustid.ready():                # no tags to go by, or nothing certain: listen
-                    return self._sound_one(tracks, res.reason)
+            if res.match is None:               # the fingerprint is only asked for by hand
                 return albumauto.BatchEntry(title, tracks, False, res.reason)
             with self._undo_group(title):
                 cover, genres = self._import_match(used, res.match, interactive=False)
@@ -2297,11 +2286,17 @@ class MainWindow(QMainWindow):
             return
         while True:
             self._notice_new_covers()
-            d = BatchSummaryDialog(self._last_batch, self._trash_files, self)
+            d = BatchSummaryDialog(self._last_batch, self._trash_files, self, sound=not self._sound_problem())
             _quiet_if_inactive(d)
             accepted = d.exec()
             entry, action = d.chosen, d.action
             d.deleteLater()
+            if accepted and action == "sound":     # the open albums once more, now by their sound
+                from ..websources import albumauto
+                groups = [e.tracks for e in albumauto.open_to_hear(self._last_batch)]
+                self._run_albums(groups, tr("Per Fingerabdruck erkennen"), time.monotonic(),
+                                 one=lambda group: self._sound_one(group), keep=True)
+                return
             if not accepted or entry is None:
                 return
             if action == "show":                    # to the album or the file left over in the list
