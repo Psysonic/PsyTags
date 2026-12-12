@@ -21,6 +21,7 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Changed
 
 - Version 1.6.0 instead of 1.5.1, because this release adds features.
+- What's New has the highlights of 1.6.0.
 - The README names the 16 languages of the interface and lists AcoustID among the services and in the automatic run.
 - Release candidates carry their number in the file names of their downloads (`PsyTags-Setup-1.6.0-rc.2.exe`), so a downloaded candidate can be told apart from the release.
 

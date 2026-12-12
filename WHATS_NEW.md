@@ -4,6 +4,46 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+PsyTags 1.6.0 recognizes albums by their sound, merges albums split over several folders and lets you set up the tag panel right where you use it.
+
+### Recognize albums by their sound
+
+Albums without usable tags no longer stay open. When MusicBrainz finds nothing certain, the automatic run fingerprints the songs through AcoustID and tags the release they belong to. Only the fingerprints leave your computer.
+
+- Link your AcoustID account once under Options → Accounts and sources → AcoustID.
+- "Recognize by fingerprint" in the right-click menu does it for any album, whatever its tags say.
+- A mix tape with no matching release gets title, artist and year for each recognized song.
+
+### Merge albums
+
+Drag one album by its heading onto another, or select both and press Ctrl+J. CDs that lie in folders of their own become one album with several CDs, are tagged as one release and end up in one folder when renamed. "Split album" and Ctrl+Z take it back.
+
+### Clean up your library
+
+"Clean up library…" in the app menu finds albums whose songs lie in several folders, such as "Band" and "Band feat. Guest". Albums with matching tags move into one folder in one step; the rest is listed side by side for a check.
+
+### Set up the tag panel in place
+
+The button at the top of the tag panel lists its fields with a switch each, to drag into order, and adds more from about 40 fields described in plain words. A right-click on a field name hides it. The Discogs release ID can sit beside the MusicBrainz one, with a button that opens its page.
+
+### Cue sheets and logs move along
+
+Renaming updates cue sheets to the new file names and takes them along with the rip logs into the new album folder. On request, PsyTags writes a cue sheet for albums that have none.
+
+### Improvements
+
+- Up and Down jump from album to album, so covers can be checked one after the other.
+- Albums with several CDs show a line above each CD.
+- The Discogs search also takes the address of a release or master page.
+
+### Fixes
+
+- Albums such as "12x5" are found on MusicBrainz, where they are listed as "12 X 5".
+- Folders with a superscript digit in their name load again while the list is sorted.
+- A CD2 folder beside the first CD's folder is no longer taken for part of the folder around it.
+- The building blocks of the naming scheme can be dragged into a new order again.
+- Empty old album folders on network shares are removed instead of staying behind.
+
 ## [1.5.0] - 2026-12-07
 
 PsyTags now finds covers on many shops at once, and renaming can leave the cover next to the files.
