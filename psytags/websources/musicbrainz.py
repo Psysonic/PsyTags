@@ -103,6 +103,14 @@ def _encode(value: str) -> str:
     return "+".join(_quote(w) for w in words)
 
 
+_GLUED_DIGITS = re.compile(r"(?<=\d)(?=[^\W\d_])|(?<=[^\W\d_])(?=\d)")
+
+
+def _digits_apart(value: str) -> str:
+    """Digits and letters of one word as words of their own: "12x5" becomes "12 x 5"."""
+    return _GLUED_DIGITS.sub(" ", value)
+
+
 def _loose(value: str) -> str:
     """Like _encode, with "~" (a letter or two may differ) behind every word of four letters
     or more; shorter words would match too much."""
@@ -263,6 +271,11 @@ class Source:
         album, artist = (list(values) + ["", ""])[:2]
         url = f"{API}?fmt=json&limit=50&query=release:{_encode(album)}%20AND%20artist:%28{_encode(artist)}%29"
         found = _get(url).get("releases") or []
+        apart = _digits_apart(album)
+        if not found and apart != album:
+            # "12x5" is listed as "12 X 5": the search compares whole words
+            url = f"{API}?fmt=json&limit=50&query=release:{_encode(apart)}%20AND%20artist:%28{_encode(artist)}%29"
+            found = _get(url).get("releases") or []
         if not found and (album.strip() or artist.strip()):
             # The search compares whole words: "Revelation" never finds "Revelations", and a typo
             # finds nothing. Once more with a letter or two of leeway; the album check stays as strict.

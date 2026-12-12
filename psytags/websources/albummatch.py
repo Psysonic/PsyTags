@@ -87,7 +87,7 @@ def recording_note(album: str) -> str:
 def seconds(v: str) -> float | None:
     """Track length from a tag source ("3:41", "221", "221000" ms) in seconds."""
     v = v.strip()
-    if v.isdigit():
+    if v.isdecimal():
         return int(v) / 1000 if int(v) >= 6000 else float(int(v))
     m, _, s = v.partition(":")
     try:

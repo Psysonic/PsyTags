@@ -548,7 +548,7 @@ def _fmt_secs(secs: float) -> str:
 
 def _fmt_len(v: str) -> str:
     v = v.strip()
-    if v.isdigit():
+    if v.isdecimal():
         secs = int(v) / 1000 if int(v) >= 6000 else int(v)
         return f"{int(secs) // 60}:{int(secs) % 60:02d}"
     return v

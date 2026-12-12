@@ -121,6 +121,41 @@ class SoundFallbackTests(unittest.TestCase):
         win._run_albums.assert_not_called()
 
 
+class FollowUpRunTests(unittest.TestCase):
+    """A second run over a few albums of the overview (by sound, say) changes only their rows."""
+
+    def test_new_rows_replace_their_album_and_keep_the_others(self):
+        a, b, c = _tracks(1), _tracks(2), _tracks(1)
+        old = [albumauto.BatchEntry("A", a, True, ""), albumauto.BatchEntry("B", b, False, "open"),
+               albumauto.BatchEntry("C", c, True, "")]
+        again = albumauto.BatchEntry("B", b, False, "nothing heard")
+        merged = albumauto.merge_batch(old, [again])
+        self.assertEqual([e.title for e in merged], ["A", "B", "C"])
+        self.assertIs(merged[1], again)
+
+    def test_an_album_not_in_the_overview_is_added_at_the_end(self):
+        old = [albumauto.BatchEntry("A", _tracks(1), True, "")]
+        new = albumauto.BatchEntry("N", _tracks(1), True, "")
+        self.assertEqual([e.title for e in albumauto.merge_batch(old, [new])], ["A", "N"])
+
+    def test_the_right_click_run_keeps_the_overview(self):
+        win = _window()
+        win.view.selected_tracks.return_value = _tracks()
+        win._sound_problem.return_value = ""
+        MainWindow.recognize_by_sound(win)
+        self.assertTrue(win._run_albums.call_args.kwargs.get("keep"))
+
+    def test_keep_merges_and_a_full_run_starts_a_new_overview(self):
+        win = _window()
+        old = albumauto.BatchEntry("A", _tracks(1), True, "")
+        new = albumauto.BatchEntry("B", _tracks(1), False, "")
+        win._last_batch = [old]
+        MainWindow._remember_batch(win, [new], keep=True)
+        self.assertEqual(win._last_batch, [old, new])
+        MainWindow._remember_batch(win, [new], keep=False)
+        self.assertEqual(win._last_batch, [new])
+
+
 class SummaryTests(unittest.TestCase):
     def test_the_summary_counts_albums_heard(self):
         entries = [albumauto.BatchEntry("A", [], True, "", by_sound=True), albumauto.BatchEntry("B", [], True, "")]

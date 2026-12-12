@@ -61,9 +61,9 @@ def plan(tracks: list, fmt: NumberFormat) -> dict[int, dict[str, str]]:
 def _split(value: str) -> tuple[int, int] | None:
     """ "3/12" -> (3, 12), "3" -> (3, 0); None if there is no number."""
     number, _, total = value.partition("/")
-    if not number.strip().isdigit():
+    if not number.strip().isdecimal():
         return None
-    return int(number), int(total) if total.strip().isdigit() else 0
+    return int(number), int(total) if total.strip().isdecimal() else 0
 
 
 def reformat(tracks: list, fmt: NumberFormat) -> dict[int, dict[str, str]]:

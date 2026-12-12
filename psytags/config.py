@@ -71,7 +71,7 @@ def _read_sections(path: str) -> list[dict[str, str]]:
     with open(path, encoding="utf-8-sig") as fh:
         cp.read_file(fh)
     secs = [s for s in cp.sections() if s.startswith("#")]
-    secs.sort(key=lambda s: int(s[1:]) if s[1:].isdigit() else 0)
+    secs.sort(key=lambda s: int(s[1:]) if s[1:].isdecimal() else 0)
     return [{k: _unescape(v) for k, v in cp.items(s)} for s in secs]
 
 
