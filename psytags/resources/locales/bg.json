@@ -711,7 +711,6 @@
   "The time to confirm has run out.": "Времето за потвърждение изтече.",
   "AcoustID": "AcoustID",
   "Recognize by sound": "Разпознаване по звука",
-  "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Ако албумът няма използваеми тагове или MusicBrainz не намира нищо сигурно, PsyTags разпознава песните по звука им. Пръстовите отпечатъци се създават на този компютър; само те отиват към AcoustID.",
   "fingerprint": "пръстов отпечатък",
   "{1} recognized by sound": "Разпознати по звука: {1}",
   "Target: {1}": "Цел: {1}",
@@ -811,5 +810,8 @@
   "Beats per minute": "Удара в минута",
   "e.g. Am or 8A": "напр. Am или 8A",
   "Program or person who made the file": "Програмата или човекът, създал файла",
-  "The words of the song": "Текстът на песента"
+  "The words of the song": "Текстът на песента",
+  "Recognize open albums by fingerprint ({1})": "Разпознаване на отворените албуми по пръстов отпечатък ({1})",
+  "Recognizes the open albums by their sound through AcoustID.": "Разпознава отворените албуми по звука им чрез AcoustID.",
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Само при поискване: с десен бутон или в обобщението. Отпечатъците се създават на този компютър; само те отиват в AcoustID."
 }

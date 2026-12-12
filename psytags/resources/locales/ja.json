@@ -693,7 +693,6 @@
   "The time to confirm has run out.": "確認の期限が切れました。",
   "AcoustID": "AcoustID",
   "Recognize by sound": "音で認識",
-  "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "アルバムに使えるタグがない場合や MusicBrainz で確実な結果がない場合、PsyTags は曲を音から認識します。フィンガープリントはこのコンピューターで作成され、それだけが AcoustID に送られます。",
   "fingerprint": "フィンガープリント",
   "{1} recognized by sound": "音から認識: {1}",
   "Target: {1}": "移動先: {1}",
@@ -793,5 +792,8 @@
   "Beats per minute": "1 分間の拍数",
   "e.g. Am or 8A": "例：Am、8A",
   "Program or person who made the file": "ファイルを作成したプログラムまたは人",
-  "The words of the song": "曲の歌詞"
+  "The words of the song": "曲の歌詞",
+  "Recognize open albums by fingerprint ({1})": "未完了のアルバムをフィンガープリントで認識 ({1})",
+  "Recognizes the open albums by their sound through AcoustID.": "未完了のアルバムを AcoustID で音から認識します。",
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "必要なときだけ: 右クリックまたは概要から。フィンガープリントはこのコンピューターで作成され、AcoustID に送られるのはそれだけです。"
 }

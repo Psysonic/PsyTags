@@ -714,7 +714,6 @@
   "The time to confirm has run out.": "Ο χρόνος για την επιβεβαίωση έληξε.",
   "AcoustID": "AcoustID",
   "Recognize by sound": "Αναγνώριση από τον ήχο",
-  "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Αν ένα άλμπουμ δεν έχει χρήσιμες ετικέτες ή το MusicBrainz δεν βρίσκει κάτι σίγουρο, το PsyTags αναγνωρίζει τα τραγούδια από τον ήχο τους. Τα αποτυπώματα δημιουργούνται σε αυτόν τον υπολογιστή· μόνο αυτά πηγαίνουν στο AcoustID.",
   "fingerprint": "αποτύπωμα",
   "{1} recognized by sound": "{1} αναγνωρίστηκαν από τον ήχο",
   "Target: {1}": "Στόχος: {1}",
@@ -814,5 +813,8 @@
   "Beats per minute": "Χτύποι ανά λεπτό",
   "e.g. Am or 8A": "π.χ. Am ή 8A",
   "Program or person who made the file": "Πρόγραμμα ή άτομο που δημιούργησε το αρχείο",
-  "The words of the song": "Οι στίχοι του τραγουδιού"
+  "The words of the song": "Οι στίχοι του τραγουδιού",
+  "Recognize open albums by fingerprint ({1})": "Αναγνώριση ανοιχτών άλμπουμ με αποτύπωμα ({1})",
+  "Recognizes the open albums by their sound through AcoustID.": "Αναγνωρίζει τα ανοιχτά άλμπουμ από τον ήχο τους μέσω AcoustID.",
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Μόνο όταν το ζητήσετε: με δεξί κλικ ή στη σύνοψη. Τα αποτυπώματα δημιουργούνται σε αυτόν τον υπολογιστή· μόνο αυτά πηγαίνουν στο AcoustID."
 }

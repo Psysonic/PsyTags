@@ -605,6 +605,11 @@ def by_sound_count(entries) -> int:
     return sum(1 for e in entries if getattr(e, "by_sound", False))
 
 
+def open_to_hear(entries) -> list:
+    """Open albums the fingerprint has not been tried on yet."""
+    return [e for e in entries if not e.ok and not getattr(e, "by_sound", False)]
+
+
 def run_counts(entries) -> tuple[int, int, int]:
     """(done, to check, open) albums of a run."""
     check = sum(1 for e in entries if needs_check(e))

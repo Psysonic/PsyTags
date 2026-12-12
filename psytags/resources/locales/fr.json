@@ -714,7 +714,6 @@
   "The time to confirm has run out.": "Le délai de confirmation est écoulé.",
   "AcoustID": "AcoustID",
   "Recognize by sound": "Reconnaître par le son",
-  "If an album has no usable tags or MusicBrainz finds nothing certain, PsyTags recognizes the songs by their sound. The fingerprints are made on this computer; only they go to AcoustID.": "Si un album n'a pas de tags utilisables ou si MusicBrainz ne trouve rien de sûr, PsyTags reconnaît les morceaux à leur son. Les empreintes sont créées sur cet ordinateur ; seules elles vont à AcoustID.",
   "fingerprint": "empreinte",
   "{1} recognized by sound": "{1} reconnus par le son",
   "Target: {1}": "Cible : {1}",
@@ -814,5 +813,8 @@
   "Beats per minute": "Battements par minute",
   "e.g. Am or 8A": "p. ex. Am ou 8A",
   "Program or person who made the file": "Programme ou personne ayant créé le fichier",
-  "The words of the song": "Les paroles du morceau"
+  "The words of the song": "Les paroles du morceau",
+  "Recognize open albums by fingerprint ({1})": "Reconnaître les albums ouverts par empreinte ({1})",
+  "Recognizes the open albums by their sound through AcoustID.": "Reconnaît les albums ouverts à leur son via AcoustID.",
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Seulement sur demande : par clic droit ou dans le récapitulatif. Les empreintes sont créées sur cet ordinateur ; seules elles vont à AcoustID."
 }
