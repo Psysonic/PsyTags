@@ -4,6 +4,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-12
+
 ### Added
 
 - Albums can be merged in the file list: drag one album by its heading onto another, or select both and choose "Merge into one album" (Ctrl+J). The CDs of an album that lie in folders of their own become one album with several CDs, are tagged as one release and end up in one folder when renamed. Single files can be dragged onto an album too; PsyTags asks whether they become a CD of their own or join the last one. "Split album" and Ctrl+Z take it back. Requested by Lincoln on Discord.
