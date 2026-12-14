@@ -14,9 +14,11 @@ from ..i18n import tr
 from . import coverart, http
 from .base import Album
 
-API = "https://musicbrainz.org/ws/2/release/"
+OFFICIAL = "https://musicbrainz.org"
+API = f"{OFFICIAL}/ws/2/release/"
 _INC = "?inc=artists+artist-credits+labels+recordings+release-groups+isrcs&fmt=json"
 _INTERVAL = 1.1                         # MusicBrainz allows one request per second
+_PARALLEL = 4                           # editions fetched at once from an own server
 _LONGEST_WAIT = 60                      # seconds: no pause before a new try is longer
 _SYNTAX_CHARS = r'+!(){}\[\]^"~*?:\\/'
 _QUERY_SYNTAX = re.compile(f"[{_SYNTAX_CHARS}]")
@@ -52,17 +54,31 @@ def _count_down(attempt: int, total: int, pause: int) -> None:
             time.sleep(1)
 
 
+def server() -> str:
+    """The server from the options without trailing slash or "/ws/2"; musicbrainz.org if empty."""
+    url = str(config.settings().value("options/mb_server", "") or "").strip().rstrip("/")
+    url = url.removesuffix("/ws/2")
+    if not url:
+        return OFFICIAL
+    return url if "://" in url else f"http://{url}"
+
+
+def _is_official(url: str) -> bool:
+    return (urllib.parse.urlsplit(url).hostname or "") in ("musicbrainz.org", "www.musicbrainz.org")
+
+
 def _polite(call: Callable):
-    """One request per second; a busy server (HTTP 503) gets more tries with growing pauses,
+    """One request per second on musicbrainz.org, none on an own server; a busy server (HTTP 503) gets more tries with growing pauses,
     as many and as far apart as the options say."""
     waits: list[int] | None = None          # read on the first busy answer only
     attempt = 0
     while True:
-        with _lock:
-            wait = _last_call[0] + _INTERVAL - time.monotonic()
-            if wait > 0:
-                time.sleep(wait)
-            _last_call[0] = time.monotonic()
+        if _is_official(server()):
+            with _lock:
+                wait = _last_call[0] + _INTERVAL - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                _last_call[0] = time.monotonic()
         try:
             return call()
         except http.FetchError as e:
@@ -77,6 +93,9 @@ def _polite(call: Callable):
 
 
 def _get(url: str) -> dict:
+    """``url`` is an address on musicbrainz.org; the request goes to the server of the options."""
+    if url.startswith(OFFICIAL):
+        url = server() + url[len(OFFICIAL):]
     try:
         data = json.loads(_polite(lambda: http.fetch(url)))
     except ValueError as e:
@@ -239,7 +258,7 @@ def _parse_album(release: dict, audio_only: bool = False) -> Album:
     return album
 
 
-RECORDING_API = "https://musicbrainz.org/ws/2/recording/"
+RECORDING_API = f"{OFFICIAL}/ws/2/recording/"
 
 
 def recording_values(recording_id: str) -> dict[str, str]:
@@ -258,6 +277,11 @@ class Source:
     name = "MusicBrainz"
     search_fields = ("Album", "Interpret")
     index_columns = ("Score", "Type", "Artist", "Album", "Tracks", "Year", "Country", "Format", "Publisher", "CatNo")
+
+    @property
+    def workers(self) -> int:
+        """How many editions may be asked for at once: one on musicbrainz.org."""
+        return 1 if _is_official(server()) else _PARALLEL
 
     def prefill(self, tracks: list, album: str | None = None) -> list[str]:
         if not tracks:

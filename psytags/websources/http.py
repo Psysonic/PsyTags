@@ -90,6 +90,8 @@ def _host(url: str) -> str:
 def _service(url: str) -> str:
     """The name people know for the server of ``url``."""
     host = _host(url)
+    if "/ws/2/" in url:                 # also an own MusicBrainz server
+        return "MusicBrainz"
     for end, name in (("musicbrainz.org", "MusicBrainz"), ("discogs.com", "Discogs"),
                       ("coverartarchive.org", "Cover Art Archive"), ("last.fm", "Last.fm")):
         if host.endswith(end):
@@ -125,7 +127,7 @@ def describe(url: str) -> str:
     """A running request in words. Never the query of the address: it can hold an API key."""
     parts = urllib.parse.urlsplit(url)
     host = parts.hostname or ""
-    if host.endswith("musicbrainz.org"):
+    if host.endswith("musicbrainz.org") or parts.path.startswith("/ws/2/"):
         return tr("MusicBrainz: Suche") if "query=" in parts.query else tr("MusicBrainz: Album-Daten")
     if host.endswith("coverartarchive.org"):
         return tr("Cover Art Archive: Cover")

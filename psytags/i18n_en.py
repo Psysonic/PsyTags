@@ -374,6 +374,8 @@ EN_MORE: dict[str, str] = {
     'Cover Art Archive: Cover': 'Cover Art Archive: cover',
     'Last.fm: Genres': 'Last.fm: genres',
     'MusicBrainz ist ausgelastet, Versuch {1} von {2} in {3} s': 'MusicBrainz is busy, try {1} of {2} in {3} s',
+    'MusicBrainz-Server': 'MusicBrainz server',
+    'Eigener Server, etwa http://192.168.1.10:5000. Leer: musicbrainz.org.': 'Own server, such as http://192.168.1.10:5000. Empty: musicbrainz.org.',
     'Neue Versuche bei ausgelastetem Server': 'Further tries when the server is busy',
     'Pause vor dem ersten neuen Versuch': 'Pause before the first further try',
     'Ist MusicBrainz überlastet (HTTP 503), fragt PsyTags erneut. Die Pause wächst mit jedem Versuch um ihren '
