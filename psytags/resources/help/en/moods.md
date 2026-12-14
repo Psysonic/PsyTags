@@ -23,4 +23,4 @@ The model is not infallible. It hears moods in the sound and knows nothing about
 
 ## Graphics card
 
-On Windows the analysis uses the graphics card, about three times faster than the processor. Without a suitable card, the processor does the work. To turn it off, use **Use graphics card** under **Options → Automatic → Moods**.
+The analysis uses the graphics card, three to five times faster than the processor. On Linux it needs Vulkan, on macOS version 14 or later. Without a suitable card, the processor does the work; on Linux and macOS PsyTags checks briefly which is faster when it loads the models. To turn it off, use **Use graphics card** under **Options → Automatic → Moods**.

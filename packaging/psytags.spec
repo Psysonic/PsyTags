@@ -11,7 +11,9 @@ import os
 import shutil
 import sys
 
-from PyInstaller.utils.hooks import collect_dynamic_libs
+import importlib.util
+
+from PyInstaller.utils.hooks import collect_dynamic_libs, copy_metadata
 
 sys.path.insert(0, os.path.abspath("."))
 from psytags import __version__  # noqa: E402
@@ -96,14 +98,20 @@ EXCLUDES = ["tkinter", "PySide6.QtQml", "PySide6.QtQuick",
 root = os.path.abspath(".")
 ffmpeg_binaries, ffmpeg_datas = ffmpeg_files()
 fpcalc_binaries, fpcalc_datas = fpcalc_files()
+# Linux and macOS: the WebGPU plugin for the mood models on the graphics card, with its license
+# and third-party notices (Windows uses DirectML inside onnxruntime instead)
+WEBGPU = importlib.util.find_spec("onnxruntime_ep_webgpu") is not None
+webgpu_binaries = collect_dynamic_libs("onnxruntime_ep_webgpu") if WEBGPU else []
+webgpu_datas = copy_metadata("onnxruntime-ep-webgpu") if WEBGPU else []
 a = Analysis(
     [os.path.join(root, "packaging", "psytags_main.py")],
     pathex=[root],
     datas=[(os.path.join(root, "psytags", "resources"), os.path.join("psytags", "resources")),
            (os.path.join(root, "WHATS_NEW.md"), "."), (os.path.join(root, "CHANGELOG.md"), ".")]
-    + ffmpeg_datas + fpcalc_datas + lastfm_key_files() + acoustid_key_files(),
-    binaries=collect_dynamic_libs("onnxruntime") + ffmpeg_binaries + fpcalc_binaries,
-    hiddenimports=["mutagen._constants", "psytags.moodanalysis", "onnxruntime"],
+    + ffmpeg_datas + fpcalc_datas + webgpu_datas + lastfm_key_files() + acoustid_key_files(),
+    binaries=collect_dynamic_libs("onnxruntime") + webgpu_binaries + ffmpeg_binaries + fpcalc_binaries,
+    hiddenimports=["mutagen._constants", "psytags.moodanalysis", "onnxruntime"]
+    + (["onnxruntime_ep_webgpu"] if WEBGPU else []),
     excludes=EXCLUDES,
 )
 # Fontconfig reads the configuration of the running system; one from the build machine
