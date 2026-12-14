@@ -11,7 +11,7 @@ Dafür braucht es zwei Modelle (20 MB, sie werden beim ersten Mal geladen oder i
 | Moods der Auswahl analysieren | Strg+Shift+M |
 | Moods aller Dateien analysieren | Strg+Alt+M |
 
-Beim automatischen Lauf ist die Analyse der erste Schritt.
+Beim automatischen Lauf ist die Analyse der erste Schritt. Er lässt Songs aus, die schon Moods haben, denn die Analyse ergäbe dasselbe noch einmal. Um sie neu zu bestimmen, etwa nach einem Wechsel bei **Wie viele Moods**, markieren Sie die Songs und analysieren ihre Moods von Hand.
 
 ## Wie viele Moods
 

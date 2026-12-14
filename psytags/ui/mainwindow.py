@@ -2078,8 +2078,11 @@ class MainWindow(QMainWindow):
         from ..websources import albumauto
         albums = albumauto.group_albums(list(self.model.rows))
         todo = [g for g in albums if id(g[0]) not in self._auto_done]
-        # Moods for every album still without them, also one tagged by hand or from the summary.
-        moods = [t for g in albums for t in g if id(t) not in self._mood_done] if self.opts.auto_moods else []
+        # Moods for every song still without them, also in an album tagged by hand or from the
+        # summary. A song with a MOOD tag is skipped: the analysis would give the same again;
+        # "Analyze moods" by hand still runs on every selected song, after a change of the level, say.
+        moods = [t for g in albums for t in g if id(t) not in self._mood_done and not any(t.get("MOOD"))] \
+            if self.opts.auto_moods else []
         if not todo and not moods:
             self.message(tr("Alle Alben dieser Liste sind schon erledigt."), 6000)
             return
