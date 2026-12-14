@@ -16,6 +16,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- Starting PsyTags no longer spends time looking for a stand-in for the font "JetBrains Mono" where it is not installed ("Populating font family aliases took … ms" in the terminal). Path fields use the first installed monospace font instead.
 - In "Check the assignment", the title and length columns of the source can be resized, and long titles fit at first instead of being cut off. Reported by moldavia on Discord.
 - Files of one folder whose album names differ only in upper and lower case, spaces or an edition note ("Band and Album", "Band And Album", "Band and Album (Bonus Tracks)") count as one album in the list and in the automatic run.
 - The automatic run no longer gives up with "several editions with different track lists" when an instrumental or live edition of the album exists with the same lengths; for an album name without such a note, the plain edition wins.
