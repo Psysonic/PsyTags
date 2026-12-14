@@ -66,7 +66,7 @@ def _polite(call: Callable):
         try:
             return call()
         except http.FetchError as e:
-            if "503" not in str(e):
+            if not isinstance(e, http.ServerError) or "503" not in str(e):
                 raise
             if waits is None:
                 waits = busy_waits(*_patience())
