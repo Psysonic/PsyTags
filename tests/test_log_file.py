@@ -1,0 +1,49 @@
+"""The log file in the settings folder."""
+import logging
+import os
+import tempfile
+import threading
+import unittest
+from unittest import mock
+
+from psytags import config, logs
+
+
+class LogTest(unittest.TestCase):
+    def test_queries_with_keys_stay_out(self):
+        record = logging.makeLogRecord({"msg": "failed: https://x.example/2.0/?api_key=SECRET&a=1 end"})
+        self.assertEqual(logs._NoSecrets("%(message)s").format(record), "failed: https://x.example/2.0/?… end")
+
+    def test_errors_of_threads_reach_the_file(self):
+        log = logging.getLogger("psytags")
+        old_handlers, old_hook = list(log.handlers), threading.excepthook
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(config, "config_dir", return_value=folder):
+            log.handlers.clear()
+            try:
+                logs.setup()
+
+                def fail():
+                    raise RuntimeError("https://x.example/?api_key=SECRET")
+                with mock.patch("sys.stderr"):
+                    t = threading.Thread(target=fail)
+                    t.start()
+                    t.join()
+                for h in log.handlers:
+                    h.flush()
+                text = open(os.path.join(folder, logs.LOG_NAME), encoding="utf-8").read()
+            finally:
+                for h in log.handlers:
+                    h.close()
+                log.handlers[:] = old_handlers
+                threading.excepthook = old_hook
+                import faulthandler
+                faulthandler.disable()
+                if logs._crash_file is not None:
+                    logs._crash_file.close()
+        self.assertIn("Unhandled error in a thread", text)
+        self.assertIn("RuntimeError", text)
+        self.assertNotIn("SECRET", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

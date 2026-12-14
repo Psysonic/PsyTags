@@ -6,6 +6,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Added
 
+- PsyTags keeps a log: errors and crashes go to "psytags.log" and "psytags-crash.log" in its settings folder, for instance files it cannot write and albums the automatic run fails on. The help page "Troubleshooting" says where to find them. API keys in addresses are left out.
 - The mood analysis can use the graphics card ("Use graphics card" in Options › Automatic › Moods, on by default): through DirectML on Windows, through WebGPU on Linux (Vulkan) and on Macs with Apple silicon from macOS 14 (Metal); Intel Macs stay on the processor, because ONNX Runtime no longer supports them. It is about three to five times faster. On Linux and macOS a short comparison when the models load keeps the processor if it is faster, as with a software Vulkan driver; without a suitable card, or if the card fails during a run, the processor takes over and the run goes on.
 
 ### Changed

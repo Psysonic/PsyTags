@@ -7,7 +7,7 @@ import sys
 from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication
 
-from . import config
+from . import config, logs
 from .i18n import language, set_language
 from .ui.theme import apply_theme
 
@@ -120,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     paths = [os.path.abspath(a) for a in argv[1:] if not a.startswith("-")]
     if "--new-instance" not in argv and _send_to_running(paths):
         return 0
+    logs.setup()
     from .ui.dialogs.setup import is_first_start
     first_start = is_first_start()                     # before the window stores anything
     if first_start:                                    # a new installation has nothing "new"

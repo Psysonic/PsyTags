@@ -39,3 +39,7 @@ Warum einzelne Alben offen bleiben, steht unter [Die Übersicht](help:summary).
 | Kein Cover | Das Cover Art Archive braucht eine MusicBrainz-ID. Fügen Sie weitere Quellen mit [Cover-Plugins](help:plugins) hinzu. |
 | Cover zu klein | Die [Mindestgröße](help:covers) senken oder eine andere Quelle verwenden. |
 | Keine Genres | Last.fm kennt das Album nicht, oder der Schritt Genres ist unter **Optionen → Automatik** aus. Ein selbst gebautes PsyTags braucht einen eigenen API-Key. |
+
+## Protokoll
+
+PsyTags schreibt Fehler und Abstürze in den Einstellungsordner: `psytags.log` (wird bei 1 MB weitergeschoben, drei ältere bleiben) und `psytags-crash.log`. Der Ordner ist unter Windows `%LOCALAPPDATA%\psytags`, unter Linux `~/.config/psytags` und unter macOS `~/Library/Preferences/psytags`. Hängen Sie die Dateien an, wenn Sie einen Fehler melden. Adressen stehen darin ohne ihren Teil nach dem `?`, denn dort kann ein Schlüssel stehen.

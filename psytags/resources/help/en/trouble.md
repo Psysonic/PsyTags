@@ -39,3 +39,7 @@ Why single albums stay open is explained under [The summary](help:summary).
 | No cover | The Cover Art Archive needs a MusicBrainz ID. Add more sources with [cover plugins](help:plugins). |
 | Cover too small | Lower the [minimum size](help:covers) or use another source. |
 | No genres | Last.fm does not know the album, or the Genres step is off under **Options → Automatic**. A build from source needs its own API key. |
+
+## Log
+
+PsyTags writes errors and crashes into its settings folder: `psytags.log` (rotated at 1 MB, three older ones are kept) and `psytags-crash.log`. The folder is `%LOCALAPPDATA%\psytags` on Windows, `~/.config/psytags` on Linux and `~/Library/Preferences/psytags` on macOS. Attach the files when you report a bug. Addresses appear without their part after the `?`, as a key can sit there.
