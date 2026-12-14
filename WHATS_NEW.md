@@ -10,7 +10,7 @@ PsyTags 1.7.0 analyzes moods on the graphics card and keeps long automatic runs 
 
 ### Moods on the graphics card
 
-The mood analysis now runs on the graphics card and is three to five times faster, on Windows, Linux and macOS 14 or later, with NVIDIA, AMD, Intel and Apple graphics. Without a suitable card, or if the card drops out during a run, the processor takes over and the run goes on. The switch is "Use graphics card" under Options → Automatic → Moods.
+The mood analysis now runs on the graphics card and is three to five times faster, on Windows, Linux and Macs with Apple silicon (macOS 14 or later), with NVIDIA, AMD, Intel and Apple graphics. Without a suitable card, or if the card drops out during a run, the processor takes over and the run goes on. The switch is "Use graphics card" under Options → Automatic → Moods.
 
 ### Improvements
 
