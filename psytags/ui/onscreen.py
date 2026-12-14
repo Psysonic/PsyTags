@@ -1,16 +1,24 @@
 """Every dialog stays fully on a screen: when it appears and whenever it grows."""
 from __future__ import annotations
 
+import logging
+
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QDialog, QMainWindow, QWidget
+from PySide6.QtWidgets import QMainWindow, QWidget
 
-_KINDS = {Qt.WindowType.Dialog, Qt.WindowType.Sheet, Qt.WindowType.Tool}
+log = logging.getLogger(__name__)
+# menus, combo box lists and tooltips place themselves; the main window is the user's
+_LEFT_OUT = {Qt.WindowType.Popup, Qt.WindowType.ToolTip, Qt.WindowType.SplashScreen,
+             Qt.WindowType.Desktop, Qt.WindowType.Drawer}
+SETTLE_MS = 200                             # macOS may place a new window once more after showing it
 
 
 def _is_dialog(w) -> bool:
+    """Every window but the main window, menus and tooltips: dialogs, message boxes and the
+    progress and summary windows alike, whatever window type they were given."""
     return (isinstance(w, QWidget) and w.isWindow() and not isinstance(w, QMainWindow)
-            and (isinstance(w, QDialog) or w.windowType() in _KINDS))
+            and w.windowType() not in _LEFT_OUT)
 
 
 def _screen_of(w: QWidget):
@@ -46,13 +54,20 @@ def fit(w: QWidget) -> None:
     target = placed(frame, area)
     if target != frame.topLeft():
         w.move(target)
+    if (width, height) != (inner.width(), inner.height()) or target != frame.topLeft():
+        log.info("Window %r kept on screen %s: %d,%d %dx%d -> %d,%d %dx%d", w.windowTitle(), screen.name(),
+                 inner.x(), inner.y(), inner.width(), inner.height(), target.x(), target.y(), width, height)
 
 
 class KeepOnScreen(QObject):
     """Installed once on the application."""
 
     def eventFilter(self, watched, event) -> bool:
-        if event.type() in (QEvent.Type.Show, QEvent.Type.Resize) and _is_dialog(watched):
+        kind = event.type()
+        if kind in (QEvent.Type.Show, QEvent.Type.Resize) and _is_dialog(watched):
             # after the window system has placed it and drawn its frame
             QTimer.singleShot(0, watched, lambda w=watched: fit(w))
+            if kind == QEvent.Type.Show:
+                # and once more: on macOS a new window can still be moved after it appeared
+                QTimer.singleShot(SETTLE_MS, watched, lambda w=watched: fit(w))
         return False
