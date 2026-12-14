@@ -262,8 +262,21 @@ class TopBar(QWidget):
             widget.set_level(0)
         wrap = self._one_row_width() > width
         self._arrange(wrap)              # only a change moves widgets: moving them resizes the bar again
+        self._hold_widths(wrap)
         if wrap:
             self._fold(self.step_bar, self.step_widgets, STEP_LEVELS, width)
+
+    def _hold_widths(self, wrapped: bool) -> None:
+        """In one row every step keeps at least its full width. The columns share the room by
+        stretch, which knows nothing of a step that needs more, such as the Cover step with a
+        long source name: its buttons were pressed to "sw" and "Alle"."""
+        grid = self.step_bar.layout()
+        steps = self.step_widgets[1:]
+        for column in range(len(steps) + 2):
+            grid.setColumnMinimumWidth(column, 0)
+        if not wrapped:
+            for i, step in enumerate(steps):
+                grid.setColumnMinimumWidth(2 + i, step.sizeHint().width())
 
     def _one_row_width(self) -> int:
         """What the bar needs in one row with every label, worked out without moving anything."""
@@ -448,6 +461,8 @@ class TopBar(QWidget):
                 source = self.tag_source = TagSourceBox(w)
             if source is not None:
                 hint = tr("Quelle: {1}", source.currentText())       # the tooltip of a narrow bar
+                # another source can have a longer name: lay the bar out again for it
+                source.currentIndexChanged.connect(lambda _i: self.isVisible() and self._fit(self.width()))
             step = SplitStep(number, title, hint, [(tr("Auswahl"), selection), (tr("Alle"), everything)],
                              hint_widget=source)
             self.step_widgets.append(step)
