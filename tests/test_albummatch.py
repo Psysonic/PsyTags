@@ -503,6 +503,22 @@ class GroupTests(unittest.TestCase):
         a, b = self._t(os.path.join("Album", "CD1"), "X"), self._t(os.path.join("Album", "CD2"), "Y")
         self.assertEqual(albumauto.group_albums([a, b]), [[a], [b]])
 
+    def test_album_names_that_differ_only_in_case_are_one_album(self):
+        a, b = self._t("Album", "Band and Album"), self._t("Album", "Band And Album ")
+        self.assertEqual(albumauto.group_albums([a, b]), [[a, b]])
+
+    def test_bonus_tracks_with_an_edition_note_in_the_album_name_stay_with_the_album(self):
+        a, b = self._t("Album", "Album X"), self._t("Album", "Album X (Bonus Tracks)")
+        self.assertEqual(albumauto.group_albums([a, b]), [[a, b]])
+
+    def test_clearly_other_albums_in_one_folder_stay_apart(self):
+        a, b, c = self._t("Mixed", "Album X"), self._t("Mixed", "Album Y"), self._t("Mixed", "Album X (Live)")
+        self.assertEqual(albumauto.group_albums([a, b, c]), [[a], [b], [c]])
+
+    def test_disc_folders_with_album_names_in_other_case_belong_together(self):
+        a, b = self._t(os.path.join("Album", "CD1"), "Best of X"), self._t(os.path.join("Album", "CD2"), "Best Of X")
+        self.assertEqual(albumauto.group_albums([a, b]), [[a, b]])
+
     def test_other_subfolders_stay_apart(self):
         a, b = self._t(os.path.join("Album", "Bonus"), "X"), self._t(os.path.join("Album", "Main"), "X")
         self.assertEqual(albumauto.group_albums([a, b]), [[a], [b]])
@@ -696,6 +712,34 @@ class SecondSearchTests(unittest.TestCase):
         res, seen = self._run("Foo", [], [self._row("Foo")])
         self.assertIsNone(res.match)
         self.assertEqual(seen, ["Foo"])
+
+
+class OtherRecordingTests(unittest.TestCase):
+    """An album tag without a note prefers the plain release over an instrumental or live one."""
+
+    @staticmethod
+    def _release(album, title):
+        return Album(fields={"ALBUM": [album], "TITLE": [title], "YEAR": ["2021"], "MUSICBRAINZ_ALBUMTYPE": ["Album"]},
+                     per_track={"TITLE"}, tracks=1, lengths=["4:30"])
+
+    def _run(self, releases):
+        t = _track("a.mp3", "One", album="Foo")
+        t.data.info = SimpleNamespace(length=270.2)
+        rows = [{"_url": str(i), "Album": a.value("ALBUM", 0), "Tracks": "1", "Artist": "", "Type": "Album"}
+                for i, a in enumerate(releases)]
+        src = SimpleNamespace(prefill=lambda tracks, title=None: [title or "Foo"], search=lambda values: rows,
+                              album=lambda row: releases[int(row["_url"])])
+        return albumauto.find_album(src, [t])
+
+    def test_the_plain_release_wins_over_its_instrumental_version(self):
+        plain = self._release("Foo", "One")
+        res = self._run([plain, self._release("Foo (instrumentals)", "One (instrumental)")])
+        self.assertIsNotNone(res.match, res.reason)
+        self.assertIs(res.match.release.key, plain)
+
+    def test_an_instrumental_release_alone_still_fits(self):
+        res = self._run([self._release("Foo (instrumentals)", "One (instrumental)")])
+        self.assertIsNotNone(res.match, res.reason)
 
 
 class ReviewCaseTests(unittest.TestCase):

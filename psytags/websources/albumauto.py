@@ -285,8 +285,24 @@ def _search(src: TagSource, tracks: list, title: str, values: list[str], album: 
             found = for_tracks(src.album(row), tracks)
         if _fits_album(found, album, artist) and (not strict or _all_lengths_known(found)):
             releases.append(to_release(found, row, _needs_tight_lengths(found, album), prefer_digital))
-    d: Decision = albummatch.decide(file_infos(tracks), releases, _first(tracks[0], "YEAR")[:4])
+    infos, year = file_infos(tracks), _first(tracks[0], "YEAR")[:4]
+    d: Decision | None = None
+    plain = _plain_recordings(releases, album)
+    if plain:
+        d = albummatch.decide(infos, plain, year)
+    if d is None or d.match is None:
+        d = albummatch.decide(infos, releases, year)
     return AutoResult(d.match, d.reason)
+
+
+def _plain_recordings(releases: list[Release], album: str) -> list[Release]:
+    """For an album tag without a note, the releases without one ("(instrumentals)", "(Live)")
+    when there are others: an instrumental edition has the same lengths and would leave two
+    track lists. Nothing when there is nothing to leave out."""
+    if albummatch.recording_note(album):
+        return []
+    plain = [r for r in releases if not albummatch.recording_note(r.key.value("ALBUM", 0))]
+    return plain if plain and len(plain) < len(releases) else []
 
 
 def release_year(match: Match) -> str:
@@ -479,7 +495,7 @@ def initial_align(tracks: list, album: Album, max_gap: float = 3.0) -> list:
 
 
 def group_albums(tracks: list) -> list[list]:
-    """One album per folder and album name; disc folders (CD1, Disc 2) of an album belong
+    """One album per folder and album name (case, spaces and edition notes aside); disc folders (CD1, Disc 2) of an album belong
     together. Album folders side by side never merge on their own; albums merged in the list
     share an ``album_link`` and stay one album."""
     groups: dict[tuple, list] = {}
@@ -488,7 +504,10 @@ def group_albums(tracks: list) -> list[list]:
         if link is not None:
             groups.setdefault(("link", link), []).append(t)
             continue
-        folder, album = t.folder, _first(t, "ALBUM")
+        # In one folder, "Band and Album", "Band And Album " and "Band and Album
+        # (Bonus Tracks)" name the same album; clearly other names stay apart
+        album = albummatch.base_title(_first(t, "ALBUM"))
+        folder, album = t.folder, " ".join(album.split()).casefold()
         if is_disc_folder(folder):
             key = (os.path.dirname(folder), album, "discs")
         else:
