@@ -20,3 +20,7 @@ Unter **Optionen → Automatik → Moods** wählen Sie **Wenige**, **Normal** od
 Eine Analyse ersetzt das Feld MOOD. Kein späterer Schritt überschreibt das Ergebnis wieder, auch nicht die Tag-Quellen.
 
 Das Modell ist nicht unfehlbar. Es erkennt Stimmungen im Klang und kennt keine Texte. Moods lassen sich jederzeit im Tag-Panel ändern.
+
+## Grafikkarte
+
+Unter Windows nutzt die Analyse die Grafikkarte, etwa dreimal so schnell wie der Prozessor. Ohne passende Grafikkarte rechnet der Prozessor. Abschalten lässt sich das unter **Optionen → Automatik → Moods** mit **Grafikkarte nutzen**.

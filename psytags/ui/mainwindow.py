@@ -1686,7 +1686,7 @@ class MainWindow(QMainWindow):
 
         def prepare():
             ma.ensure_models(folder)
-            return ma.Analyzer(folder)
+            return ma.Analyzer(folder, use_gpu=self.opts.mood_gpu)
         try:
             analyzer = self._background(tr("Mood-Modelle laden"), prepare)
         except (ma.MoodError, ImportError, OSError) as e:

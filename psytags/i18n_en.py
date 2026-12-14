@@ -50,6 +50,8 @@ EN_MORE: dict[str, str] = {
     # tag sources
     "&Zurück": "&Back", "&Weiter": "&Next",
     "Menge der Moods": "Number of moods",
+    "Grafikkarte nutzen": "Use graphics card",
+    "Schneller. Ohne passende Grafikkarte rechnet der Prozessor.": "Faster. Without a suitable card, the processor does the work.",
     "Wenige": "Few",
     "Viele": "Many",
     "Programm": "Program",

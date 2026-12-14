@@ -20,3 +20,7 @@ Under **Options → Automatic → Moods** choose **Few**, **Normal** or **Many**
 An analysis replaces the MOOD field. No later step overwrites the result, not even the tag sources.
 
 The model is not infallible. It hears moods in the sound and knows nothing about the lyrics. You can change moods at any time in the Tag Panel.
+
+## Graphics card
+
+On Windows the analysis uses the graphics card, about three times faster than the processor. Without a suitable card, the processor does the work. To turn it off, use **Use graphics card** under **Options → Automatic → Moods**.

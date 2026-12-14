@@ -274,6 +274,8 @@
   "Not recognized with certainty: {1}": "无法确定识别：{1}",
   "Note": "说明",
   "Number of moods": "情绪数量",
+  "Use graphics card": "使用显卡",
+  "Faster. Without a suitable card, the processor does the work.": "更快。没有合适的显卡时由处理器计算。",
   "Numbers": "编号",
   "Numeric": "数字",
   "Open": "打开",

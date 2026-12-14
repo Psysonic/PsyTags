@@ -280,6 +280,8 @@
   "Not recognized with certainty: {1}": "Не е разпознат със сигурност: {1}",
   "Note": "Бележка",
   "Number of moods": "Брой настроения",
+  "Use graphics card": "Използване на видеокартата",
+  "Faster. Without a suitable card, the processor does the work.": "По-бързо. Без подходяща видеокарта изчисленията поема процесорът.",
   "Numbers": "Номера",
   "Numeric": "Числово",
   "Open": "Отваряне",

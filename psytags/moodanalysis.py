@@ -273,18 +273,59 @@ def model_threads(cpus: int | None = None) -> int:
     return max(1, min(3, cpus // song_threads(cpus)))
 
 
-class Analyzer:
-    """Holds the two models; ``moods`` may be called from several threads."""
+GPU_PROVIDER = "DmlExecutionProvider"
+CPU_PROVIDER = "CPUExecutionProvider"
 
-    def __init__(self, folder: str):
-        _ffmpeg()
-        import onnxruntime as ort
-        so = ort.SessionOptions()
+
+def providers(use_gpu: bool, available: Sequence[str]) -> list[str]:
+    """DirectML first when it is wanted and installed (Windows build), else the processor."""
+    return [GPU_PROVIDER, CPU_PROVIDER] if use_gpu and GPU_PROVIDER in available else [CPU_PROVIDER]
+
+
+def _available_providers() -> list[str]:
+    import onnxruntime as ort
+    return ort.get_available_providers()
+
+
+def _sessions(folder: str, gpu: bool):
+    """Both models as onnxruntime sessions, on DirectML or on the processor."""
+    import onnxruntime as ort
+    so = ort.SessionOptions()
+    so.inter_op_num_threads = 1
+    if gpu:
+        # DirectML supports neither memory patterns nor parallel execution
+        so.enable_mem_pattern = False
+        so.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+    else:
         so.intra_op_num_threads = model_threads()
-        so.inter_op_num_threads = 1
-        providers = ["CPUExecutionProvider"]
-        self.effnet = ort.InferenceSession(os.path.join(folder, EFFNET), so, providers=providers)
-        self.head = ort.InferenceSession(os.path.join(folder, MOODHEAD), so, providers=providers)
+    chosen = [GPU_PROVIDER, CPU_PROVIDER] if gpu else [CPU_PROVIDER]
+    return (ort.InferenceSession(os.path.join(folder, EFFNET), so, providers=chosen),
+            ort.InferenceSession(os.path.join(folder, MOODHEAD), so, providers=chosen))
+
+
+class Analyzer:
+    """Holds the two models; ``moods`` may be called from several threads.
+
+    With ``use_gpu`` the models run on the graphics card through DirectML. A DirectML
+    session takes one run at a time, so only the model step is serialized; decoding and
+    the spectrum still run in parallel. If the graphics card cannot be used, at the start
+    or in the middle of a run, the processor takes over and the song is analyzed again."""
+
+    def __init__(self, folder: str, use_gpu: bool = False):
+        _ffmpeg()
+        self._folder = folder
+        self._lock = threading.Lock()
+        self.on_gpu = False
+        if use_gpu and len(providers(True, _available_providers())) > 1:
+            try:
+                effnet, head = _sessions(folder, True)
+            except Exception:
+                pass
+            else:
+                if GPU_PROVIDER in effnet.get_providers():
+                    self.effnet, self.head, self.on_gpu = effnet, head, True
+        if not self.on_gpu:
+            self.effnet, self.head = _sessions(folder, False)
 
     def song_values(self, path: str) -> np.ndarray | None:
         """Mean activation per class, or None if the audio is too short."""
@@ -292,6 +333,17 @@ class Analyzer:
         if mel is None:
             return None
         ps = patches(mel)
+        if self.on_gpu:
+            with self._lock:
+                if self.on_gpu:
+                    try:
+                        return self._model(ps)
+                    except Exception:
+                        self.effnet, self.head = _sessions(self._folder, False)
+                        self.on_gpu = False
+        return self._model(ps)
+
+    def _model(self, ps: np.ndarray) -> np.ndarray:
         emb = [self.effnet.run(["embeddings"], {"melspectrogram": ps[i:i + BATCH]})[0]
                for i in range(0, len(ps), BATCH)]
         return self.head.run(["activations"], {"embeddings": np.concatenate(emb)})[0].mean(axis=0)

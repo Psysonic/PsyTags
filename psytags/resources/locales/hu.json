@@ -274,6 +274,8 @@
   "Not recognized with certainty: {1}": "Nem ismerhető fel biztosan: {1}",
   "Note": "Megjegyzés",
   "Number of moods": "Hangulatok száma",
+  "Use graphics card": "Videokártya használata",
+  "Faster. Without a suitable card, the processor does the work.": "Gyorsabb. Megfelelő kártya nélkül a processzor számol.",
   "Numbers": "Számozás",
   "Numeric": "Numerikus",
   "Open": "Megnyitás",
