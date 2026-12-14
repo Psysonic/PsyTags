@@ -1,0 +1,58 @@
+"""Every dialog stays fully on a screen: when it appears and whenever it grows."""
+from __future__ import annotations
+
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import QDialog, QMainWindow, QWidget
+
+_KINDS = {Qt.WindowType.Dialog, Qt.WindowType.Sheet, Qt.WindowType.Tool}
+
+
+def _is_dialog(w) -> bool:
+    return (isinstance(w, QWidget) and w.isWindow() and not isinstance(w, QMainWindow)
+            and (isinstance(w, QDialog) or w.windowType() in _KINDS))
+
+
+def _screen_of(w: QWidget):
+    screen = QGuiApplication.screenAt(w.frameGeometry().center())
+    if screen is None and w.parentWidget() is not None:
+        screen = w.parentWidget().window().screen()
+    return screen or w.screen() or QGuiApplication.primaryScreen()
+
+
+def placed(frame: QRect, area: QRect) -> QPoint:
+    """Top left of ``frame`` moved the least so that it lies inside ``area``; a frame taller
+    or wider than the area keeps its top and left edge (title bar) visible."""
+    x = max(area.left(), min(frame.left(), area.right() - frame.width() + 1))
+    y = max(area.top(), min(frame.top(), area.bottom() - frame.height() + 1))
+    return QPoint(x, y)
+
+
+def fit(w: QWidget) -> None:
+    """Shrink ``w`` to the free area of its screen if it is larger, then move it inside."""
+    if not w.isVisible() or w.isMaximized() or w.isFullScreen():
+        return
+    screen = _screen_of(w)
+    if screen is None:
+        return
+    area = screen.availableGeometry()
+    frame, inner = w.frameGeometry(), w.geometry()
+    extra_w, extra_h = frame.width() - inner.width(), frame.height() - inner.height()
+    width = min(inner.width(), area.width() - extra_w)
+    height = min(inner.height(), area.height() - extra_h)
+    if (width, height) != (inner.width(), inner.height()):
+        w.resize(width, height)                    # never below its minimum size
+    frame = QRect(frame.topLeft(), w.size() + frame.size() - inner.size())
+    target = placed(frame, area)
+    if target != frame.topLeft():
+        w.move(target)
+
+
+class KeepOnScreen(QObject):
+    """Installed once on the application."""
+
+    def eventFilter(self, watched, event) -> bool:
+        if event.type() in (QEvent.Type.Show, QEvent.Type.Resize) and _is_dialog(watched):
+            # after the window system has placed it and drawn its frame
+            QTimer.singleShot(0, watched, lambda w=watched: fit(w))
+        return False
