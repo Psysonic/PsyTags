@@ -21,6 +21,8 @@ The default is `Album artist - (Year) - Album / Track-Disc - Artist - Title`.
 
 With **Move old folders and leftovers such as images to the recycle bin** on, PsyTags puts the new albums next to the old folders and moves the old ones to the recycle bin once no audio file is left in them. If an album sits in a folder of the same name that holds nothing else (many programs unpack archives this way), that outer folder counts as the old folder. Leave this off for your first attempts.
 
+Many network drives have no recycle bin. There PsyTags puts the leftovers into the folder `_psytags_trash` at the top of the same drive, below their old path; you empty that folder yourself. Files the system writes by itself, such as `.DS_Store`, `._*`, `Thumbs.db` and `desktop.ini`, are deleted right away.
+
 **Update cue sheets to the new names and take them along with the logs** (on for new installations) writes the new file names into every cue sheet and puts it, with the rip's log files, next to the renamed files. Nothing else in the cue sheet changes, not even its character encoding. Logs stay as they are, since rippers such as EAC sign them with a checksum. If two CDs have files of the same name, the second gets a number, such as "album (2).cue". With the box off, both go to the recycle bin with the other leftovers, if that box is ticked.
 
 **Create missing cue sheets from the tags** (off) writes one for every renamed album without a cue sheet, one per CD for several CDs. It names the album, artists and titles and serves for playing and burning the tracks. It does not know the gaps between the tracks of the original CD.

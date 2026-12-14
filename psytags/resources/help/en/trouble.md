@@ -18,7 +18,7 @@ Why single albums stay open is explained under [The summary](help:summary).
 | Write errors | The file is read-only or open in a player. Close the player and try again. |
 | A file cannot be read or tagged | It is probably damaged. Check whether it plays. |
 | Songs are missing from the album | PsyTags cannot add them. The album stays open, unless only the last track is missing. |
-| Images or cue files are gone after renaming | They are in the recycle bin if cleaning up old folders was on. |
+| Images or cue files are gone after renaming | They are in the recycle bin if cleaning up old folders was on. On a drive without a recycle bin, as many network drives are, they are in the folder `_psytags_trash` at the top of that drive. |
 
 ## Moods
 

@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayo
                                QLabel, QMainWindow, QMenu, QMessageBox, QProgressBar, QSizePolicy,
                                QDialog, QPushButton, QStatusBar, QToolButton, QVBoxLayout, QWidget)
 
-from .. import albumorder, config, convert, longpath, namescheme, numbering, tags
+from .. import albumorder, config, convert, longpath, namescheme, numbering, tags, trash
 from ..config import Options
 from ..i18n import tr
 from ..track import Track, fmt_size
@@ -263,7 +263,7 @@ class Loader(QObject):
                 continue
             if self.subfolders:
                 for root, dirs, names in os.walk(p):
-                    dirs.sort(key=str.lower)
+                    dirs[:] = sorted((d for d in dirs if d != trash.FALLBACK), key=str.lower)
                     for n in sorted(names, key=str.lower):
                         if os.path.splitext(n)[1].lower().lstrip(".") in AUDIO_EXT:
                             files.append(os.path.join(root, n))
@@ -1012,19 +1012,22 @@ class MainWindow(QMainWindow):
     def _trash_old_albums(self, moves: list[tuple[str, str]]) -> None:
         """The albums now live in their new folders: the old ones, with whatever is left in them
         (images, cue sheets, ...), go to the recycle bin."""
-        from PySide6.QtCore import QFile
         leftovers = convert.emptied_album_folders(moves) + convert.leftovers_in_renamed_albums(moves)
         stop = getattr(self, "current_dir", "") or ""
         removed = convert.remove_empty_folders(leftovers, stop)
         leftovers = [f for f in leftovers if f not in removed and os.path.exists(f)]
-        failed = [f for f in leftovers if not QFile.moveToTrash(f)]
+        fallbacks = len(trash.used_fallback)
+        failed = [f for f in leftovers if not trash.discard(f)]
         # trashing a folder's last leftovers can leave it and its parents empty
         parents = {os.path.dirname(f) for f in leftovers if f not in failed}
         parents |= {os.path.dirname(old) for old, _new in moves}
         convert.remove_empty_folders(sorted(parents, key=len, reverse=True), stop)
         leftovers += removed
         if len(leftovers) > len(failed):
-            self.message(tr("{1} alte Ordner oder Dateien in den Papierkorb verschoben", len(leftovers) - len(failed)), 8000)
+            text = tr("{1} alte Ordner oder Dateien in den Papierkorb verschoben", len(leftovers) - len(failed))
+            if len(trash.used_fallback) > fallbacks:
+                text += " · " + tr("Ohne Papierkorb auf dem Laufwerk: {1}", trash.used_fallback[-1])
+            self.message(text, 12000)
         if failed:
             QMessageBox.warning(self, tr("Fehler"), tr("Diese Ordner konnten nicht entfernt werden:\n{1}", "\n".join(failed)))
 
@@ -1929,7 +1932,6 @@ class MainWindow(QMainWindow):
         """Moves the songs of each album into its target folder, as one step for Ctrl+Z. The old
         folders, with what is left in them (images, ...), go to the recycle bin; folders left
         empty above them are removed. Returns moved files, removed folders, errors."""
-        from PySide6.QtCore import QFile
         from .. import librarycleanup
         rec = Recorder(tr("Bibliothek aufräumen"))
         moves, errors, touched = [], [], []
@@ -1949,7 +1951,7 @@ class MainWindow(QMainWindow):
         self.model.refresh_tracks(touched)
         convert.carry_rip_files(moves)
         old_folders = convert.emptied_album_folders(moves)
-        trashed = [f for f in old_folders if QFile.moveToTrash(f)]
+        trashed = [f for f in old_folders if trash.discard(f)]
         parents = [os.path.dirname(f) for f in trashed]
         removed = len(trashed) + len(librarycleanup.remove_empty_folders(parents, library))
         self._show_for_check([t for split in splits
@@ -2053,9 +2055,8 @@ class MainWindow(QMainWindow):
 
     def _trash_files(self, tracks: list[Track]) -> list[Track]:
         """Move to the recycle bin and drop from the list; returns the files that stayed."""
-        from PySide6.QtCore import QFile
         for t in tracks:
-            QFile.moveToTrash(t.path)
+            trash.discard(t.path)
         kept = [t for t in tracks if os.path.exists(longpath.io(t.path))]
         self.model.remove_tracks([t for t in tracks if not any(t is k for k in kept)])
         self._update_status()

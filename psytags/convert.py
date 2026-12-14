@@ -139,6 +139,8 @@ def remove_empty_folders(folders: list[str], stop: str = "") -> list[str]:
     for folder in folders:
         current = os.path.normpath(folder)
         while len(pathlib.PurePath(current).parts) > 2:              # never a drive or a top folder
+            from . import trash
+            trash.drop_if_only_system_files(current)                 # .DS_Store alone keeps no folder
             try:
                 if os.listdir(current):
                     break
