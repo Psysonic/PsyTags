@@ -10,6 +10,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- Version 1.7.0 instead of 1.6.1, because this release adds features.
+- What's New has the highlights of 1.7.0.
 - The automatic no longer fingerprints albums it cannot find by their tags. With a song missing on the disk, the fingerprint often found every song but no album, and the run spent minutes on one album. After a run, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound; the right-click "Recognize by fingerprint" stays. The AcoustID switch in the options is gone, as the fingerprint only runs when asked for.
 
 ### Fixed
