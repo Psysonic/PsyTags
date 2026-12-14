@@ -2037,12 +2037,14 @@ class MainWindow(QMainWindow):
         d = RenameDialog(tracks, self)
         if not d.exec():
             return
-        tokens, cleanup, base = d.tokens(), d.cleanup() and namescheme.FOLDER in d.tokens(), d.target()
+        multi, single = d.schemes()
+        folders = namescheme.FOLDER in multi or (single is not None and namescheme.FOLDER in single)
+        cleanup, base = d.cleanup() and folders, d.target()
         cover_file, rip_files, new_cue = d.cover_file(), d.rip_files(), d.new_cue()
 
         def run() -> None:
             tracks = tracks_of()
-            self._rename([(t, namescheme.target_path(t, tokens, base)) for t in tracks], tr("Umbenennen"),
+            self._rename(namescheme.plan(tracks, multi, single, base), tr("Umbenennen"),
                          remove_old_albums=cleanup, rip_files=rip_files)
             if cover_file:                        # after the clean-up, which would take old images along
                 self._write_cover_files(tracks)

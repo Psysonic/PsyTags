@@ -291,6 +291,7 @@ class DialogTests(unittest.TestCase):
         dialog = mock.MagicMock()
         dialog.return_value.exec.return_value = 1
         dialog.return_value.tokens.return_value = namescheme.DEFAULT
+        dialog.return_value.schemes.return_value = (namescheme.DEFAULT, None)
         dialog.return_value.cleanup.return_value = False
         dialog.return_value.target.return_value = ""
         with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog), \
@@ -615,6 +616,7 @@ class DialogTests(unittest.TestCase):
         dialog = mock.MagicMock()
         dialog.return_value.exec.return_value = 1
         dialog.return_value.tokens.return_value = namescheme.DEFAULT
+        dialog.return_value.schemes.return_value = (namescheme.DEFAULT, None)
         dialog.return_value.cleanup.return_value = True
         dialog.return_value.target.return_value = ""
         dialog.return_value.cover_file.return_value = True
@@ -640,6 +642,7 @@ class DialogTests(unittest.TestCase):
         dialog = mock.MagicMock()
         dialog.return_value.exec.return_value = 1
         dialog.return_value.tokens.return_value = namescheme.DEFAULT
+        dialog.return_value.schemes.return_value = (namescheme.DEFAULT, None)
         dialog.return_value.cleanup.return_value = False
         dialog.return_value.target.return_value = "/done"
         with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog), \

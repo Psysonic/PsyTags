@@ -1,0 +1,125 @@
+"""Albums with one CD can get a naming scheme of their own."""
+import os
+import tempfile
+import unittest
+from unittest import mock
+
+from PySide6.QtWidgets import QApplication
+
+from psytags import config, namescheme
+from psytags.track import Track
+
+from fake_library import write_mp3
+
+app = QApplication.instance() or QApplication([])
+MULTI_SCHEME = ["album", namescheme.FOLDER, "disc", ".", "track", " - ", "title"]
+SINGLE_SCHEME = ["album", namescheme.FOLDER, "track", " - ", "title"]
+
+
+class _Library(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = self.dir.name
+        self.settings = mock.patch.object(config, "config_dir", return_value=self.root)
+        self.settings.start()
+
+    def tearDown(self):
+        self.settings.stop()
+        self.dir.cleanup()
+
+    def _album(self, folder, album, discs):
+        """Files of one album: ``discs`` is a list of (disc number tag, tracks on it)."""
+        out = []
+        for disc, count in discs:
+            for n in range(1, count + 1):
+                path = write_mp3(os.path.join(self.root, "music", folder, f"{disc or 1}-{n}.mp3"),
+                                 ALBUM=album, TITLE=f"Song {n}", TRACK=str(n),
+                                 **({"DISCNUMBER": disc} if disc else {}))
+                out.append(Track(path).load())
+        return out
+
+
+class KindTest(_Library):
+    def test_several_disc_numbers_or_a_total_mean_several_cds(self):
+        two = self._album("Two", "Two", [("1", 2), ("2", 2)])
+        total = self._album("Total", "Total", [("1/2", 2)])
+        one = self._album("One", "One", [("1", 2)])
+        one_of_one = self._album("OneOfOne", "OneOfOne", [("1/1", 2)])
+        none = self._album("None", "None", [("", 2)])
+        self.assertTrue(namescheme.is_multi_disc(two))
+        self.assertTrue(namescheme.is_multi_disc(total))
+        for album in (one, one_of_one, none):
+            self.assertFalse(namescheme.is_multi_disc(album))
+
+    def test_each_album_gets_its_scheme(self):
+        two = self._album("Two", "Two", [("1", 1), ("2", 1)])
+        one = self._album("One", "One", [("1", 1)])
+        names = {os.path.basename(os.path.dirname(t.path)) + "/" + os.path.basename(p)
+                 for t, p in namescheme.plan(two + one, MULTI_SCHEME, SINGLE_SCHEME)}
+        self.assertEqual(names, {"Two/1.01 - Song 1.mp3", "Two/2.01 - Song 1.mp3", "One/01 - Song 1.mp3"})
+
+    def test_without_a_single_scheme_everything_as_before(self):
+        one = self._album("One", "One", [("1", 1)])
+        self.assertEqual([p for _t, p in namescheme.plan(one, MULTI_SCHEME, None)],
+                         [namescheme.target_path(one[0], MULTI_SCHEME)])
+
+    def test_schemes_are_kept(self):
+        self.assertEqual(namescheme.load(namescheme.SINGLE), namescheme.SINGLE_DEFAULT)
+        self.assertNotIn("disc", namescheme.SINGLE_DEFAULT)
+        namescheme.save(SINGLE_SCHEME, namescheme.SINGLE)
+        namescheme.set_single(True)
+        self.assertEqual(namescheme.load(namescheme.SINGLE), SINGLE_SCHEME)
+        self.assertEqual(namescheme.load(namescheme.MULTI), namescheme.DEFAULT)
+        self.assertTrue(namescheme.single_enabled())
+
+
+class DialogTest(_Library):
+    def _dialog(self, tracks):
+        from psytags.ui.dialogs.rename import RenameDialog
+        d = RenameDialog(tracks)
+        self.addCleanup(d.deleteLater)
+        app.processEvents()
+        return d
+
+    def test_off_by_default_with_one_scheme(self):
+        d = self._dialog(self._album("One", "One", [("1", 1)]))
+        self.assertFalse(d.scheme.single_box.isChecked())
+        self.assertFalse(d.scheme.kind.isVisibleTo(d))
+        self.assertEqual(d.schemes(), (namescheme.DEFAULT, None))
+
+    def test_switching_edits_each_scheme_and_saves_both(self):
+        tracks = self._album("Two", "Two", [("1", 1), ("2", 1)]) + self._album("One", "One", [("1", 1)])
+        d = self._dialog(tracks)
+        d.scheme.single_box.setChecked(True)
+        self.assertTrue(d.scheme.kind.isVisibleTo(d))
+        d.scheme.fill(MULTI_SCHEME)
+        d.scheme.kind.select(namescheme.SINGLE)
+        self.assertEqual(d.scheme.tokens(), namescheme.SINGLE_DEFAULT)
+        d.scheme.fill(SINGLE_SCHEME)
+        app.processEvents()
+        self.assertIn("01 - Song 1.mp3", d.scheme.preview.text())      # a file of the album with one CD
+        self.assertEqual(d.schemes(), (MULTI_SCHEME, SINGLE_SCHEME))
+        d.accept()
+        self.assertEqual(namescheme.load(namescheme.MULTI), MULTI_SCHEME)
+        self.assertEqual(namescheme.load(namescheme.SINGLE), SINGLE_SCHEME)
+        self.assertTrue(namescheme.single_enabled())
+
+    def test_default_resets_the_scheme_shown(self):
+        d = self._dialog(self._album("One", "One", [("1", 1)]))
+        d.scheme.single_box.setChecked(True)
+        d.scheme.kind.select(namescheme.SINGLE)
+        d.scheme.fill(SINGLE_SCHEME)
+        d.scheme.reset()
+        self.assertEqual(d.scheme.tokens(), namescheme.SINGLE_DEFAULT)
+
+    def test_unticking_goes_back_to_one_scheme(self):
+        d = self._dialog(self._album("One", "One", [("1", 1)]))
+        d.scheme.single_box.setChecked(True)
+        d.scheme.kind.select(namescheme.SINGLE)
+        d.scheme.single_box.setChecked(False)
+        self.assertEqual(d.scheme.kind.currentData(), namescheme.MULTI)
+        self.assertEqual(d.schemes()[1], None)
+
+
+if __name__ == "__main__":
+    unittest.main()

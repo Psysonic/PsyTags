@@ -10,12 +10,13 @@ In step 6, **Selection** takes the selected files and **All** the whole list.
 - A click on a building block removes it, dragging changes the order. With the keyboard, Alt+arrow key moves the block and Delete removes it.
 - **New folder** separates the folder name from the file name.
 - **Default** brings back the scheme that comes with the program.
+- **Name albums with one CD differently** gives albums with one CD building blocks of their own, without the disc number, say. The switch **Several CDs** / **One CD** beside it chooses which building blocks you are editing. An album has several CDs when its files have several disc numbers or one such as `1/2`. Without the tick one scheme applies to all albums.
 
 **Saved as** shows the whole path of the first file, with the file name highlighted.
 
 If a value is missing, such as the year, the brackets and separators around it disappear too.
 
-The default is `Album artist - (Year) - Album / Track-Disc - Artist - Title`.
+The default is `Album artist - (Year) - Album / Track-Disc - Artist - Title`, for albums with one CD `Album artist - (Year) - Album / Track - Artist - Title`.
 
 ## Old folders
 
