@@ -14,7 +14,6 @@ from PySide6.QtWidgets import QApplication, QStyleOptionViewItem, QTabWidget
 from psytags import config
 from psytags.config import Options
 from psytags.ui.controls import Segmented, Switch
-from psytags.ui.dialogs import options as options_module
 from psytags.ui.dialogs.options import OptionsDialog
 from psytags.websources import discogs, http, lastfm
 
@@ -326,11 +325,10 @@ if __name__ == "__main__":
 
 
 class MoodGpuTests(Base):
-    """The graphics card for the mood analysis is a choice on Windows only."""
+    """The graphics card for the mood analysis, on every system."""
 
-    def _dialog(self, windows=True):
-        with mock.patch.object(options_module, "gpu_choice", lambda: windows):
-            d = OptionsDialog(Options())
+    def _dialog(self, opts=None):
+        d = OptionsDialog(opts or Options())
         self.addCleanup(d.deleteLater)
         return d
 
@@ -344,13 +342,3 @@ class MoodGpuTests(Base):
         d.accept()
         d.opts.save()
         self.assertFalse(Options.load().mood_gpu)
-
-    def test_no_switch_outside_windows(self):
-        opts = Options()
-        opts.mood_gpu = False
-        with mock.patch.object(options_module, "gpu_choice", lambda: False):
-            d = OptionsDialog(opts)
-        self.addCleanup(d.deleteLater)
-        self.assertIsNone(d.mood_gpu)
-        d.accept()
-        self.assertFalse(d.opts.mood_gpu)
