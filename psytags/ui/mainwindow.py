@@ -66,6 +66,16 @@ def _front_covers(tracks) -> list:
     return [[hash(c.data) for c in t.data.covers if c.type == 3] for t in tracks]
 
 
+def musicbrainz_limit_hint() -> str:
+    """The note on the limit of musicbrainz.org for the progress window, when MusicBrainz takes
+    part (asked first, or when the first source finds nothing) and is not an own server."""
+    from ..websources import musicbrainz
+    if tagorder.MUSICBRAINZ not in tagorder.ready() or not musicbrainz.uses_official():
+        return ""
+    return tr("MusicBrainz lässt nur eine Anfrage pro Sekunde zu. Je nach Tageszeit kann der Abruf "
+              "deshalb länger dauern.")
+
+
 def statusbox_setting() -> str:
     from .statusbox import SETTING
     return SETTING
@@ -2134,9 +2144,9 @@ class MainWindow(QMainWindow):
         dlg = _StayingProgress("", len(todo), self)
         dlg.follow_activity()
         dlg.setWindowTitle(title)
-        if tagorder.MUSICBRAINZ in tagorder.ready():      # asked first or when the first finds nothing
-            dlg.set_hint(tr("MusicBrainz lässt nur eine Anfrage pro Sekunde zu. Je nach Tageszeit kann der Abruf "
-                            "deshalb länger dauern."))
+        hint = musicbrainz_limit_hint()
+        if hint:
+            dlg.set_hint(hint)
         entries = []
         try:
             for i, tracks in enumerate(todo):

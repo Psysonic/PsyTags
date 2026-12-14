@@ -57,7 +57,7 @@ Without `--live` it only reads. Give `--read` for every folder the program may s
 
 With `source: "musicbrainz"`, `check_album` and `check_folder` ask MusicBrainz alone, without Discogs.
 
-MusicBrainz answers only one request per second, so `check_folder` takes longer for many albums.
+musicbrainz.org answers only one request per second, so `check_folder` takes longer for many albums, except with an [own server](help:sources).
 
 ## Live control
 

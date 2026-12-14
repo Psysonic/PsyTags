@@ -63,6 +63,11 @@ def server() -> str:
     return url if "://" in url else f"http://{url}"
 
 
+def uses_official() -> bool:
+    """True when the requests go to musicbrainz.org, with its limit of one per second."""
+    return _is_official(server())
+
+
 def _is_official(url: str) -> bool:
     return (urllib.parse.urlsplit(url).hostname or "") in ("musicbrainz.org", "www.musicbrainz.org")
 

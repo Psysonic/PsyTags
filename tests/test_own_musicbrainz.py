@@ -62,6 +62,19 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(all(p.startswith("/ws/2/release/") for p in server.seen))
         self.assertLess(took, 1.5)                  # musicbrainz.org would need two seconds of pauses
 
+    def test_the_note_on_the_limit_only_for_musicbrainz_org(self):
+        from PySide6.QtWidgets import QApplication
+        QApplication.instance() or QApplication([])
+        from psytags.websources import tagorder
+        from psytags.ui import mainwindow
+        with mock.patch.object(tagorder, "ready", return_value=[tagorder.MUSICBRAINZ]):
+            with self._settings(""):
+                self.assertIn("pro Sekunde", mainwindow.musicbrainz_limit_hint())
+            with self._settings("mb.local:5000"):
+                self.assertEqual(mainwindow.musicbrainz_limit_hint(), "")
+        with mock.patch.object(tagorder, "ready", return_value=[]), self._settings(""):
+            self.assertEqual(mainwindow.musicbrainz_limit_hint(), "")
+
     def test_one_edition_at_a_time_on_musicbrainz_org(self):
         with self._settings(""):
             self.assertEqual(musicbrainz.Source().workers, 1)

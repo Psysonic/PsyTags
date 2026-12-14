@@ -7,7 +7,7 @@ Warum einzelne Alben offen bleiben, steht unter [Die Übersicht](help:summary).
 | Problem | Was hilft |
 |---|---|
 | Etwas sieht nach dem Lauf falsch aus | **Rückgängig** (Strg+Z), solange das Programm läuft. Arbeiten Sie zuerst an [Kopien](help:start). |
-| Der Lauf ist langsam | MusicBrainz erlaubt nur eine Anfrage pro Sekunde, die Mood-Analyse hört jeden Song an. Bei vielen Alben dauert das. |
+| Der Lauf ist langsam | musicbrainz.org erlaubt nur eine Anfrage pro Sekunde (ein [eigener Server](help:sources) nicht), die Mood-Analyse hört jeden Song an. Bei vielen Alben dauert das. |
 | „Alle Alben dieser Liste sind schon erledigt“ | Erledigte Alben laufen in dieser Sitzung nicht noch einmal. Laden Sie den Ordner neu oder arbeiten Sie einzelne Schritte von Hand ab. |
 | Die Übersicht ist leer | Sie zeigt den letzten automatischen Lauf dieser Sitzung. Nach einem Neustart gibt es noch keinen. |
 
