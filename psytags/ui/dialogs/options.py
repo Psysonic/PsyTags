@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import sys
 
 from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QPainter, QPen, QShortcut
@@ -18,6 +19,11 @@ from ..controls import SWITCH_SIZE, NumberFormatEditor, Segmented, Switch, add_r
 from ..persist import remember
 from ...websources import discogs, lastfm
 from .tagsources import run_async
+
+
+def gpu_choice() -> bool:
+    """Only the Windows build carries DirectML, so only there the graphics card is a choice."""
+    return sys.platform == "win32"
 
 
 def _buttons(dlg) -> QDialogButtonBox:
@@ -587,6 +593,10 @@ class OptionsDialog(QDialog):
                                           o.mood_level, "normal")
         self._row(area, tr("Menge der Moods"), self.mood_level)
         self._hint(area, tr("Gilt für neue Analysen. Vorhandene Moods ändern sich erst, wenn die Songs neu analysiert werden."))
+        self.mood_gpu = None
+        if gpu_choice():
+            self.mood_gpu = self._switch(area, tr("Grafikkarte nutzen"), o.mood_gpu)
+            self._hint(area, tr("Schneller. Ohne passende Grafikkarte rechnet der Prozessor."))
 
         area, _ = self._card(column, "musicbrainz", tr("Tags"), tr("Aus Datenbanken"), "2")
         order = QHBoxLayout()
@@ -804,6 +814,8 @@ class OptionsDialog(QDialog):
         o.drop_comments = self.drop_comments.isChecked()
         o.year_only = self.date_choice.currentData() == "year"
         o.mood_level = self.mood_level.currentData()
+        if self.mood_gpu is not None:
+            o.mood_gpu = self.mood_gpu.isChecked()
         o.auto_moods = self.auto_moods.isChecked()
         o.auto_numbers = self.auto_numbers.isChecked()
         o.auto_cover = self.auto_cover.isChecked()

@@ -280,6 +280,8 @@
   "Not recognized with certainty: {1}": "No reconocido con seguridad: {1}",
   "Note": "Nota",
   "Number of moods": "Número de moods",
+  "Use graphics card": "Usar la tarjeta gráfica",
+  "Faster. Without a suitable card, the processor does the work.": "Más rápido. Sin una tarjeta adecuada, calcula el procesador.",
   "Numbers": "Números",
   "Numeric": "Numérico",
   "Open": "Abrir",

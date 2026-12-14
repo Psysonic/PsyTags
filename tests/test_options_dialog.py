@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QApplication, QStyleOptionViewItem, QTabWidget
 from psytags import config
 from psytags.config import Options
 from psytags.ui.controls import Segmented, Switch
+from psytags.ui.dialogs import options as options_module
 from psytags.ui.dialogs.options import OptionsDialog
 from psytags.websources import discogs, http, lastfm
 
@@ -322,3 +323,34 @@ class AcoustIDCardTests(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MoodGpuTests(Base):
+    """The graphics card for the mood analysis is a choice on Windows only."""
+
+    def _dialog(self, windows=True):
+        with mock.patch.object(options_module, "gpu_choice", lambda: windows):
+            d = OptionsDialog(Options())
+        self.addCleanup(d.deleteLater)
+        return d
+
+    def test_the_graphics_card_is_used_by_default(self):
+        self.assertTrue(Options().mood_gpu)
+        self.assertTrue(self._dialog().mood_gpu.isChecked())
+
+    def test_switched_off_it_stays_off(self):
+        d = self._dialog()
+        d.mood_gpu.setChecked(False)
+        d.accept()
+        d.opts.save()
+        self.assertFalse(Options.load().mood_gpu)
+
+    def test_no_switch_outside_windows(self):
+        opts = Options()
+        opts.mood_gpu = False
+        with mock.patch.object(options_module, "gpu_choice", lambda: False):
+            d = OptionsDialog(opts)
+        self.addCleanup(d.deleteLater)
+        self.assertIsNone(d.mood_gpu)
+        d.accept()
+        self.assertFalse(d.opts.mood_gpu)

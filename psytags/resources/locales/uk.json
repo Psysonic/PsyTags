@@ -284,6 +284,8 @@
   "Not recognized with certainty: {1}": "Не розпізнано напевно: {1}",
   "Note": "Примітка",
   "Number of moods": "Кількість настроїв",
+  "Use graphics card": "Використовувати відеокарту",
+  "Faster. Without a suitable card, the processor does the work.": "Швидше. Без відповідної відеокарти обчислює процесор.",
   "Numbers": "Номери",
   "Numeric": "Числовий",
   "Open": "Відкрити",

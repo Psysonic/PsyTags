@@ -4,6 +4,10 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Added
+
+- On Windows, the mood analysis can use the graphics card ("Use graphics card" in Options › Automatic › Moods, on by default). It is about three times faster; without a suitable card, or if the card fails during a run, the processor takes over and the run goes on.
+
 ### Changed
 
 - The automatic no longer fingerprints albums it cannot find by their tags. With a song missing on the disk, the fingerprint often found every song but no album, and the run spent minutes on one album. After a run, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound; the right-click "Recognize by fingerprint" stays. The AcoustID switch in the options is gone, as the fingerprint only runs when asked for.

@@ -1,6 +1,8 @@
 import hashlib
 import os
 import tempfile
+import threading
+import time
 import unittest
 from unittest import mock
 
@@ -171,3 +173,114 @@ class ThreadTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class _Session:
+    """Stands in for an onnxruntime session; counts how many runs overlap."""
+
+    def __init__(self, providers, fail=False, delay=0.0):
+        self.providers, self.fail, self.delay = providers, fail, delay
+        self.busy = self.most = 0
+        self.lock = threading.Lock()
+
+    def get_providers(self):
+        return self.providers
+
+    def run(self, _names, feeds):
+        with self.lock:
+            self.busy += 1
+            self.most = max(self.most, self.busy)
+        try:
+            if self.fail:
+                raise RuntimeError("device removed")
+            if self.delay:
+                time.sleep(self.delay)
+            x = next(iter(feeds.values()))
+            return [np.zeros((len(x), 4), dtype=np.float32)]
+        finally:
+            with self.lock:
+                self.busy -= 1
+
+
+GPU = ["DmlExecutionProvider", "CPUExecutionProvider"]
+CPU = ["CPUExecutionProvider"]
+
+
+class DeviceTests(unittest.TestCase):
+    """The models run on the graphics card when wanted and possible, else on the processor."""
+
+    def setUp(self):
+        self.opened = []
+        self.gpu = _Session(GPU)
+        self.cpu = _Session(CPU)
+        self.gpu_fails_to_start = False
+        self.available = GPU
+        for name, value in (("_ffmpeg", lambda: "ffmpeg"), ("_sessions", self._sessions),
+                            ("_available_providers", lambda: self.available),
+                            ("decode", lambda _p: np.zeros(16000, dtype=np.float32)),
+                            ("melspec", lambda _y: np.zeros((200, ma.BANDS), dtype=np.float32)),
+                            ("patches", lambda _m: np.zeros((3, ma.PATCH, ma.BANDS), dtype=np.float32))):
+            patcher = mock.patch.object(ma, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def _sessions(self, _folder, gpu):
+        self.opened.append(gpu)
+        if gpu and self.gpu_fails_to_start:
+            raise RuntimeError("no device")
+        return (self.gpu, self.gpu) if gpu else (self.cpu, self.cpu)
+
+    def test_providers(self):
+        self.assertEqual(ma.providers(True, GPU), GPU)
+        self.assertEqual(ma.providers(False, GPU), CPU)
+        self.assertEqual(ma.providers(True, CPU), CPU)
+
+    def test_the_graphics_card_is_used_when_wanted(self):
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertTrue(a.on_gpu)
+        self.assertEqual(len(a.song_values("a.mp3")), 4)
+        self.assertEqual(self.opened, [True])
+
+    def test_without_directml_the_cpu_is_used(self):
+        self.available = CPU
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertFalse(a.on_gpu)
+        self.assertEqual(self.opened, [False])
+
+    def test_switched_off_never_asks_for_the_gpu(self):
+        a = ma.Analyzer("models")
+        self.assertFalse(a.on_gpu)
+        self.assertEqual(self.opened, [False])
+
+    def test_a_gpu_that_fails_to_start_falls_back(self):
+        self.gpu_fails_to_start = True
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertFalse(a.on_gpu)
+        self.assertEqual(len(a.song_values("a.mp3")), 4)
+
+    def test_a_session_that_quietly_stays_on_the_cpu_counts_as_cpu(self):
+        self.gpu = _Session(CPU)
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertFalse(a.on_gpu)
+        self.assertEqual(self.opened, [True, False])
+
+    def test_failing_gpu_run_switches_to_cpu_and_retries(self):
+        self.gpu.fail = True
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertEqual(len(a.song_values("a.mp3")), 4)
+        self.assertFalse(a.on_gpu)
+        self.assertEqual(len(a.song_values("b.mp3")), 4)
+        self.assertEqual(self.opened, [True, False])
+
+    def test_a_failing_cpu_run_still_raises(self):
+        self.cpu.fail = True
+        a = ma.Analyzer("models")
+        with self.assertRaises(RuntimeError):
+            a.song_values("a.mp3")
+
+    def test_gpu_runs_never_overlap(self):
+        self.gpu.delay = 0.01
+        a = ma.Analyzer("models", use_gpu=True)
+        r = ma.analyze_files([f"{n}.mp3" for n in range(8)], lambda p: a.song_values(p).tolist(), workers=4)
+        self.assertEqual(len(r.failed), 0)
+        self.assertEqual(self.gpu.most, 1)

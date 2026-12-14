@@ -274,6 +274,8 @@
   "Not recognized with certainty: {1}": "確実に認識できません: {1}",
   "Note": "注記",
   "Number of moods": "ムードの数",
+  "Use graphics card": "グラフィックカードを使用",
+  "Faster. Without a suitable card, the processor does the work.": "高速になります。対応するカードがない場合はプロセッサーで処理します。",
   "Numbers": "番号",
   "Numeric": "数値",
   "Open": "開く",
