@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 
 from . import config, convert
@@ -118,6 +119,29 @@ def kinds(tracks: list) -> dict[int, str]:
         for t in album:
             out[id(t)] = kind
     return out
+
+
+class _Sample:
+    """A made-up file for the preview where no real file is at hand (the options)."""
+    album_link = None
+
+    def __init__(self, path: str, **tags: str):
+        self.path, self.folder = path, os.path.dirname(path)
+        self._tags = tags
+
+    def get(self, name: str) -> list[str]:
+        value = self._tags.get(name)
+        return [value] if value else []
+
+
+def samples() -> list:
+    """Made-up files: the first song of each CD of an album with two, one of an album with one."""
+    music = os.path.join(os.path.expanduser("~"), tr("Musik"))
+    tags = {"ALBUMARTIST": tr("Band"), "ARTIST": tr("Band"), "YEAR": "2024", "TITLE": tr("Titel"), "TRACK": "1"}
+    double = os.path.join(music, tr("Doppelalbum"))
+    return [_Sample(os.path.join(double, "CD1", "01.flac"), ALBUM=tr("Doppelalbum"), DISCNUMBER="1", **tags),
+            _Sample(os.path.join(double, "CD2", "01.flac"), ALBUM=tr("Doppelalbum"), DISCNUMBER="2", **tags),
+            _Sample(os.path.join(music, tr("Album"), "01.flac"), ALBUM=tr("Album"), DISCNUMBER="1", **tags)]
 
 
 def plan(tracks: list, multi: list[str], single: list[str] | None, base: str = "") -> list[tuple]:

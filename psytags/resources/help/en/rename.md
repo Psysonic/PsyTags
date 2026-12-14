@@ -11,6 +11,7 @@ In step 6, **Selection** takes the selected files and **All** the whole list.
 - **New folder** separates the folder name from the file name.
 - **Default** brings back the scheme that comes with the program.
 - **Name albums with one CD differently** gives albums with one CD building blocks of their own, without the disc number, say. The switch **Several CDs** / **One CD** beside it chooses which building blocks you are editing. An album has several CDs when its files have several disc numbers or one such as `1/2`. Without the tick one scheme applies to all albums.
+- The same building blocks and folders can be set under **Options → Automatic → Rename**, with made-up examples in the preview.
 
 **Saved as** shows the whole path of the first file, with the file name highlighted.
 

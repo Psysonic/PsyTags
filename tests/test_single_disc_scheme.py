@@ -73,6 +73,43 @@ class KindTest(_Library):
         self.assertTrue(namescheme.single_enabled())
 
 
+class SampleTest(unittest.TestCase):
+    def test_one_sample_of_each_kind(self):
+        kinds = namescheme.kinds(namescheme.samples())
+        self.assertEqual(sorted(kinds.values()), [namescheme.MULTI, namescheme.MULTI, namescheme.SINGLE])
+
+
+class OptionsTest(_Library):
+    def test_the_options_edit_both_schemes(self):
+        from psytags.config import Options
+        from psytags.ui.dialogs.options import OptionsDialog
+        os.makedirs(os.path.join(self.root, "data"), exist_ok=True)
+        d = OptionsDialog(Options())
+        self.addCleanup(d.deleteLater)
+        editor = d.rename_scheme
+        editor.single_box.setChecked(True)
+        editor.fill(MULTI_SCHEME)
+        editor.kind.select(namescheme.SINGLE)
+        editor.fill(SINGLE_SCHEME)
+        app.processEvents()
+        self.assertIn("01 - ", editor.preview.text())
+        d.accept()
+        self.assertEqual(namescheme.load(namescheme.MULTI), MULTI_SCHEME)
+        self.assertEqual(namescheme.load(namescheme.SINGLE), SINGLE_SCHEME)
+        self.assertTrue(namescheme.single_enabled())
+
+    def test_an_empty_scheme_is_not_saved(self):
+        from psytags.config import Options
+        from psytags.ui.dialogs.options import OptionsDialog
+        os.makedirs(os.path.join(self.root, "data"), exist_ok=True)
+        d = OptionsDialog(Options())
+        self.addCleanup(d.deleteLater)
+        d.rename_scheme.fill([])
+        app.processEvents()
+        d.accept()
+        self.assertEqual(namescheme.load(namescheme.MULTI), namescheme.DEFAULT)
+
+
 class DialogTest(_Library):
     def _dialog(self, tracks):
         from psytags.ui.dialogs.rename import RenameDialog
