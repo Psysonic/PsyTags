@@ -165,8 +165,9 @@ def _download(req: urllib.request.Request, url: str, timeout: float, read):
 
 
 def fetch(url: str, user_agent: str = "1", timeout: float = 30, headers: dict[str, str] | None = None) -> str:
-    if url in _cache:
-        return _decode(_cache[url])
+    known = _cache.get(url)             # one look: another thread may clear the cache
+    if known is not None:
+        return _decode(known)
     sent = {"Accept-Encoding": "gzip",
             "User-Agent": USER_AGENT if user_agent in ("", "1") else
             BROWSER_AGENT if user_agent == "2" else user_agent,

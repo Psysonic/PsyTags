@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import weakref
 from dataclasses import dataclass, field
+from threading import Lock
 
 import mutagen
 from mutagen import id3
@@ -171,6 +172,7 @@ class Cover:
     description: str = ""
 
 
+_covers_lock = Lock()                       # folders are read by several threads
 _known_covers: weakref.WeakValueDictionary = weakref.WeakValueDictionary()
 
 
@@ -178,11 +180,12 @@ def shared(cover: Cover) -> Cover:
     """One object per distinct picture. The files of an album and every step of the undo
     history then hold the same bytes, instead of a new copy from each reload after saving."""
     key = (hash(cover.data), len(cover.data), cover.mime, cover.type, cover.description)
-    known = _known_covers.get(key)
-    if known is not None and known == cover:
-        return known
-    _known_covers[key] = cover
-    return cover
+    with _covers_lock:
+        known = _known_covers.get(key)
+        if known is not None and known == cover:
+            return known
+        _known_covers[key] = cover
+        return cover
 
 
 @dataclass
