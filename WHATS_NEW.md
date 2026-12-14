@@ -4,6 +4,24 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
+PsyTags 1.7.0 analyzes moods on the graphics card and keeps long automatic runs moving.
+
+### Moods on the graphics card
+
+On Windows, the mood analysis now runs on the graphics card and is about three times faster. It works with NVIDIA, AMD and Intel cards. Without a suitable card, or if the card drops out during a run, the processor takes over and the run goes on. The switch is "Use graphics card" under Options → Automatic → Moods.
+
+### Improvements
+
+- The automatic run no longer fingerprints albums it cannot find by their tags, which could hold it up for minutes on one album. Afterwards, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound.
+
+### Fixes
+
+- In "Check the assignment", the title and length columns of the source can be resized, and long titles are no longer cut off.
+- Files in one folder whose album names differ only in case, spaces or a note such as "(Bonus Tracks)" count as one album.
+- The automatic run no longer stops at "several editions with different track lists" when an instrumental or live edition has the same lengths.
+
 ## [1.6.0] - 2026-12-12
 
 PsyTags 1.6.0 recognizes albums by their sound, merges albums split over several folders and lets you set up the tag panel right where you use it.
