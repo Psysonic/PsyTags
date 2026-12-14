@@ -28,13 +28,13 @@ The same rules apply to Discogs, and all track lengths must be known as well. On
 
 ## Recognize by sound (AcoustID)
 
-If an album has no usable tags, such as "Track01.flac" in "New folder", or MusicBrainz finds nothing certain, PsyTags listens to the songs. Each file gets a fingerprint, made on your computer. Only the fingerprint goes to AcoustID, never the audio. AcoustID names the matching recordings at MusicBrainz and the releases they are on. The release with most of your songs is then checked like any other match: every file must find its track, and the lengths must agree.
+If an album has no usable tags, such as "Track01.flac" in "New folder", or the automatic finds nothing certain, PsyTags can listen to the songs. Each file gets a fingerprint, made on your computer. Only the fingerprint goes to AcoustID, never the audio. AcoustID names the matching recordings at MusicBrainz and the releases they are on. The release with most of your songs is then checked like any other match: every file must find its track, and the lengths must agree.
 
 Albums recognized this way get the same tags and MusicBrainz IDs as if they had been found by their tags. The [summary](help:summary) shows **fingerprint** in the result.
 
 If no release fits, as with a mix tape, each recognized song gets its own title, artist and year. The album stays open; you set the album name and numbers yourself.
 
-The automatic asks AcoustID by itself as long as **Options → Accounts and sources → AcoustID** is switched on. The right-click **Recognize by fingerprint** recognizes the selected albums by their sound, whatever their tags say.
+AcoustID runs only when you ask, never by itself in the automatic: a fingerprint takes time, and if a song is missing on the disk the album stays open anyway. After a run, **Recognize open albums by fingerprint** in the [summary](help:summary) recognizes all open albums by their sound. The right-click **Recognize by fingerprint** recognizes the selected albums, whatever their tags say.
 
 AcoustID needs a free account. **Connect to AcoustID** in the options opens the browser; sign in there and confirm. Afterwards the options show **Connected to AcoustID**.
 

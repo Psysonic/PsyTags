@@ -45,25 +45,28 @@ def _match(n):
 
 
 class SoundFallbackTests(unittest.TestCase):
-    def test_an_album_musicbrainz_leaves_open_is_heard_when_acoustid_is_ready(self):
+    def test_the_automatic_run_never_listens(self):
         win, tracks = _window(), _tracks()
         win._tag_fallback.return_value = []
-        win._sound_one.side_effect = None
-        win._sound_one.return_value = "heard"
-        with mock.patch.object(albumauto, "find_with_fallback", return_value=(None, AutoResult(None, "Kein Album-Tag"))), \
-                mock.patch.object(acoustid, "ready", return_value=True):
-            self.assertEqual(MainWindow._auto_one(win, SimpleNamespace(name="MusicBrainz"), tracks), "heard")
-        win._sound_one.assert_called_once_with(tracks, "Kein Album-Tag")
-
-    def test_without_acoustid_the_album_stays_open_as_before(self):
-        win, tracks = _window(), _tracks()
-        win._tag_fallback.return_value = []
-        with mock.patch.object(albumauto, "find_with_fallback", return_value=(None, AutoResult(None, "Kein Album-Tag"))), \
-                mock.patch.object(acoustid, "ready", return_value=False):
+        with mock.patch.object(albumauto, "find_with_fallback", return_value=(None, AutoResult(None, "Kein Album-Tag"))):
             entry = MainWindow._auto_one(win, SimpleNamespace(name="MusicBrainz"), tracks)
         self.assertFalse(entry.ok)
         self.assertEqual(entry.detail, "Kein Album-Tag")
         win._sound_one.assert_not_called()
+
+    def test_tags_automatic_on_one_album_opens_the_results_instead_of_listening(self):
+        win, tracks = _window(), _tracks()
+        for t in tracks:
+            t.set("ALBUM", "Album")
+        win.view.selected_tracks.return_value = tracks
+        win._fill_gaps.return_value = None
+        src = SimpleNamespace(name="MusicBrainz")
+        with mock.patch("psytags.ui.mainwindow.tagorder.sources", return_value=(src, [])), \
+                mock.patch.object(albumauto, "group_albums", return_value=[tracks]), \
+                mock.patch.object(albumauto, "find_with_fallback", return_value=(None, AutoResult(None, "Kein Treffer"))):
+            MainWindow.auto_musicbrainz(win)
+        win._sound_one.assert_not_called()
+        win.run_source.assert_called_once()
 
     def test_a_heard_album_is_tagged_from_musicbrainz_and_marked(self):
         win, tracks = _window(), _tracks()
@@ -170,6 +173,57 @@ class SummaryTests(unittest.TestCase):
         with mock.patch.object(tagsources, "first_source", return_value="MusicBrainz"):
             tagsources.BatchSummaryDialog._show_result(None, item, entry)
         self.assertEqual(item.text(1), "Erledigt · Fingerabdruck")
+
+
+class ManualFingerprintTests(unittest.TestCase):
+    """The fingerprint runs only when asked for: right-click, or the summary after a run."""
+
+    @classmethod
+    def setUpClass(cls):
+        from PySide6.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication([])
+
+    @staticmethod
+    def _entries():
+        return [albumauto.BatchEntry("Done", _tracks(), True, ""),
+                albumauto.BatchEntry("Open", _tracks(), False, "Kein Treffer"),
+                albumauto.BatchEntry("Mix", _tracks(), False, "", by_sound=True)]
+
+    def test_only_open_albums_not_heard_yet_are_offered(self):
+        entries = self._entries()
+        self.assertEqual(albumauto.open_to_hear(entries), [entries[1]])
+
+    def _dialog(self, entries, sound):
+        from psytags.ui.dialogs.tagsources import BatchSummaryDialog
+        with mock.patch("psytags.ui.dialogs.tagsources.first_source", return_value="MusicBrainz"):
+            return BatchSummaryDialog(entries, lambda tracks: tracks, sound=sound)
+
+    def test_the_summary_offers_the_open_albums_to_the_fingerprint(self):
+        d = self._dialog(self._entries(), sound=True)
+        self.assertTrue(d.sound_btn.isVisibleTo(d))
+        self.assertEqual(d.sound_btn.text(), "Offene per Fingerabdruck erkennen (1)")
+        d.sound_btn.click()
+        self.assertEqual((d.action, d.chosen, d.result()), ("sound", None, 1))
+
+    def test_no_button_without_acoustid_or_without_open_albums(self):
+        self.assertFalse(self._dialog(self._entries(), sound=False).sound_btn.isVisibleTo(None))
+        heard = [e for e in self._entries() if e.ok or e.by_sound]
+        self.assertFalse(self._dialog(heard, sound=True).sound_btn.isVisibleTo(None))
+
+    def test_the_button_runs_the_fingerprint_on_the_open_albums(self):
+        win = _window()
+        entries = self._entries()
+        win._last_batch = entries
+        win._sound_problem.return_value = ""
+        fake = mock.MagicMock()
+        fake.return_value.exec.return_value = 1
+        fake.return_value.chosen, fake.return_value.action = None, "sound"
+        with mock.patch("psytags.ui.dialogs.tagsources.BatchSummaryDialog", fake):
+            MainWindow.show_batch_summary(win)
+        self.assertTrue(fake.call_args.kwargs["sound"])
+        groups = win._run_albums.call_args.args[0]
+        self.assertEqual(groups, [entries[1].tracks])
+        self.assertTrue(win._run_albums.call_args.kwargs["keep"])
 
 
 if __name__ == "__main__":

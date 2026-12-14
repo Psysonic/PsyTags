@@ -309,5 +309,36 @@ class DialogTests(Base):
         self.assertNotEqual(view.item(0).checkState(), before)
 
 
+class AcoustIDCardTests(Base):
+    def test_the_acoustid_card_has_no_switch_for_the_automatic(self):
+        from PySide6.QtWidgets import QFrame, QLabel
+        d = OptionsDialog(Options())
+        title = next(w for w in d.findChildren(QLabel) if w.objectName() == "StepTitle" and w.text() == "AcoustID")
+        card = title.parent()
+        while not (isinstance(card, QFrame) and card.objectName() == "OptionsCard"):
+            card = card.parent()
+        self.assertEqual(card.findChildren(Switch), [])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class MoodGpuTests(Base):
+    """The graphics card for the mood analysis, on every system."""
+
+    def _dialog(self, opts=None):
+        d = OptionsDialog(opts or Options())
+        self.addCleanup(d.deleteLater)
+        return d
+
+    def test_the_graphics_card_is_used_by_default(self):
+        self.assertTrue(Options().mood_gpu)
+        self.assertTrue(self._dialog().mood_gpu.isChecked())
+
+    def test_switched_off_it_stays_off(self):
+        d = self._dialog()
+        d.mood_gpu.setChecked(False)
+        d.accept()
+        d.opts.save()
+        self.assertFalse(Options.load().mood_gpu)

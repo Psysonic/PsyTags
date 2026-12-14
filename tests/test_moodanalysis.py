@@ -1,6 +1,8 @@
 import hashlib
 import os
 import tempfile
+import threading
+import time
 import unittest
 from unittest import mock
 
@@ -171,3 +173,147 @@ class ThreadTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class _Session:
+    """Stands in for an onnxruntime session; counts how many runs overlap."""
+
+    def __init__(self, providers, fail=False, delay=0.0):
+        self.providers, self.fail, self.delay = providers, fail, delay
+        self.busy = self.most = 0
+        self.lock = threading.Lock()
+
+    def get_providers(self):
+        return self.providers
+
+    def run(self, _names, feeds):
+        with self.lock:
+            self.busy += 1
+            self.most = max(self.most, self.busy)
+        try:
+            if self.fail:
+                raise RuntimeError("device removed")
+            if self.delay:
+                time.sleep(self.delay)
+            x = next(iter(feeds.values()))
+            return [np.zeros((len(x), 4), dtype=np.float32)]
+        finally:
+            with self.lock:
+                self.busy -= 1
+
+
+DML = ["DmlExecutionProvider", "CPUExecutionProvider"]
+WEBGPU = ["WebGpuExecutionProvider", "CPUExecutionProvider"]
+CPU = ["CPUExecutionProvider"]
+
+
+class BackendTests(unittest.TestCase):
+    """Windows uses DirectML, Linux and macOS the WebGPU plugin."""
+
+    def test_windows_with_directml(self):
+        with mock.patch.object(ma, "_available_providers", lambda: DML):
+            self.assertEqual(ma.gpu_backend("win32"), "dml")
+
+    def test_windows_without_directml(self):
+        with mock.patch.object(ma, "_available_providers", lambda: CPU):
+            self.assertIsNone(ma.gpu_backend("win32"))
+
+    def test_linux_and_macos_with_a_webgpu_device(self):
+        with mock.patch.object(ma, "_webgpu_devices", lambda: ["card"]):
+            self.assertEqual(ma.gpu_backend("linux"), "webgpu")
+            self.assertEqual(ma.gpu_backend("darwin"), "webgpu")
+
+    def test_without_the_plugin_there_is_no_device(self):
+        with mock.patch.dict("sys.modules", {"onnxruntime_ep_webgpu": None}):
+            self.assertEqual(ma._webgpu_devices(), [])
+            self.assertIsNone(ma.gpu_backend("linux"))
+
+
+class DeviceTests(unittest.TestCase):
+    """The models run on the graphics card when wanted and possible, else on the processor."""
+
+    def setUp(self):
+        self.opened = []
+        self.gpu = _Session(DML)
+        self.cpu = _Session(CPU)
+        self.gpu_fails_to_start = False
+        self.backend = "dml"
+        for name, value in (("_ffmpeg", lambda: "ffmpeg"), ("_sessions", self._sessions),
+                            ("gpu_backend", lambda: self.backend),
+                            ("decode", lambda _p: np.zeros(16000, dtype=np.float32)),
+                            ("melspec", lambda _y: np.zeros((200, ma.BANDS), dtype=np.float32)),
+                            ("patches", lambda _m: np.zeros((3, ma.PATCH, ma.BANDS), dtype=np.float32))):
+            patcher = mock.patch.object(ma, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def _sessions(self, _folder, backend):
+        self.opened.append(backend)
+        if backend and self.gpu_fails_to_start:
+            raise RuntimeError("no device")
+        return (self.gpu, self.gpu) if backend else (self.cpu, self.cpu)
+
+    def test_the_graphics_card_is_used_when_wanted(self):
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertTrue(a.on_gpu)
+        self.assertEqual(len(a.song_values("a.mp3")), 4)
+        self.assertEqual(self.opened, [None, "dml"])
+
+    def test_without_a_graphics_backend_the_cpu_is_used(self):
+        self.backend = None
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertFalse(a.on_gpu)
+        self.assertEqual(self.opened, [None])
+
+    def test_switched_off_never_asks_for_the_gpu(self):
+        a = ma.Analyzer("models")
+        self.assertFalse(a.on_gpu)
+        self.assertEqual(self.opened, [None])
+
+    def test_a_gpu_that_fails_to_start_falls_back(self):
+        self.gpu_fails_to_start = True
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertFalse(a.on_gpu)
+        self.assertEqual(len(a.song_values("a.mp3")), 4)
+
+    def test_a_session_that_quietly_stays_on_the_cpu_counts_as_cpu(self):
+        self.gpu = _Session(CPU)
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertFalse(a.on_gpu)
+
+    def test_failing_gpu_run_switches_to_cpu_and_retries(self):
+        self.gpu.fail = True
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertEqual(len(a.song_values("a.mp3")), 4)
+        self.assertFalse(a.on_gpu)
+        self.assertEqual(len(a.song_values("b.mp3")), 4)
+        self.assertEqual(self.opened, [None, "dml"])
+
+    def test_a_failing_cpu_run_still_raises(self):
+        self.cpu.fail = True
+        a = ma.Analyzer("models")
+        with self.assertRaises(RuntimeError):
+            a.song_values("a.mp3")
+
+    def test_gpu_runs_never_overlap(self):
+        self.gpu.delay = 0.01
+        a = ma.Analyzer("models", use_gpu=True)
+        r = ma.analyze_files([f"{n}.mp3" for n in range(8)], lambda p: a.song_values(p).tolist(), workers=4)
+        self.assertEqual(len(r.failed), 0)
+        self.assertEqual(self.gpu.most, 1)
+
+    def test_directml_is_taken_without_a_comparison(self):
+        self.gpu.delay = 0.02
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertTrue(a.on_gpu)
+
+    def test_webgpu_slower_than_the_processor_is_not_used(self):
+        # a software Vulkan driver without a real graphics card
+        self.backend, self.gpu = "webgpu", _Session(WEBGPU, delay=0.02)
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertFalse(a.on_gpu)
+
+    def test_webgpu_faster_than_the_processor_is_used(self):
+        self.backend, self.gpu, self.cpu = "webgpu", _Session(WEBGPU), _Session(CPU, delay=0.02)
+        a = ma.Analyzer("models", use_gpu=True)
+        self.assertTrue(a.on_gpu)

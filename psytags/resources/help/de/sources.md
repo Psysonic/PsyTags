@@ -28,13 +28,13 @@ Bei Discogs gelten dieselben Regeln, zusätzlich müssen alle Tracklängen bekan
 
 ## Am Klang erkennen (AcoustID)
 
-Hat ein Album keine brauchbaren Tags, etwa „Track01.flac“ in „Neuer Ordner“, oder findet MusicBrainz nichts Sicheres, hört PsyTags sich die Titel an. Aus jeder Datei entsteht auf Ihrem Rechner ein Fingerabdruck. Nur dieser geht an AcoustID, nie das Audio. AcoustID nennt die passenden Aufnahmen bei MusicBrainz und die Releases, auf denen sie stehen. Das Release mit den meisten Ihrer Titel wird dann wie jeder andere Treffer geprüft: Jede Datei muss ihren Track finden, die Längen müssen stimmen.
+Hat ein Album keine brauchbaren Tags, etwa „Track01.flac“ in „Neuer Ordner“, oder findet die Automatik nichts Sicheres, kann PsyTags sich die Titel anhören. Aus jeder Datei entsteht auf Ihrem Rechner ein Fingerabdruck. Nur dieser geht an AcoustID, nie das Audio. AcoustID nennt die passenden Aufnahmen bei MusicBrainz und die Releases, auf denen sie stehen. Das Release mit den meisten Ihrer Titel wird dann wie jeder andere Treffer geprüft: Jede Datei muss ihren Track finden, die Längen müssen stimmen.
 
 So erkannte Alben tragen danach dieselben Tags und MusicBrainz-IDs, als wären sie über die Tags gefunden worden. In der [Übersicht](help:summary) steht beim Ergebnis **Fingerabdruck**.
 
 Passt kein Release, etwa bei einem Mixtape, bekommt jeder erkannte Titel einzeln Titel, Interpret und Jahr. Das Album bleibt offen; Albumname und Nummern setzen Sie selbst.
 
-Die Automatik fragt AcoustID von selbst, solange **Optionen → Konten und Quellen → AcoustID** eingeschaltet ist. Über den Rechtsklick **Per Fingerabdruck erkennen** erkennen Sie markierte Alben gezielt am Klang, egal was ihre Tags sagen.
+AcoustID läuft nur auf Abruf, nie von selbst in der Automatik: Ein Fingerabdruck dauert, und fehlt auf der Platte ein Titel, bleibt das Album trotzdem offen. Nach einem Lauf erkennt **Offene per Fingerabdruck erkennen** in der [Übersicht](help:summary) alle offenen Alben am Klang. Über den Rechtsklick **Per Fingerabdruck erkennen** erkennen Sie markierte Alben gezielt, egal was ihre Tags sagen.
 
 AcoustID braucht ein kostenloses Konto. **Mit AcoustID verbinden** in den Optionen öffnet den Browser; dort melden Sie sich an und bestätigen. Danach steht dort **Verbunden mit AcoustID**.
 

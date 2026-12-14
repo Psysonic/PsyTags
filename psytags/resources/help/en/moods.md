@@ -20,3 +20,7 @@ Under **Options → Automatic → Moods** choose **Few**, **Normal** or **Many**
 An analysis replaces the MOOD field. No later step overwrites the result, not even the tag sources.
 
 The model is not infallible. It hears moods in the sound and knows nothing about the lyrics. You can change moods at any time in the Tag Panel.
+
+## Graphics card
+
+The analysis uses the graphics card, three to five times faster than the processor. On Linux it needs Vulkan, on macOS version 14 or later. Without a suitable card, the processor does the work; on Linux and macOS PsyTags checks briefly which is faster when it loads the models. To turn it off, use **Use graphics card** under **Options → Automatic → Moods**.

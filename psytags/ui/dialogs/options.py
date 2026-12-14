@@ -587,6 +587,8 @@ class OptionsDialog(QDialog):
                                           o.mood_level, "normal")
         self._row(area, tr("Menge der Moods"), self.mood_level)
         self._hint(area, tr("Gilt für neue Analysen. Vorhandene Moods ändern sich erst, wenn die Songs neu analysiert werden."))
+        self.mood_gpu = self._switch(area, tr("Grafikkarte nutzen"), o.mood_gpu)
+        self._hint(area, tr("Schneller. Ohne passende Grafikkarte rechnet der Prozessor."))
 
         area, _ = self._card(column, "musicbrainz", tr("Tags"), tr("Aus Datenbanken"), "2")
         order = QHBoxLayout()
@@ -677,13 +679,10 @@ class OptionsDialog(QDialog):
         self.discogs_token.textChanged.connect(self._show_tag_order)
         self._show_tag_order()
 
-        from ...websources import acoustid
         from .acoustidlink import AcoustIDLink
-        area, self.acoustid_on = self._card(column, "acoustid", tr("AcoustID"), tr("Erkennen am Klang"),
-                                            switch=acoustid.enabled())
-        self._hint(area, tr("Hat ein Album keine brauchbaren Tags oder findet MusicBrainz nichts Sicheres, erkennt "
-                            "PsyTags die Titel an ihrem Klang. Die Fingerabdrücke entstehen auf diesem Rechner, "
-                            "nur sie gehen an AcoustID."))
+        area, _ = self._card(column, "acoustid", tr("AcoustID"), tr("Erkennen am Klang"))
+        self._hint(area, tr("Nur auf Abruf: per Rechtsklick oder in der Übersicht. Die Fingerabdrücke entstehen "
+                            "auf diesem Rechner, nur sie gehen an AcoustID."))
         self.acoustid_link = AcoustIDLink()
         area.addWidget(self.acoustid_link)
         self.finished.connect(lambda _result: self.acoustid_link.done())
@@ -793,8 +792,6 @@ class OptionsDialog(QDialog):
         s.setValue("lastfm/api_key", key)
         s.setValue("lastfm/enabled", self.lastfm_on.isChecked() and bool(lastfm.key(key)))
         s.setValue("discogs/token", self.discogs_token.text().strip())
-        from ...websources import acoustid
-        acoustid.set_enabled(self.acoustid_on.isChecked())
         s.setValue("tagsources/cover_min_size", self.cover_min.value())
         o = self.opts
         o.language = self.lang.currentData()
@@ -809,6 +806,7 @@ class OptionsDialog(QDialog):
         o.drop_comments = self.drop_comments.isChecked()
         o.year_only = self.date_choice.currentData() == "year"
         o.mood_level = self.mood_level.currentData()
+        o.mood_gpu = self.mood_gpu.isChecked()
         o.auto_moods = self.auto_moods.isChecked()
         o.auto_numbers = self.auto_numbers.isChecked()
         o.auto_cover = self.auto_cover.isChecked()

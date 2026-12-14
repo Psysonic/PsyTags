@@ -20,3 +20,7 @@ Unter **Optionen → Automatik → Moods** wählen Sie **Wenige**, **Normal** od
 Eine Analyse ersetzt das Feld MOOD. Kein späterer Schritt überschreibt das Ergebnis wieder, auch nicht die Tag-Quellen.
 
 Das Modell ist nicht unfehlbar. Es erkennt Stimmungen im Klang und kennt keine Texte. Moods lassen sich jederzeit im Tag-Panel ändern.
+
+## Grafikkarte
+
+Die Analyse nutzt die Grafikkarte und ist damit drei- bis fünfmal so schnell wie mit dem Prozessor. Unter Linux braucht sie dafür Vulkan, unter macOS mindestens Version 14. Ohne passende Grafikkarte rechnet der Prozessor; unter Linux und macOS prüft PsyTags beim Laden der Modelle kurz, was schneller ist. Abschalten lässt sich das unter **Optionen → Automatik → Moods** mit **Grafikkarte nutzen**.

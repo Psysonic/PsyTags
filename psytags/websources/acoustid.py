@@ -32,7 +32,6 @@ _INTERVAL = 0.34                    # AcoustID allows three requests a second
 KEY_ENV = "PSYTAGS_ACOUSTID_KEY"
 KEY_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "acoustid.key")
 USER_KEY = "acoustid/user_key"      # the user's own key, from linking the account
-ENABLED = "acoustid/enabled"        # ask AcoustID when the tag sources find nothing certain
 
 _lock = threading.Lock()
 _last_call = [0.0]
@@ -66,14 +65,6 @@ def set_user_key(key: str) -> None:
     config.settings().setValue(USER_KEY, key)
 
 
-def enabled() -> bool:
-    return config.settings().value(ENABLED, True) not in (False, "false", "0", 0)
-
-
-def set_enabled(on: bool) -> None:
-    config.settings().setValue(ENABLED, bool(on))
-
-
 def fpcalc_path() -> str | None:
     """The fpcalc inside the package first, then one installed on the system."""
     name = "fpcalc.exe" if sys.platform == "win32" else "fpcalc"
@@ -82,11 +73,6 @@ def fpcalc_path() -> str | None:
     if bundled and os.path.isfile(bundled):
         return bundled
     return os.environ.get("PSYTAGS_FPCALC") or shutil.which("fpcalc")
-
-
-def ready() -> bool:
-    """Everything there for the automatic: switched on, an app key and fpcalc."""
-    return enabled() and bool(app_key()) and fpcalc_path() is not None
 
 
 # ------------------------------------------------------------------ fingerprints

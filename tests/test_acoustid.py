@@ -148,11 +148,8 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(acoustid.link_state("Uz0", post=lambda url, fields: answer), "approved")
         self.assertEqual(acoustid.link_state("Uz0", post=lambda url, fields: "{}"), "unknown")
 
-    def test_the_user_key_and_the_switch_are_kept(self):
-        self.assertTrue(acoustid.enabled())
-        acoustid.set_enabled(False)
+    def test_the_user_key_is_kept(self):
         acoustid.set_user_key("Uz0")
-        self.assertFalse(acoustid.enabled())
         self.assertEqual(acoustid.user_key(), "Uz0")
 
 

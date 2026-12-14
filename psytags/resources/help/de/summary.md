@@ -30,6 +30,8 @@ Hat die zweite Quelle ein Album getaggt, weil die erste nichts Sicheres fand, bi
 
 **Cover oder Genres fehlen:** Der Knopf **Nachholen** fragt noch einmal nach. Beim Cover können Sie dabei aus der Trefferliste wählen, wenn kein Treffer sicher ist. Ein Cover, das Sie auf anderem Weg gesetzt haben, erkennt die Übersicht beim nächsten Öffnen.
 
+**Offene Alben am Klang erkennen:** Ist AcoustID verbunden, erkennt **Offene per Fingerabdruck erkennen** alle offenen Alben am Klang ([AcoustID](help:sources)). Die Zahl im Knopf nennt, wie viele es sind; Alben, die schon am Klang versucht wurden, zählen nicht mit.
+
 **Dateien ohne Track:** Hat das Release zu einer Datei keinen Track, etwa bei einem Bonus-Track oder einer doppelten Datei, gilt das Album noch nicht als erledigt: Es steht als **Prüfen** oben, die Dateien hängen darunter und sind schon angehakt. **Alle anhaken** hakt alle Dateien des Albums an oder ab. Nehmen Sie den Haken bei allem heraus, was bleiben soll, und drücken Sie **In den Papierkorb**; danach ist das Album erledigt. Dazu kommen bis zu drei Dateien im Ordner eines erledigten Albums, die keinen Treffer bekamen, etwa ein Bonus-Track mit anderem Album-Tag: Sie gehören zu diesem Album und bleiben nicht unbemerkt neben dem umbenannten Ordner stehen.
 
 ## Warum ein Album offen bleibt

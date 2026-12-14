@@ -376,6 +376,8 @@ class AdjustDialog(QDialog):
         lay.addWidget(_buttons(self, back=True, ok_text=tr("&Speichern")))
         self._fill()
         remember(self, "ts_adjust")
+        for table in (self.source_table, self.table):
+            table.set_modes()
 
     def _fill(self, selected=()):
         warn = QBrush(QColor(theme.WARNING_BACKGROUND))
@@ -418,6 +420,7 @@ class AdjustDialog(QDialog):
         if mismatches:
             hints.append(tr("{1} Längen passen nicht", mismatches))
         self.hint.setText(" · ".join(hints))
+        self.source_table.fit_once()
         self.table.verticalScrollBar().setValue(scrolled)
         rows = [r for r in selected if 0 <= r < len(self.files)]
         for n, r in enumerate(rows):               # the whole block stays marked
@@ -516,7 +519,24 @@ class _TrackTable(QTreeWidget):
         self.setRootIsDecorated(False)
         _as_list(self)
         self.setUniformRowHeights(True)
-        self.header().setSectionResizeMode(stretch, QHeaderView.ResizeMode.Stretch)
+        self._stretch = stretch
+        self._fit = None if stretch == len(headers) - 1 else stretch
+        self.set_modes()
+
+    def set_modes(self) -> None:
+        """Only a last column stretches; a stretched middle column would leave no edge to drag.
+        Called again after a saved header state, which brings back the modes it was saved with."""
+        header = self.header()
+        for column in range(header.count()):
+            mode = QHeaderView.ResizeMode.Stretch if column == self._stretch == header.count() - 1 \
+                else QHeaderView.ResizeMode.Interactive
+            header.setSectionResizeMode(column, mode)
+
+    def fit_once(self) -> None:
+        """The middle column as wide as its longest text, once; after that it is the user's."""
+        if self._fit is not None:
+            self.resizeColumnToContents(self._fit)
+            self._fit = None
         self.invisibleRootItem().setFlags(self.invisibleRootItem().flags()
                                           | Qt.ItemFlag.ItemIsDropEnabled)
 
@@ -629,9 +649,10 @@ _ALL = "all"
 class BatchSummaryDialog(QDialog):
     """Result of "all albums automatically": open albums and files without a track."""
 
-    def __init__(self, entries, trash, parent=None):
+    def __init__(self, entries, trash, parent=None, sound: bool = False):
         super().__init__(parent)
         self.entries = entries
+        self.sound = sound                 # AcoustID can be asked: offer it for the open albums
         self.trash = trash                 # callable(tracks) -> tracks still on disk
         self.chosen = None
         self.action = ""
@@ -674,6 +695,13 @@ class BatchSummaryDialog(QDialog):
         self.trash_btn = bb.addButton(tr("In den Papierkorb"), QDialogButtonBox.ButtonRole.ActionRole)
         self.trash_btn.setAutoDefault(False)
         self.trash_btn.clicked.connect(self._trash_checked)
+        to_hear = len(albumauto.open_to_hear(entries))
+        self.sound_btn = bb.addButton(tr("Offene per Fingerabdruck erkennen ({1})", to_hear),
+                                      QDialogButtonBox.ButtonRole.ActionRole)
+        self.sound_btn.setToolTip(tr("Erkennt die offenen Alben an ihrem Klang über AcoustID."))
+        self.sound_btn.setAutoDefault(False)
+        self.sound_btn.setVisible(sound and to_hear > 0)
+        self.sound_btn.clicked.connect(self._hear_open)
         help_btn = bb.addButton(tr("Hilfe zur Übersicht"), QDialogButtonBox.ButtonRole.HelpRole)
         help_btn.setAutoDefault(False)
         help_btn.clicked.connect(self._open_help)
@@ -769,6 +797,10 @@ class BatchSummaryDialog(QDialog):
         ticked = len(self._checked())
         self.trash_btn.setText(tr("In den Papierkorb ({1})", ticked) if ticked else tr("In den Papierkorb"))
         self.trash_btn.setEnabled(ticked > 0)
+
+    def _hear_open(self) -> None:
+        self.chosen, self.action = None, "sound"
+        self.accept()
 
     def _open_help(self) -> None:
         from .. import help as uihelp

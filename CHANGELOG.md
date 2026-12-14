@@ -4,6 +4,24 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
+### Added
+
+- The mood analysis can use the graphics card ("Use graphics card" in Options › Automatic › Moods, on by default): through DirectML on Windows, through WebGPU on Linux (Vulkan) and macOS 14 or later (Metal). It is about three to five times faster. On Linux and macOS a short comparison when the models load keeps the processor if it is faster, as with a software Vulkan driver; without a suitable card, or if the card fails during a run, the processor takes over and the run goes on.
+
+### Changed
+
+- Version 1.7.0 instead of 1.6.1, because this release adds features.
+- What's New has the highlights of 1.7.0.
+- The automatic no longer fingerprints albums it cannot find by their tags. With a song missing on the disk, the fingerprint often found every song but no album, and the run spent minutes on one album. After a run, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound; the right-click "Recognize by fingerprint" stays. The AcoustID switch in the options is gone, as the fingerprint only runs when asked for.
+
+### Fixed
+
+- In "Check the assignment", the title and length columns of the source can be resized, and long titles fit at first instead of being cut off. Reported by moldavia on Discord.
+- Files of one folder whose album names differ only in upper and lower case, spaces or an edition note ("Band and Album", "Band And Album", "Band and Album (Bonus Tracks)") count as one album in the list and in the automatic run.
+- The automatic run no longer gives up with "several editions with different track lists" when an instrumental or live edition of the album exists with the same lengths; for an album name without such a note, the plain edition wins.
+
 ## [1.6.0] - 2026-12-12
 
 ### Added

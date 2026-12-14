@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -273,18 +274,109 @@ def model_threads(cpus: int | None = None) -> int:
     return max(1, min(3, cpus // song_threads(cpus)))
 
 
-class Analyzer:
-    """Holds the two models; ``moods`` may be called from several threads."""
+DML_PROVIDER = "DmlExecutionProvider"           # Windows build (onnxruntime-directml)
+WEBGPU_PROVIDER = "WebGpuExecutionProvider"     # Linux and macOS builds (onnxruntime-ep-webgpu)
+CPU_PROVIDER = "CPUExecutionProvider"
+GPU_PROVIDERS = (DML_PROVIDER, WEBGPU_PROVIDER)
 
-    def __init__(self, folder: str):
-        _ffmpeg()
+_webgpu_lock = threading.Lock()
+_webgpu_registered = False
+
+
+def _available_providers() -> list[str]:
+    import onnxruntime as ort
+    return ort.get_available_providers()
+
+
+def _webgpu_devices() -> list:
+    """The graphics cards of the WebGPU plugin (Vulkan on Linux, Metal on macOS);
+    none if the plugin is missing or does not load."""
+    global _webgpu_registered
+    try:
         import onnxruntime as ort
-        so = ort.SessionOptions()
+        import onnxruntime_ep_webgpu as webgpu
+        with _webgpu_lock:
+            if not _webgpu_registered:
+                ort.register_execution_provider_library("webgpu", webgpu.get_library_path())
+                _webgpu_registered = True
+        return [d for d in ort.get_ep_devices() if d.ep_name == webgpu.get_ep_name()]
+    except Exception:
+        return []
+
+
+def gpu_backend(platform: str = sys.platform) -> str | None:
+    """"dml" on Windows with DirectML, "webgpu" elsewhere with a WebGPU device, else None."""
+    if platform == "win32":
+        return "dml" if DML_PROVIDER in _available_providers() else None
+    return "webgpu" if _webgpu_devices() else None
+
+
+def _sessions(folder: str, backend: str | None):
+    """Both models as onnxruntime sessions on the given graphics backend, or on the processor."""
+    import onnxruntime as ort
+    so = ort.SessionOptions()
+    so.inter_op_num_threads = 1
+    chosen = [CPU_PROVIDER]
+    if backend == "dml":
+        # DirectML supports neither memory patterns nor parallel execution
+        so.enable_mem_pattern = False
+        so.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+        chosen = [DML_PROVIDER, CPU_PROVIDER]
+    elif backend == "webgpu":
+        so.add_provider_for_devices(_webgpu_devices(), {})
+        chosen = None                   # the devices above decide
+    else:
         so.intra_op_num_threads = model_threads()
-        so.inter_op_num_threads = 1
-        providers = ["CPUExecutionProvider"]
-        self.effnet = ort.InferenceSession(os.path.join(folder, EFFNET), so, providers=providers)
-        self.head = ort.InferenceSession(os.path.join(folder, MOODHEAD), so, providers=providers)
+    return (ort.InferenceSession(os.path.join(folder, EFFNET), so, providers=chosen),
+            ort.InferenceSession(os.path.join(folder, MOODHEAD), so, providers=chosen))
+
+
+def _runs_on_gpu(session) -> bool:
+    return any(p in GPU_PROVIDERS for p in session.get_providers())
+
+
+def _run_model(effnet, head, ps: np.ndarray) -> np.ndarray:
+    emb = [effnet.run(["embeddings"], {"melspectrogram": ps[i:i + BATCH]})[0]
+           for i in range(0, len(ps), BATCH)]
+    return head.run(["activations"], {"embeddings": np.concatenate(emb)})[0].mean(axis=0)
+
+
+def _gpu_is_faster(gpu: tuple, cpu: tuple) -> bool:
+    """One batch on both, each after a first run that prepares it. Without a real graphics
+    driver WebGPU runs on a software Vulkan and is several times slower than the processor."""
+    ps = np.zeros((BATCH, PATCH, BANDS), dtype=np.float32)
+    took = []
+    for effnet, head in (gpu, cpu):
+        _run_model(effnet, head, ps)
+        start = time.perf_counter()
+        _run_model(effnet, head, ps)
+        took.append(time.perf_counter() - start)
+    return took[0] < took[1]
+
+
+class Analyzer:
+    """Holds the two models; ``moods`` may be called from several threads.
+
+    With ``use_gpu`` the models run on the graphics card: through DirectML on Windows, through
+    WebGPU elsewhere, where a short comparison at the start keeps the processor if it is faster.
+    A graphics session takes one run at a time, so only the model step is serialized; decoding
+    and the spectrum still run in parallel. If the graphics card fails in the middle of a run,
+    the processor takes over and the song is analyzed again."""
+
+    def __init__(self, folder: str, use_gpu: bool = False):
+        _ffmpeg()
+        self._lock = threading.Lock()
+        self.on_gpu = False
+        self._cpu = _sessions(folder, None)
+        self.effnet, self.head = self._cpu
+        backend = gpu_backend() if use_gpu else None
+        if backend:
+            try:
+                gpu = _sessions(folder, backend)
+                if _runs_on_gpu(gpu[0]) and (backend == "dml" or _gpu_is_faster(gpu, self._cpu)):
+                    (self.effnet, self.head), self.on_gpu = gpu, True
+            except Exception:
+                pass
 
     def song_values(self, path: str) -> np.ndarray | None:
         """Mean activation per class, or None if the audio is too short."""
@@ -292,9 +384,14 @@ class Analyzer:
         if mel is None:
             return None
         ps = patches(mel)
-        emb = [self.effnet.run(["embeddings"], {"melspectrogram": ps[i:i + BATCH]})[0]
-               for i in range(0, len(ps), BATCH)]
-        return self.head.run(["activations"], {"embeddings": np.concatenate(emb)})[0].mean(axis=0)
+        if self.on_gpu:
+            with self._lock:
+                if self.on_gpu:
+                    try:
+                        return _run_model(self.effnet, self.head, ps)
+                    except Exception:
+                        (self.effnet, self.head), self.on_gpu = self._cpu, False
+        return _run_model(self.effnet, self.head, ps)
 
     def moods(self, path: str, level: str = "normal") -> list[str] | None:
         values = self.song_values(path)
