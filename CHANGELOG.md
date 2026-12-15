@@ -4,6 +4,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-15
+
 ### Added
 
 - The album type in the tag panel is picked from a list instead of typed: one main type and any number of additional ones, spelled as MusicBrainz does, each shown as a block with a cross. That helps most with releases from Discogs, which bring no type. Several types are stored with commas ("Album, Compilation"), as Navidrome reads them; a type that MusicBrainz does not know is marked and kept.
