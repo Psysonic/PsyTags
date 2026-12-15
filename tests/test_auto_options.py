@@ -10,6 +10,7 @@ from psytags.config import Options
 from psytags.ui import mainwindow
 from psytags.ui.mainwindow import MainWindow
 from psytags.websources import albumauto
+from psytags.websources.base import Album
 
 
 def _window(**options):
@@ -24,6 +25,13 @@ def _window(**options):
 
 def _track(covers=()):
     return SimpleNamespace(data=SimpleNamespace(covers=list(covers)), get=lambda name: [])
+
+
+def _tagged(name, track, disc):
+    fields = {"TRACK": [track], "DISCNUMBER": [disc]}
+    return SimpleNamespace(path=name, filename=name, folder="", fields=fields, data=SimpleNamespace(covers=[], fields=fields),
+                           get=lambda key: fields.get(key, []),
+                           set=lambda key, value: fields.__setitem__(key, [value] if value else []))
 
 
 def _import(win, tracks, interactive=False, complete=True, cover=None):
@@ -41,6 +49,36 @@ class NumberTests(unittest.TestCase):
         win = _window(auto_numbers=False)
         _import(win, [_track()])
         win._renumber.assert_not_called()
+
+
+class SingleDiscImportTests(unittest.TestCase):
+    """Files tagged as a set of three discs, then assigned to a release with a single disc."""
+
+    def _import(self, release_discs, **options):
+        from psytags import numbering
+        tracks = [_tagged(f"0{n}.mp3", f"{n}/1", f"0{n}/03") for n in (1, 2, 3)]
+        album = Album(tracks=3)
+        album.fields = {"TITLE": ["A", "B", "C"], "TRACK": ["1/3", "2/3", "3/3"], "DISCNUMBER": release_discs}
+        album.per_track = {"TITLE", "TRACK"} | ({"DISCNUMBER"} if len(release_discs) > 1 else set())
+        match = SimpleNamespace(release=SimpleNamespace(key=album), mapping={0: 0, 1: 1, 2: 2},
+                                files=[SimpleNamespace(key=t) for t in tracks])
+        win = _window(**options)
+        win._write.side_effect = lambda name, ts, fn: len([fn(t) for t in ts])
+        win._renumber.side_effect = lambda ts, counted: MainWindow._renumber(win, ts, counted)
+        with mock.patch.object(numbering.NumberFormat, "load", return_value=numbering.NumberFormat()):
+            MainWindow._finish_source_import(win, "MusicBrainz", albumauto.plan_for(match, set()),
+                                             None, [], False, True, ("", ""))
+        return [(t.get("TRACK")[0], (t.get("DISCNUMBER") or [""])[0]) for t in tracks]
+
+    def test_the_album_becomes_one_disc(self):
+        self.assertEqual(self._import([""]), [("01/03", "01/01"), ("02/03", "01/01"), ("03/03", "01/01")])
+
+    def test_without_numbering_the_old_disc_is_gone_too(self):
+        self.assertEqual([d for _, d in self._import([""], auto_numbers=False)], ["", "", ""])
+
+    def test_a_release_with_several_discs_keeps_them(self):
+        self.assertEqual(self._import(["1/2", "1/2", "2/2"]),
+                         [("01/02", "01/02"), ("02/02", "01/02"), ("01/01", "02/02")])
 
 
 class CoverTests(unittest.TestCase):
