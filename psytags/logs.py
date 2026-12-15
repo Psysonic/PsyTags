@@ -14,6 +14,7 @@ from . import __version__, config
 LOG_NAME = "psytags.log"
 CRASH_NAME = "psytags-crash.log"
 _QUERY = re.compile(r"(https?://[^\s?'\"]+)\?[^\s'\"]+")       # the query can hold an API key
+_CRASH_LIMIT = 1_000_000                    # bytes; a larger crash file starts anew
 _crash_file = None
 
 
@@ -32,7 +33,10 @@ def setup() -> None:
         folder = config.config_dir()
         handler = logging.handlers.RotatingFileHandler(os.path.join(folder, LOG_NAME), maxBytes=1_000_000,
                                                        backupCount=3, encoding="utf-8")
-        _crash_file = open(os.path.join(folder, CRASH_NAME), "a", encoding="utf-8")
+        crash = os.path.join(folder, CRASH_NAME)
+        # Windows also reports errors there that a library handles by itself, so it can grow
+        full = os.path.exists(crash) and os.path.getsize(crash) > _CRASH_LIMIT
+        _crash_file = open(crash, "w" if full else "a", encoding="utf-8")
     except OSError:
         return
     handler.setFormatter(_NoSecrets("%(asctime)s %(levelname)s %(threadName)s %(name)s: %(message)s"))

@@ -1,6 +1,8 @@
 """The log file in the settings folder."""
+import faulthandler
 import logging
 import os
+import sys
 import tempfile
 import threading
 import unittest
@@ -36,13 +38,33 @@ class LogTest(unittest.TestCase):
                     h.close()
                 log.handlers[:] = old_handlers
                 threading.excepthook = old_hook
-                import faulthandler
                 faulthandler.disable()
                 if logs._crash_file is not None:
                     logs._crash_file.close()
         self.assertIn("Unhandled error in a thread", text)
         self.assertIn("RuntimeError", text)
         self.assertNotIn("SECRET", text)
+
+    def test_a_large_crash_file_starts_anew(self):
+        log = logging.getLogger("psytags")
+        old_handlers, hooks = list(log.handlers), (sys.excepthook, threading.excepthook)
+        for size, kept in ((10, 10), (logs._CRASH_LIMIT + 1, 0)):
+            with tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.object(config, "config_dir", return_value=folder):
+                crash = os.path.join(folder, logs.CRASH_NAME)
+                with open(crash, "w") as fh:
+                    fh.write("x" * size)
+                log.handlers.clear()
+                try:
+                    logs.setup()
+                    self.assertEqual(os.path.getsize(crash), kept)
+                finally:
+                    faulthandler.disable()
+                    logs._crash_file.close()
+                    for h in log.handlers:
+                        h.close()
+                    log.handlers[:] = old_handlers
+                    sys.excepthook, threading.excepthook = hooks
 
 
 if __name__ == "__main__":

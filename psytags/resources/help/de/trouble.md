@@ -42,4 +42,4 @@ Warum einzelne Alben offen bleiben, steht unter [Die Übersicht](help:summary).
 
 ## Protokoll
 
-PsyTags schreibt Fehler und Abstürze in den Einstellungsordner: `psytags.log` (wird bei 1 MB weitergeschoben, drei ältere bleiben) und `psytags-crash.log`. Der Ordner ist unter Windows `%LOCALAPPDATA%\psytags`, unter Linux `~/.config/psytags` und unter macOS `~/Library/Preferences/psytags`. Hängen Sie die Dateien an, wenn Sie einen Fehler melden. Adressen stehen darin ohne ihren Teil nach dem `?`, denn dort kann ein Schlüssel stehen.
+PsyTags schreibt Fehler und Abstürze in den Einstellungsordner: `psytags.log` (wird bei 1 MB weitergeschoben, drei ältere bleiben) und `psytags-crash.log`. Der Ordner ist unter Windows `%LOCALAPPDATA%\psytags`, unter Linux `~/.config/psytags` und unter macOS `~/Library/Preferences/psytags`. Hängen Sie die Dateien an, wenn Sie einen Fehler melden. Sie nennen Ordner, Dateien und Alben; sehen Sie sie vorher durch. PsyTags verschickt sie nicht. Einträge in `psytags-crash.log` bedeuten unter Windows nicht immer einen Absturz. Adressen stehen darin ohne ihren Teil nach dem `?`, denn dort kann ein Schlüssel stehen.

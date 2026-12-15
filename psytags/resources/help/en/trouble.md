@@ -42,4 +42,4 @@ Why single albums stay open is explained under [The summary](help:summary).
 
 ## Log
 
-PsyTags writes errors and crashes into its settings folder: `psytags.log` (rotated at 1 MB, three older ones are kept) and `psytags-crash.log`. The folder is `%LOCALAPPDATA%\psytags` on Windows, `~/.config/psytags` on Linux and `~/Library/Preferences/psytags` on macOS. Attach the files when you report a bug. Addresses appear without their part after the `?`, as a key can sit there.
+PsyTags writes errors and crashes into its settings folder: `psytags.log` (rotated at 1 MB, three older ones are kept) and `psytags-crash.log`. The folder is `%LOCALAPPDATA%\psytags` on Windows, `~/.config/psytags` on Linux and `~/Library/Preferences/psytags` on macOS. Attach the files when you report a bug. They name folders, files and albums, so look through them first. PsyTags does not send them anywhere. On Windows, an entry in `psytags-crash.log` does not always mean a crash. Addresses appear without their part after the `?`, as a key can sit there.
