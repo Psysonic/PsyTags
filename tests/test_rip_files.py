@@ -136,6 +136,31 @@ class RenameRunTests(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(os.path.dirname(new))), ["01 Song.flac", "album.cue"])
         self.assertFalse(os.path.exists(old))
 
+    def test_disc_folders_named_1_and_2_go_with_their_album(self):
+        import shutil
+        from PySide6.QtCore import QFile
+        from psytags.track import Track
+        from psytags.ui.mainwindow import MainWindow
+        tracks = []
+        for disc in ("1", "2"):
+            folder = os.path.join(self.root, "Old", disc)
+            os.makedirs(folder)
+            for name in ("01.flac", "cover.jpg"):
+                open(os.path.join(folder, name), "wb").close()
+            t = Track(os.path.join(folder, "01.flac"))
+            for k, v in (("ALBUM", "New"), ("DISCNUMBER", disc), ("TRACK", "1")):
+                t.set(k, v)
+            tracks.append(t)
+        w = MainWindow()
+        w._autosave.stop()
+        self.addCleanup(w.deleteLater)
+        pairs = namescheme.plan(tracks, ["album", namescheme.FOLDER, "disc", "track"], None)
+        gone = lambda p: (shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)) or True  # noqa: E731
+        with mock.patch.object(QFile, "moveToTrash", side_effect=gone):
+            w._rename(pairs, "rename", remove_old_albums=True)
+        self.assertEqual(os.listdir(self.root), ["New"])
+        self.assertEqual(len(os.listdir(os.path.join(self.root, "New"))), 2)
+
     def test_empty_old_folders_go_without_a_recycle_bin(self):
         from PySide6.QtCore import QFile
         from psytags.track import Track

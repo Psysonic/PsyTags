@@ -42,6 +42,8 @@ On the right are the fields of the selected files. If several files are selected
 
 The fields are set up in the panel itself: the button at its top right, **Customize Tag Panel…** in the ≡ menu, or a right click on a field name. There you drag the fields into a new order, show or hide them with the switch, and add more under **Add a field** from a list in plain words, such as **MusicBrainz release** or **Discogs release**. **Done** takes it all. A right click on a field name also hides the field at once. For the IDs of MusicBrainz and Discogs, the button beside the field opens the page in the browser. Own names, widths and formulas, as in Mp3tag, are under **Advanced …**.
 
+The **Album type** is picked from a list: one main type such as Album or EP, and any number of additional ones such as Compilation or Live. Each type is a block in the field; the × removes it. The list has the types of MusicBrainz; in the file they are separated by commas, as in "Album, Compilation". A yellow block is not a MusicBrainz type, most often a typing mistake. On the keyboard, ↓ opens the list, ←/→ move between the blocks, and Del removes one.
+
 At the foot of the panel, the **Activity** box shows what is running, with progress and the last three messages. It can be switched off under **Advanced …**; the messages then appear in the status bar as before.
 
 **All fields** (Alt+T) shows all fields of a file, even rare ones.

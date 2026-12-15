@@ -73,8 +73,13 @@
   "Automatic": "Automático",
   "Bitrate": "Tasa de bits",
   "Brings back the last step that was undone.": "Recupera el último paso deshecho.",
-  "By length": "Por duración",
-  "By title": "Por título",
+  "Match by length": "Asignar por duración",
+  "Match by title": "Asignar por título",
+  "No matching title, left unchanged": "Sin título coincidente, no se modifican",
+  "By length: {1} of {2} files match": "Por duración: coinciden {1} de {2} archivos",
+  "By length: {1} of {2} files match, order unchanged": "Por duración: coinciden {1} de {2} archivos, orden sin cambios",
+  "By title: {1} of {2} files match": "Por título: coinciden {1} de {2} archivos",
+  "By title: {1} of {2} files match, order unchanged": "Por título: coinciden {1} de {2} archivos, orden sin cambios",
   "C&opy": "C&opiar",
   "Calculations for the mood analysis": "Cálculos para el análisis de moods",
   "Cancel": "Cancelar",
@@ -840,5 +845,8 @@
   "The words of the song": "La letra de la canción",
   "Recognize open albums by fingerprint ({1})": "Reconocer álbumes abiertos por huella ({1})",
   "Recognizes the open albums by their sound through AcoustID.": "Reconoce los álbumes abiertos por su sonido mediante AcoustID.",
-  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Solo cuando lo pidas: con clic derecho o en el resumen. Las huellas se crean en este equipo; solo ellas van a AcoustID."
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Solo cuando lo pidas: con clic derecho o en el resumen. Las huellas se crean en este equipo; solo ellas van a AcoustID.",
+  "Main type": "Tipo principal",
+  "Additional types": "Tipos adicionales",
+  "Not a MusicBrainz type": "No es un tipo de MusicBrainz"
 }

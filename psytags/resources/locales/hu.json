@@ -73,8 +73,13 @@
   "Automatic": "Automatikus",
   "Bitrate": "Bitráta",
   "Brings back the last step that was undone.": "Visszahozza az utoljára visszavont lépést.",
-  "By length": "Hossz szerint",
-  "By title": "Cím szerint",
+  "Match by length": "Párosítás hossz szerint",
+  "Match by title": "Párosítás cím szerint",
+  "No matching title, left unchanged": "Nincs egyező cím, változatlan marad",
+  "By length: {1} of {2} files match": "Hossz szerint: {2} fájlból {1} egyezik",
+  "By length: {1} of {2} files match, order unchanged": "Hossz szerint: {2} fájlból {1} egyezik, a sorrend változatlan",
+  "By title: {1} of {2} files match": "Cím szerint: {2} fájlból {1} egyezik",
+  "By title: {1} of {2} files match, order unchanged": "Cím szerint: {2} fájlból {1} egyezik, a sorrend változatlan",
   "C&opy": "&Másolás",
   "Calculations for the mood analysis": "Számítások a hangulatelemzéshez",
   "Cancel": "Mégse",
@@ -819,5 +824,8 @@
   "The words of the song": "A dal szövege",
   "Recognize open albums by fingerprint ({1})": "Nyitott albumok felismerése ujjlenyomattal ({1})",
   "Recognizes the open albums by their sound through AcoustID.": "A nyitott albumokat a hangjuk alapján ismeri fel az AcoustID segítségével.",
-  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Csak kérésre: jobb kattintással vagy az összesítőben. Az ujjlenyomatok ezen a gépen készülnek; csak ezek mennek az AcoustID-hez."
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Csak kérésre: jobb kattintással vagy az összesítőben. Az ujjlenyomatok ezen a gépen készülnek; csak ezek mennek az AcoustID-hez.",
+  "Main type": "Fő típus",
+  "Additional types": "További típusok",
+  "Not a MusicBrainz type": "Nem MusicBrainz-típus"
 }

@@ -9,10 +9,11 @@ from PySide6.QtGui import QDrag, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QApplication, QComboBox, QCompleter, QFrame, QHBoxLayout, QLabel, QMenu, QScrollArea, QSizePolicy,
                                QToolButton, QVBoxLayout, QWidget)
 
-from .. import fieldcatalog, genremood, tags
+from .. import fieldcatalog, genremood, releasetypes, tags
 from ..config import PanelField
 from ..i18n import tr
 from .icons import icon
+from .typefield import TypeField
 
 KEEP = "(je Datei lassen)"
 BLANK = "(leeren)"
@@ -295,7 +296,7 @@ class TagPanel(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.fields: list[PanelField] = []
-        self.combos: dict[str, FieldCombo] = {}
+        self.combos: dict[str, FieldCombo | TypeField] = {}
         self.links: dict[str, tuple] = {}             # field -> (button, follow, combo) of an ID field
         self.editor: QWidget | None = None
         self.last_menu: QMenu | None = None
@@ -379,6 +380,11 @@ class TagPanel(QWidget):
                 combo.lineEdit().returnPressed.connect(
                     lambda c=combo: self.directory_chosen.emit(c.currentText()))
                 self.dir_combo = combo
+            elif f.value.upper() == releasetypes.FIELD:
+                combo = TypeField(lab.text(), keep_text(), blank_text())
+                combo.user_edited.connect(self.changed)
+                combo.returnPressed.connect(self.save_requested, Qt.ConnectionType.QueuedConnection)
+                self.combos[f.value.upper()] = combo
             else:
                 combo = FieldCombo()
                 combo.user_edited.connect(self.changed)
@@ -506,6 +512,10 @@ class TagPanel(QWidget):
                 values = [genremood.join(t.get(name)) for t in self.tracks]
             else:
                 values = ["\\\\".join(t.get(name)) for t in self.tracks]
+            respelled = False
+            if name == releasetypes.FIELD:
+                respelled = any(";" in v for v in values)
+                values = [releasetypes.join(releasetypes.parse(v)) for v in values]
             distinct = []
             for v in values:
                 if v and v not in distinct:
@@ -525,6 +535,8 @@ class TagPanel(QWidget):
                 extra += sorted(GENRES)
             choices += [e for e in extra if e not in choices]
             combo.set_values(current, choices)
+            if isinstance(combo, TypeField):
+                combo.respelled = respelled and current != keep_text()
             combo.setEnabled(n > 0)
             if name in self.links:
                 self.links[name][1](current)
@@ -558,12 +570,15 @@ class TagPanel(QWidget):
     def pending(self, with_preset: bool = False) -> dict[str, str | None]:
         """Changed fields -> new value (None = blank/remove). KEEP values are skipped.
         ``with_preset``: also the comment that starts out blank; only a real save takes it,
-        never an automatic one when the selection changes or the window closes."""
+        never an automatic one when the selection changes or the window closes. The same goes for
+        release types that were separated with ";"."""
         out: dict[str, str | None] = {}
         for name, combo in self.combos.items():
             if not combo.dirty:
                 if with_preset and name == "COMMENT" and self.comment_preset:
                     out[name] = None
+                elif with_preset and isinstance(combo, TypeField) and combo.respelled:
+                    out[name] = combo.currentText()
                 continue
             v = combo.currentText()
             if v == keep_text():
@@ -579,7 +594,8 @@ class TagPanel(QWidget):
     def focus_first(self) -> None:
         for c in self.combos.values():
             c.setFocus()
-            c.lineEdit().selectAll()
+            if isinstance(c, FieldCombo):
+                c.lineEdit().selectAll()
             return
 
     def editing_widget(self):

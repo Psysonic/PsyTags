@@ -377,6 +377,14 @@ class PlanAndAlignTests(unittest.TestCase):
         b = _track("b.mp3", "Two")
         self.assertEqual(albumauto.prealign([b], _album(["One", "Two"])), [None, b])
 
+    def test_a_file_without_a_fitting_title_takes_no_free_track(self):
+        a, b, c = _track("a.mp3", "Two"), _track("b.mp3", "Xyz"), _track("c.mp3", "Qrs")
+        self.assertEqual(albumauto.prealign([b, a, c], _album(["One", "Two", "Three"])), [None, a, None, b, c])
+
+    def test_the_number_of_files_with_a_fitting_title(self):
+        files = [_track("a.mp3", "Two"), _track("b.mp3", "Xyz"), _track("c.mp3", "One")]
+        self.assertEqual(albumauto.title_fits(files, _album(["One", "Two", "Three"])), 2)
+
     def test_align_by_length_follows_the_sound_not_the_name(self):
         # Every name fits a track, but each file holds the next song; the last file holds the first.
         album = _album(["One", "Two", "Three", "Four"])
@@ -387,13 +395,13 @@ class PlanAndAlignTests(unittest.TestCase):
         self.assertEqual(albumauto.prealign(files, album), files)
         self.assertEqual(albumauto.align_by_length(files, album), [files[3], files[0], files[1], files[2]])
 
-    def test_align_by_length_title_breaks_a_tie_and_strays_fill_gaps(self):
+    def test_align_by_length_title_breaks_a_tie_and_strays_stand_aside(self):
         album = _album(["One", "Two", "Three"])
         album.lengths = ["3:26", "3:26", "5:00"]
         a, b, c = _track("a.mp3", "Two"), _track("b.mp3", "One"), _track("c.mp3", "Other")
         for t, secs in zip((a, b, c), (206.0, 206.0, 100.0)):
             t.data.info.length = secs
-        self.assertEqual(albumauto.align_by_length([a, b, c], album), [b, a, c])
+        self.assertEqual(albumauto.align_by_length([a, b, c], album), [b, a, None, c])
 
     @staticmethod
     def _timed(names, secs):
@@ -812,6 +820,14 @@ class LeftoverSelectionTests(unittest.TestCase):
         other = _track(os.path.join("b", "1.mp3"), "Zzz", album="B")
         ns = SimpleNamespace(album=_album(["One"]), files=[a1, extra, other])
         self.assertEqual(AdjustDialog.leftovers(ns), [extra])
+
+    def test_files_are_no_leftovers_while_a_track_has_no_file(self):
+        # What is left over is offered for the recycle bin: a song whose track may be the empty one must not be.
+        from psytags.ui.dialogs.tagsources import AdjustDialog
+        a1 = _track(os.path.join("a", "1.mp3"), "One", album="A")
+        extra = _track(os.path.join("a", "2.mp3"), "Bonus Thing Here", album="A")
+        ns = SimpleNamespace(album=_album(["One", "Two"]), files=[a1, None, extra])
+        self.assertEqual(AdjustDialog.leftovers(ns), [])
 
 
 class StayingProgressTests(unittest.TestCase):

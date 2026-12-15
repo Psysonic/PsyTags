@@ -22,6 +22,8 @@ SAME_BUT_NOTES = 0.99            # identical except for bracketed notes: below a
 CONTAINED = 0.9                  # one title is part of the other, e.g. "Album – Title" and "Title"
 LAST_SONG_MAX_GAP = 3.0          # seconds: a differently spelled last song needs this close a length
 LAST_SONG_MIN_TRACKS = 4
+FOLDER_FITS = 0.75               # share of the files in a folder that must be on a disc to take it for that disc
+_FOLDER_MISS = 10.0              # seconds a file counts at most that is not on the disc, or in another version
 MIN_LENGTH_MARGIN = 2.0          # seconds the length must favour one of two equally named tracks
 
 _YEAR_FIELDS = ("YEAR", "ORIGYEAR")
@@ -140,6 +142,7 @@ class FileInfo:
     length: float
     full: set[str] = field(default_factory=set)     # the titles with their bracketed notes
     label: str = ""                                 # the title as messages show it
+    folder: str = ""
 
 
 def file_info(key: object, title: str, filename: str, artist: str, length: float) -> FileInfo:
@@ -161,6 +164,7 @@ class Release:
     year: str = ""
     digital: bool = False
     tight: bool = False               # another kind of recording: every length must agree closely
+    media: list[str] = field(default_factory=list)      # the disc of each track, empty if unknown
 
 
 @dataclass
@@ -183,8 +187,69 @@ class Decision:
     reason: str = ""
 
 
+def _part(release: Release, indexes: list[int]) -> Release:
+    """The tracks ``indexes`` as a release of their own."""
+    return Release(release.key, [release.titles[t] for t in indexes],
+                   [release.lengths[t] if t < len(release.lengths) else None for t in indexes])
+
+
+def folder_pairs(files: list[FileInfo], release: Release) -> list[tuple[int, int, float]]:
+    """(file index, track index, similarity) of the files whose folder is one disc of the release.
+
+    A set can hold the same songs on several discs in mixes of nearly the same length; one by one
+    the files then scatter over the discs. A folder is taken for a disc when most of its files
+    have their title and their length there, so one song in another version does not break it up;
+    the closest lengths win, and each disc goes to one folder. Files whose title is not on the
+    disc of their folder are left out."""
+    media: dict[str, list[int]] = {}
+    for t, medium in enumerate(release.media):
+        media.setdefault(medium, []).append(t)
+    if len(media) < 2:
+        return []
+    folders: dict[str, list[int]] = {}
+    for f, info in enumerate(files):
+        folders.setdefault(info.folder, []).append(f)
+    found = []
+    for n, inside in enumerate(folders.values()):
+        for m, indexes in enumerate(media.values()):
+            if len(inside) > len(indexes):
+                continue
+            disc = _part(release, indexes)
+            group = [files[f] for f in inside]
+            hits = [p for p in _align(group, disc) if p[2] >= THRESHOLD]
+            gaps = [_gap(group, disc, f, t) for f, t, _s in hits]
+            if None in gaps or sum(g <= LAST_SONG_MAX_GAP for g in gaps) < FOLDER_FITS * len(inside):
+                continue
+            cost = sum(min(g, _FOLDER_MISS) for g in gaps) + _FOLDER_MISS * (len(inside) - len(hits))
+            unlike = sum(1 - s for _f, _t, s in hits)
+            found.append(((cost + _FOLDER_MISS * unlike) / len(inside), n, m,
+                          [(inside[f], indexes[t], s) for f, t, s in hits]))
+    found.sort(key=lambda c: c[:3])
+    out: list[tuple[int, int, float]] = []
+    used_folders: set[int] = set()
+    used_media: set[int] = set()
+    for _cost, n, m, pairs in found:
+        if n not in used_folders and m not in used_media:
+            used_folders.add(n)
+            used_media.add(m)
+            out += pairs
+    return out
+
+
 def align(files: list[FileInfo], release: Release) -> list[tuple[int, int, float]]:
-    """(file index, track index, similarity): best titles first, the closer length breaks ties."""
+    """(file index, track index, similarity): folders that are one disc first, then file by file."""
+    out = folder_pairs(files, release)
+    if not out:
+        return _align(files, release)
+    used_f, used_t = {f for f, _t, _s in out}, {t for _f, t, _s in out}
+    rest_f = [f for f in range(len(files)) if f not in used_f]
+    rest_t = [t for t in range(len(release.titles)) if t not in used_t]
+    rest = _align([files[f] for f in rest_f], _part(release, rest_t))
+    return out + [(rest_f[f], rest_t[t], s) for f, t, s in rest]
+
+
+def _align(files: list[FileInfo], release: Release) -> list[tuple[int, int, float]]:
+    """Best titles first, the closer length breaks ties."""
     tracks = [variants(t) for t in release.titles]
     pairs = []
     for f, info in enumerate(files):
@@ -290,7 +355,8 @@ def _without_last_track(files: list[FileInfo], release: Release) -> Match | None
     n = len(release.titles) - 1
     if len(files) != n or n < LAST_SONG_MIN_TRACKS:
         return None
-    shorter = Release(release.key, release.titles[:n], release.lengths[:n], release.year, release.digital, release.tight)
+    shorter = Release(release.key, release.titles[:n], release.lengths[:n], release.year, release.digital, release.tight,
+                      release.media[:n])
     pairs = align(files, shorter)
     for f, t, s in pairs:
         gap = _gap(files, shorter, f, t)

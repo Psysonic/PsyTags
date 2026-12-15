@@ -20,8 +20,15 @@ If you run a MusicBrainz mirror, PsyTags can ask it instead of musicbrainz.org. 
 
 Albums with one CD can be named differently from albums with several, for instance without the disc number. Tick "Name albums with one CD differently" in the Rename window, or set it under Options → Automatic → Rename.
 
+### Album types from a list
+
+The album type in the tag panel is picked from a list: one main type, such as Album or EP, and any number of additional ones, such as Live or Compilation. That helps most with releases from Discogs, which bring no type.
+
 ### Improvements
 
+- Albums with a folder for each CD keep their songs on the right CD, even when the same songs are on several of them, for instance as a remix and a remaster.
+- Folders named only 1, 2, 3 count as the CDs of one album, as "CD1" and "CD2" already did, also when renaming.
+- "Check the assignment" sets files without a matching title apart, and they stay unchanged. Before, saving could give them the title of another song.
 - When songs already have moods from PsyTags, the automatic run asks whether to keep them or analyze them again. "Existing moods" under Options → Automatic → Moods sets a fixed answer.
 - The automatic run no longer fingerprints albums it cannot find by their tags, which could hold it up for minutes on one album. Afterwards, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound.
 - Folders on slow network drives load faster.

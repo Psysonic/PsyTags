@@ -73,8 +73,13 @@
   "Automatic": "自動",
   "Bitrate": "ビットレート",
   "Brings back the last step that was undone.": "最後に元に戻した操作をやり直します。",
-  "By length": "長さで",
-  "By title": "タイトルで",
+  "Match by length": "長さで割り当て",
+  "Match by title": "タイトルで割り当て",
+  "No matching title, left unchanged": "一致するタイトルなし（変更されません）",
+  "By length: {1} of {2} files match": "長さ：{2} ファイル中 {1} 件が一致",
+  "By length: {1} of {2} files match, order unchanged": "長さ：{2} ファイル中 {1} 件が一致、順序は変更なし",
+  "By title: {1} of {2} files match": "タイトル：{2} ファイル中 {1} 件が一致",
+  "By title: {1} of {2} files match, order unchanged": "タイトル：{2} ファイル中 {1} 件が一致、順序は変更なし",
   "C&opy": "コピー(&O)",
   "Calculations for the mood analysis": "ムード解析のための計算",
   "Cancel": "キャンセル",
@@ -819,5 +824,8 @@
   "The words of the song": "曲の歌詞",
   "Recognize open albums by fingerprint ({1})": "未完了のアルバムをフィンガープリントで認識 ({1})",
   "Recognizes the open albums by their sound through AcoustID.": "未完了のアルバムを AcoustID で音から認識します。",
-  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "必要なときだけ: 右クリックまたは概要から。フィンガープリントはこのコンピューターで作成され、AcoustID に送られるのはそれだけです。"
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "必要なときだけ: 右クリックまたは概要から。フィンガープリントはこのコンピューターで作成され、AcoustID に送られるのはそれだけです。",
+  "Main type": "メインの種類",
+  "Additional types": "追加の種類",
+  "Not a MusicBrainz type": "MusicBrainz の種類ではありません"
 }

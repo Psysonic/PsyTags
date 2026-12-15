@@ -73,8 +73,13 @@
   "Automatic": "自动",
   "Bitrate": "比特率",
   "Brings back the last step that was undone.": "恢复最后撤销的一步。",
-  "By length": "按时长",
-  "By title": "按标题",
+  "Match by length": "按时长匹配",
+  "Match by title": "按标题匹配",
+  "No matching title, left unchanged": "没有匹配的标题，保持不变",
+  "By length: {1} of {2} files match": "按时长：{2} 个文件中有 {1} 个匹配",
+  "By length: {1} of {2} files match, order unchanged": "按时长：{2} 个文件中有 {1} 个匹配，顺序未变",
+  "By title: {1} of {2} files match": "按标题：{2} 个文件中有 {1} 个匹配",
+  "By title: {1} of {2} files match, order unchanged": "按标题：{2} 个文件中有 {1} 个匹配，顺序未变",
   "C&opy": "复制(&O)",
   "Calculations for the mood analysis": "情绪分析的计算",
   "Cancel": "取消",
@@ -819,5 +824,8 @@
   "The words of the song": "曲目的歌词",
   "Recognize open albums by fingerprint ({1})": "通过指纹识别未完成的专辑 ({1})",
   "Recognizes the open albums by their sound through AcoustID.": "通过 AcoustID 按声音识别未完成的专辑。",
-  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "仅在需要时：通过右键或在概览中。指纹在本机生成，只有指纹会发送到 AcoustID。"
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "仅在需要时：通过右键或在概览中。指纹在本机生成，只有指纹会发送到 AcoustID。",
+  "Main type": "主要类型",
+  "Additional types": "附加类型",
+  "Not a MusicBrainz type": "不是 MusicBrainz 类型"
 }

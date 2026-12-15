@@ -6,7 +6,13 @@ EN_MORE: dict[str, str] = {
     # actions
     "&Neu": "&New", "&Duplizieren": "&Duplicate", "&Löschen": "&Delete",
     "Nach &oben": "Move &up", "Nach &unten": "Move &down",
-    "Nach Länge": "By length", "Nach Titel": "By title",
+    "Nach Länge zuordnen": "Match by length",
+    "Nach Titel zuordnen": "Match by title",
+    "Ohne passenden Titel, bleiben unverändert": "No matching title, left unchanged",
+    "Nach Länge: {1} von {2} Dateien passen": "By length: {1} of {2} files match",
+    "Nach Länge: {1} von {2} Dateien passen, Reihenfolge unverändert": "By length: {1} of {2} files match, order unchanged",
+    "Nach Titel: {1} von {2} Dateien passen": "By title: {1} of {2} files match",
+    "Nach Titel: {1} von {2} Dateien passen, Reihenfolge unverändert": "By title: {1} of {2} files match, order unchanged",
     "Ordnet die Dateien nach ihrer Spieldauer den Tracks zu": "Matches the files to the tracks by their playing time",
     "Ordnet die Dateien wieder nach ihren Titeln zu": "Matches the files to the tracks by their titles again",
     # action type names (actions.NAMES) and case modes (actions.CASE_MODES)
@@ -800,4 +806,7 @@ EN_MORE: dict[str, str] = {
     'z. B. Am oder 8A': 'e.g. Am or 8A',
     'Programm oder Person, die die Datei erstellt hat': 'Program or person who made the file',
     'Der Text des Stücks': 'The words of the song',
+    'Haupttyp': 'Main type',
+    'Zusätze': 'Additional types',
+    'Kein Typ von MusicBrainz': 'Not a MusicBrainz type',
 }

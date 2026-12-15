@@ -73,8 +73,13 @@
   "Automatic": "Автоматически",
   "Bitrate": "Битрейт",
   "Brings back the last step that was undone.": "Возвращает последний отменённый шаг.",
-  "By length": "По длительности",
-  "By title": "По названию",
+  "Match by length": "Сопоставить по длительности",
+  "Match by title": "Сопоставить по названию",
+  "No matching title, left unchanged": "Без подходящего названия, не изменяются",
+  "By length: {1} of {2} files match": "По длительности: подходит файлов {1} из {2}",
+  "By length: {1} of {2} files match, order unchanged": "По длительности: подходит файлов {1} из {2}, порядок не изменился",
+  "By title: {1} of {2} files match": "По названию: подходит файлов {1} из {2}",
+  "By title: {1} of {2} files match, order unchanged": "По названию: подходит файлов {1} из {2}, порядок не изменился",
   "C&opy": "&Копировать",
   "Calculations for the mood analysis": "Вычисления для анализа настроений",
   "Cancel": "Отмена",
@@ -854,5 +859,8 @@
   "The words of the song": "Текст трека",
   "Recognize open albums by fingerprint ({1})": "Распознать открытые альбомы по отпечатку ({1})",
   "Recognizes the open albums by their sound through AcoustID.": "Распознаёт открытые альбомы по звучанию через AcoustID.",
-  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Только по запросу: правой кнопкой или в сводке. Отпечатки создаются на этом компьютере; в AcoustID уходят только они."
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Только по запросу: правой кнопкой или в сводке. Отпечатки создаются на этом компьютере; в AcoustID уходят только они.",
+  "Main type": "Основной тип",
+  "Additional types": "Дополнительные типы",
+  "Not a MusicBrainz type": "Не тип MusicBrainz"
 }
