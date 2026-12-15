@@ -95,6 +95,12 @@ MOOD_NAMES: dict[str, str] = {
 }
 
 
+def is_own(values: Sequence[str]) -> bool:
+    """True if a MOOD tag holds moods as the analysis names them, and nothing from another program."""
+    names = [part.strip() for value in values for part in value.replace("/", ";").split(";") if part.strip()]
+    return bool(names) and set(names) <= set(MOOD_NAMES.values())
+
+
 class MoodError(Exception):
     """The analysis cannot run at all (no ffmpeg, models unavailable)."""
 

@@ -272,6 +272,7 @@ EN_MORE: dict[str, str] = {
     "Werte des Albums für {1} Dateien ohne Release übernommen":
         "Album values taken over for {1} files without a release",
     "{1} alte Ordner oder Dateien in den Papierkorb verschoben": "Moved {1} old folders or files to the recycle bin",
+    "Kein Papierkorb auf dem Laufwerk, abgelegt in {1}": "No recycle bin on the drive, kept in {1}",
     "Diese Ordner konnten nicht entfernt werden:\n{1}": "These folders could not be removed:\n{1}",
     "Manuell getaggt": "Tagged manually",
     "Kein Album-Tag": "No album tag", "MusicBrainz automatisch": "MusicBrainz automatically",
@@ -374,6 +375,11 @@ EN_MORE: dict[str, str] = {
     'Cover Art Archive: Cover': 'Cover Art Archive: cover',
     'Last.fm: Genres': 'Last.fm: genres',
     'MusicBrainz ist ausgelastet, Versuch {1} von {2} in {3} s': 'MusicBrainz is busy, try {1} of {2} in {3} s',
+    'MusicBrainz-Server': 'MusicBrainz server',
+    'Für einen eigenen Server. PsyTags fragt ihn ohne Pause zwischen den Anfragen.':
+        'For your own server. PsyTags asks it without a pause between requests.',
+    'Eigener MusicBrainz-Server nicht erreichbar, Adresse in den Optionen prüfen':
+        'Your MusicBrainz server cannot be reached, check its address in the options',
     'Neue Versuche bei ausgelastetem Server': 'Further tries when the server is busy',
     'Pause vor dem ersten neuen Versuch': 'Pause before the first further try',
     'Ist MusicBrainz überlastet (HTTP 503), fragt PsyTags erneut. Die Pause wächst mit jedem Versuch um ihren '
@@ -399,6 +405,20 @@ EN_MORE: dict[str, str] = {
     'Schreibt Track- und Discnummern, sobald jede Datei ihren Track gefunden hat.':
         'Writes track and disc numbers once every file has found its track.',
     'Vorhandene Cover ersetzen': 'Replace existing covers',
+    '{1} von {2} Songs haben schon Moods von PsyTags.':
+        '{1} of {2} songs already have moods from PsyTags.',
+    'Sollen sie neu berechnet werden? Mit „Behalten“ kommen nur die übrigen dran.':
+        'Analyze them again? With “Keep”, only the others are analyzed.',
+    'Neu berechnen':
+        'Analyze again',
+    'Behalten':
+        'Keep',
+    'Jedes Mal fragen':
+        'Ask every time',
+    'Vorhandene Moods':
+        'Existing moods',
+    'Für „Alle Alben automatisch“. Fehlende Moods und solche aus anderen Programmen berechnet PsyTags immer.':
+        'For “All albums automatically”. Missing moods and those from other programs are always analyzed.',
     'Ausgeschaltet behalten Alben, die schon ein Cover haben, ihr Cover. Holen Sie ein Cover von Hand, wird es '
     'immer ersetzt.':
         'Switched off, albums that already have a cover keep it. A cover you fetch by hand always replaces it.',
