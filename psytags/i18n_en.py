@@ -405,6 +405,20 @@ EN_MORE: dict[str, str] = {
     'Schreibt Track- und Discnummern, sobald jede Datei ihren Track gefunden hat.':
         'Writes track and disc numbers once every file has found its track.',
     'Vorhandene Cover ersetzen': 'Replace existing covers',
+    '{1} von {2} Songs haben schon Moods von PsyTags.':
+        '{1} of {2} songs already have moods from PsyTags.',
+    'Sollen sie neu berechnet werden? Mit „Behalten“ kommen nur die übrigen dran.':
+        'Analyze them again? With “Keep”, only the others are analyzed.',
+    'Neu berechnen':
+        'Analyze again',
+    'Behalten':
+        'Keep',
+    'Jedes Mal fragen':
+        'Ask every time',
+    'Vorhandene Moods':
+        'Existing moods',
+    'Für „Alle Alben automatisch“. Fehlende Moods und solche aus anderen Programmen berechnet PsyTags immer.':
+        'For “All albums automatically”. Missing moods and those from other programs are always analyzed.',
     'Ausgeschaltet behalten Alben, die schon ein Cover haben, ihr Cover. Holen Sie ein Cover von Hand, wird es '
     'immer ersetzt.':
         'Switched off, albums that already have a cover keep it. A cover you fetch by hand always replaces it.',

@@ -197,7 +197,8 @@ class ManualCoverTests(unittest.TestCase):
 class MoodTests(unittest.TestCase):
     def _run(self, **options):
         win = _window(**options)
-        win.model.rows = [SimpleNamespace(folder="f", get=lambda name: ["A"])]
+        # a song without moods yet: one with a MOOD tag is skipped by the automatic run
+        win.model.rows = [SimpleNamespace(folder="f", get=lambda name: [] if name == "MOOD" else ["A"])]
         win._auto_done = {}
         win._mood_done = set()
         win.analyze_moods.return_value = True

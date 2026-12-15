@@ -12,6 +12,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- When songs already have moods from PsyTags, the automatic run asks before it starts whether to keep them or analyze them again; before, it always analyzed them again after a restart. "Existing moods" under Options → Automatic → Moods sets a fixed answer. Missing moods and those from other programs are always analyzed.
 - Folders on network drives load faster: when the first files answer slowly, PsyTags reads eight at a time. On a local disk it keeps reading one after the other, which is faster there.
 - Version 1.7.0 instead of 1.6.1, because this release adds features.
 - What's New has the highlights of 1.7.0.

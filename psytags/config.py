@@ -273,6 +273,7 @@ class Options:
     drop_comments: bool = False
     year_only: bool = True            # tag sources write 2026 instead of 2026-10-11
     mood_level: str = "normal"
+    mood_existing: str = "ask"        # moods from the analysis in the automatic run: ask, keep, again
     mood_gpu: bool = True             # DirectML on Windows, WebGPU elsewhere; else the processor
     # steps of "all albums automatically" and how a certain match is written
     auto_moods: bool = True

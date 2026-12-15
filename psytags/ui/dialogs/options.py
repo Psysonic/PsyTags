@@ -587,6 +587,11 @@ class OptionsDialog(QDialog):
                                           o.mood_level, "normal")
         self._row(area, tr("Menge der Moods"), self.mood_level)
         self._hint(area, tr("Gilt für neue Analysen. Vorhandene Moods ändern sich erst, wenn die Songs neu analysiert werden."))
+        self.mood_existing = self._segmented(((tr("Jedes Mal fragen"), "ask"), (tr("Behalten"), "keep"),
+                                              (tr("Neu berechnen"), "again")), o.mood_existing, "ask")
+        self._row(area, tr("Vorhandene Moods"), self.mood_existing)
+        self._hint(area, tr("Für „Alle Alben automatisch“. Fehlende Moods und solche aus anderen Programmen "
+                            "berechnet PsyTags immer."))
         self.mood_gpu = self._switch(area, tr("Grafikkarte nutzen"), o.mood_gpu)
         self._hint(area, tr("Schneller. Ohne passende Grafikkarte rechnet der Prozessor."))
 
@@ -812,6 +817,7 @@ class OptionsDialog(QDialog):
         o.drop_comments = self.drop_comments.isChecked()
         o.year_only = self.date_choice.currentData() == "year"
         o.mood_level = self.mood_level.currentData()
+        o.mood_existing = self.mood_existing.currentData()
         o.mood_gpu = self.mood_gpu.isChecked()
         o.auto_moods = self.auto_moods.isChecked()
         o.auto_numbers = self.auto_numbers.isChecked()
