@@ -54,6 +54,12 @@ When a release has a DVD or Blu-ray beside its CDs, only the tracks of the CDs c
 
 When files are left over after the CD tracks and their titles fit tracks of the DVD, those DVD tracks are matched too; their track and disc numbers are those of the whole release. The window **Check the assignment** then has **Show DVD tracks**: it shows every track of the DVD, so files left over can be placed by hand. The box appears only when there are more files than tracks on the CDs.
 
+## Your own MusicBrainz server
+
+If you run your own MusicBrainz server, for instance with [musicbrainz-docker](https://github.com/metabrainz/musicbrainz-docker), enter its address under **Options → Automatic → Tags → MusicBrainz server**, such as `http://musicbrainz.local:5000`. Left empty, PsyTags uses musicbrainz.org. PsyTags then asks this server instead of musicbrainz.org, also for the releases after a fingerprint.
+
+The limit of one request per second only applies to musicbrainz.org. PsyTags asks your own server without a pause and fetches several editions of an album at once. For searching, the server needs its search index. Covers still come from the Cover Art Archive, fingerprints still from AcoustID.
+
 ## When MusicBrainz is overloaded
 
 When MusicBrainz answers “HTTP 503”, PsyTags asks again. How often and how far apart is set under **Options → Automatic → Tags**: **Further tries when the server is busy** (default 6) and **Pause before the first further try** (default 5 s). The pause grows by its value with every try and never exceeds 60 s. The progress window shows the current try.
