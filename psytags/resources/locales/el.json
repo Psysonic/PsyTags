@@ -246,6 +246,7 @@
   "Check · {1} left over": "Έλεγχος · {1} περισσεύουν",
   "Tick all": "Επιλογή όλων",
   "Move to recycle bin ({1})": "Στον κάδο ({1})",
+  "No recycle bin on the drive, kept in {1}": "Η μονάδα δεν έχει κάδο, φυλάχθηκε στο {1}",
   "Moved {1} old folders or files to the recycle bin": "Μετακινήθηκαν στον κάδο {1} παλιοί φάκελοι ή αρχεία",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "ID άλμπουμ MusicBrainz",

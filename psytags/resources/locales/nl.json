@@ -246,6 +246,7 @@
   "Check · {1} left over": "Controleren · {1} over",
   "Tick all": "Alles aanvinken",
   "Move to recycle bin ({1})": "Naar de prullenbak ({1})",
+  "No recycle bin on the drive, kept in {1}": "Geen prullenbak op het station, bewaard in {1}",
   "Moved {1} old folders or files to the recycle bin": "{1} oude mappen of bestanden naar de prullenbak verplaatst",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "MusicBrainz-album-ID",

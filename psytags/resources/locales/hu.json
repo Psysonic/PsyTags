@@ -240,6 +240,7 @@
   "Check · {1} left over": "Ellenőrizendő · {1} maradt",
   "Tick all": "Összes bejelölése",
   "Move to recycle bin ({1})": "Lomtárba ({1})",
+  "No recycle bin on the drive, kept in {1}": "A meghajtón nincs lomtár, ide került: {1}",
   "Moved {1} old folders or files to the recycle bin": "{1} régi mappa vagy fájl a lomtárba került",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "MusicBrainz-albumazonosító",

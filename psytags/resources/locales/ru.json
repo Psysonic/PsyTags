@@ -250,6 +250,7 @@
   "Check · {1} left over": "Проверить · лишних {1}",
   "Tick all": "Отметить все",
   "Move to recycle bin ({1})": "В корзину ({1})",
+  "No recycle bin on the drive, kept in {1}": "На диске нет корзины, сохранено в {1}",
   "Moved {1} old folders or files to the recycle bin": "В корзину перемещено старых папок или файлов: {1}",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "ID альбома MusicBrainz",

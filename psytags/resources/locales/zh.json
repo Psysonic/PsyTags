@@ -240,6 +240,7 @@
   "Check · {1} left over": "待检查 · 多出 {1}",
   "Tick all": "全部勾选",
   "Move to recycle bin ({1})": "移到回收站（{1}）",
+  "No recycle bin on the drive, kept in {1}": "该驱动器没有回收站，已存放到 {1}",
   "Moved {1} old folders or files to the recycle bin": "已将 {1} 个旧文件夹或文件移到回收站",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "MusicBrainz 专辑 ID",

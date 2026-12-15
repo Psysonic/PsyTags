@@ -240,6 +240,7 @@
   "Check · {1} left over": "要確認 · 残り {1}",
   "Tick all": "すべてチェック",
   "Move to recycle bin ({1})": "ごみ箱に移動 ({1})",
+  "No recycle bin on the drive, kept in {1}": "ドライブにごみ箱がないため {1} に保管しました",
   "Moved {1} old folders or files to the recycle bin": "古いフォルダーまたはファイル {1} 個をごみ箱に移動しました",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "MusicBrainz アルバム ID",

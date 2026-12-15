@@ -246,6 +246,7 @@
   "Check · {1} left over": "Проверка · {1} остават",
   "Tick all": "Отметни всички",
   "Move to recycle bin ({1})": "В кошчето ({1})",
+  "No recycle bin on the drive, kept in {1}": "Устройството няма кошче, запазено в {1}",
   "Moved {1} old folders or files to the recycle bin": "Преместени в кошчето стари папки или файлове: {1}",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "ID на албум в MusicBrainz",

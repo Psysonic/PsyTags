@@ -248,6 +248,7 @@
   "Check · {1} left over": "De verificat · {1} în plus",
   "Tick all": "Bifează tot",
   "Move to recycle bin ({1})": "Mută în coșul de gunoi ({1})",
+  "No recycle bin on the drive, kept in {1}": "Unitatea nu are coș de gunoi, păstrat în {1}",
   "Moved {1} old folders or files to the recycle bin": "{1} dosare sau fișiere vechi mutate în coșul de gunoi",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "ID de album MusicBrainz",

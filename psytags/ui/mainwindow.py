@@ -1026,7 +1026,7 @@ class MainWindow(QMainWindow):
         if len(leftovers) > len(failed):
             text = tr("{1} alte Ordner oder Dateien in den Papierkorb verschoben", len(leftovers) - len(failed))
             if len(trash.used_fallback) > fallbacks:
-                text += " · " + tr("Ohne Papierkorb auf dem Laufwerk: {1}", trash.used_fallback[-1])
+                text += " · " + tr("Kein Papierkorb auf dem Laufwerk, abgelegt in {1}", trash.used_fallback[-1])
             self.message(text, 12000)
         if failed:
             QMessageBox.warning(self, tr("Fehler"), tr("Diese Ordner konnten nicht entfernt werden:\n{1}", "\n".join(failed)))

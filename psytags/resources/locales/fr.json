@@ -246,6 +246,7 @@
   "Check · {1} left over": "À vérifier · {1} en trop",
   "Tick all": "Tout cocher",
   "Move to recycle bin ({1})": "Mettre à la corbeille ({1})",
+  "No recycle bin on the drive, kept in {1}": "Pas de corbeille sur le lecteur, conservé dans {1}",
   "Moved {1} old folders or files to the recycle bin": "{1} anciens dossiers ou fichiers mis à la corbeille",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "ID d'album MusicBrainz",
