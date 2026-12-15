@@ -17,6 +17,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- Starting PsyTags no longer spends time looking for a stand-in for the font "JetBrains Mono" where it is not installed ("Populating font family aliases took … ms" in the terminal). Path fields use the first installed monospace font instead.
 - Dialogs and the other windows of PsyTags always open fully on a screen. A dialog could open partly off the screen, with its buttons below the edge: its remembered place only needed its title bar to be visible, and a dialog that grew after opening was not checked at all. A dialog larger than the screen now shrinks to fit, down to its smallest size.
 - On network shares, a file can refuse to open for a moment, as macOS over NFS does with "RPC struct is bad". Reading or writing its tags then failed at once. PsyTags now tries such a file twice more after a short pause. An error in the middle of writing is not repeated.
 - Cleaning up old folders after renaming did nothing on network drives without a recycle bin, such as NFS shares on macOS: the leftovers could not go to the recycle bin, and a folder holding only ".DS_Store" never counted as empty. On such drives the leftovers now go to the folder "_psytags_trash" at the top of the drive, and files the system writes by itself (".DS_Store", "._*", "Thumbs.db") are deleted. This also applies to "Clean up library…" and to files moved to the recycle bin from the summary.
