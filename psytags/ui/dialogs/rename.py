@@ -166,10 +166,10 @@ class SchemeEditor(QWidget):
     """The building blocks of the naming scheme and what the first of ``tracks`` is saved as."""
     usable = Signal(bool)
 
-    def __init__(self, tracks: list, parent=None):
+    def __init__(self, tracks: list, parent=None, among: list | None = None):
         super().__init__(parent)
         self.tracks = tracks
-        self._kind_of = namescheme.kinds(tracks)
+        self._kind_of = namescheme.kinds(tracks, among)
         # the two schemes: the one shown lives in the chips, the other one here
         self._lists = {namescheme.MULTI: namescheme.load(namescheme.MULTI),
                        namescheme.SINGLE: namescheme.load(namescheme.SINGLE)}
@@ -501,7 +501,8 @@ def _saved_as(path: str) -> str:
 
 
 class RenameDialog(QDialog):
-    def __init__(self, tracks: list, parent=None):
+    """``among``: the whole file list when ``tracks`` is only a part of it."""
+    def __init__(self, tracks: list, parent=None, among: list | None = None):
         super().__init__(parent)
         self.setWindowTitle(tr("Umbenennen"))
         self.setMinimumWidth(660)
@@ -509,7 +510,7 @@ class RenameDialog(QDialog):
         lay.setSpacing(14)
         box, _title, _subtitle = dialog_heading(tr("Umbenennen"), tr("{1} Dateien", len(tracks)))
         lay.addWidget(box)
-        self.scheme = SchemeEditor(tracks)
+        self.scheme = SchemeEditor(tracks, among=among)
         lay.addWidget(self.scheme)
 
         row = QHBoxLayout()

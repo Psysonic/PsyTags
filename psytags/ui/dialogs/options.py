@@ -379,7 +379,7 @@ class OptionsDialog(QDialog):
     PAGES = ("automatic", "sources", "files", "program")
     STEPS = ("moods", "musicbrainz", "numbers", "cover", "genres")
     # where every part lives; callers may open the dialog at any of them
-    SECTION_PAGE = {**{s: "automatic" for s in STEPS}, "tagsources": "sources", "discogs": "sources",
+    SECTION_PAGE = {**{s: "automatic" for s in STEPS}, "rename": "automatic", "tagsources": "sources", "discogs": "sources",
                     "acoustid": "sources", "lastfm": "sources", "plugins": "sources", "files": "files", "program": "program", "updates": "program"}
 
     def __init__(self, opts: Options, parent=None, section: str = ""):

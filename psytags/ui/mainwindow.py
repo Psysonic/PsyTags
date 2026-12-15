@@ -2089,7 +2089,7 @@ class MainWindow(QMainWindow):
         tracks = tracks_of()
         if not tracks:
             return
-        d = RenameDialog(tracks, self)
+        d = RenameDialog(tracks, self, among=list(self.model.rows))
         if not d.exec():
             return
         multi, single = d.schemes()
@@ -2099,7 +2099,7 @@ class MainWindow(QMainWindow):
 
         def run() -> None:
             tracks = tracks_of()
-            self._rename(namescheme.plan(tracks, multi, single, base), tr("Umbenennen"),
+            self._rename(namescheme.plan(tracks, multi, single, base, among=list(self.model.rows)), tr("Umbenennen"),
                          remove_old_albums=cleanup, rip_files=rip_files)
             if cover_file:                        # after the clean-up, which would take old images along
                 self._write_cover_files(tracks)

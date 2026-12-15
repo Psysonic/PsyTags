@@ -61,6 +61,29 @@ class KindTest(_Library):
                  for t, p in namescheme.plan(two + one, MULTI_SCHEME, SINGLE_SCHEME)}
         self.assertEqual(names, {"Two/1.01 - Song 1.mp3", "Two/2.01 - Song 1.mp3", "One/01 - Song 1.mp3"})
 
+    def test_one_cd_picked_from_an_album_with_two_is_no_single_cd(self):
+        two = self._album("Two", "Two", [("1", 1), ("2", 1)])
+        self.assertEqual(namescheme.kinds(two[:1], two), {id(two[0]): namescheme.MULTI})
+        [(track, path)] = namescheme.plan(two[:1], MULTI_SCHEME, SINGLE_SCHEME, among=two)
+        self.assertIs(track, two[0])
+        self.assertEqual(os.path.basename(path), "1.01 - Song 1.mp3")
+
+    def test_the_window_decides_by_the_whole_list(self):
+        from psytags.ui import mainwindow
+        two = self._album("Two", "Two", [("1", 1), ("2", 1)])
+        w = mainwindow.MainWindow()
+        self.addCleanup(w.deleteLater)
+        w.model.rows = two
+        dialog = mock.MagicMock()
+        dialog.return_value.schemes.return_value = (MULTI_SCHEME, SINGLE_SCHEME)
+        dialog.return_value.target.return_value = ""
+        dialog.return_value.cover_file.return_value = False
+        with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog), \
+                mock.patch.object(w, "_rename") as rename:
+            w._rename_with(lambda: two[:1])
+        self.assertEqual([os.path.basename(p) for _t, p in rename.call_args.args[0]], ["1.01 - Song 1.mp3"])
+        self.assertEqual(dialog.call_args.kwargs["among"], two)
+
     def test_without_a_single_scheme_everything_as_before(self):
         one = self._album("One", "One", [("1", 1)])
         self.assertEqual([p for _t, p in namescheme.plan(one, MULTI_SCHEME, None)],
@@ -101,6 +124,14 @@ class OptionsTest(_Library):
         self.assertEqual(namescheme.load(namescheme.SINGLE), SINGLE_SCHEME)
         self.assertTrue(namescheme.single_enabled())
 
+    def test_the_card_can_be_opened_directly(self):
+        from psytags.config import Options
+        from psytags.ui.dialogs.options import OptionsDialog
+        d = OptionsDialog(Options(), section="rename")
+        self.addCleanup(d.deleteLater)
+        self.assertEqual(d.current_page(), "automatic")
+        self.assertEqual(d.current_section(), "rename")
+
     def test_an_empty_scheme_is_not_saved(self):
         from psytags.config import Options
         from psytags.ui.dialogs.options import OptionsDialog
@@ -120,6 +151,13 @@ class DialogTest(_Library):
         self.addCleanup(d.deleteLater)
         app.processEvents()
         return d
+
+    def test_the_preview_knows_the_rest_of_the_album(self):
+        from psytags.ui.dialogs.rename import RenameDialog
+        two = self._album("Two", "Two", [("1", 1), ("2", 1)])
+        d = RenameDialog(two[:1], among=two)
+        self.addCleanup(d.deleteLater)
+        self.assertEqual(d.scheme._kind_of, {id(two[0]): namescheme.MULTI})
 
     def test_off_by_default_with_one_scheme(self):
         d = self._dialog(self._album("One", "One", [("1", 1)]))

@@ -110,14 +110,19 @@ def is_multi_disc(album: list) -> bool:
     return len(discs) > 1
 
 
-def kinds(tracks: list) -> dict[int, str]:
-    """Track id -> MULTI or SINGLE, decided per album (folder and album name, CD folders together)."""
+def kinds(tracks: list, among: list | None = None) -> dict[int, str]:
+    """Track id -> MULTI or SINGLE, decided per album (folder and album name, CD folders together).
+    ``among``: the whole file list, so that one CD picked from an album with two still counts as such."""
     from .websources import albumauto
+    wanted = {id(t) for t in tracks}
+    known = list(among or [])
+    listed = {id(t) for t in known}
     out: dict[int, str] = {}
-    for album in albumauto.group_albums(tracks):
+    for album in albumauto.group_albums(known + [t for t in tracks if id(t) not in listed]):
+        if not any(id(t) in wanted for t in album):
+            continue
         kind = MULTI if is_multi_disc(album) else SINGLE
-        for t in album:
-            out[id(t)] = kind
+        out.update({id(t): kind for t in album if id(t) in wanted})
     return out
 
 
@@ -144,12 +149,13 @@ def samples() -> list:
             _Sample(os.path.join(music, tr("Album"), "01.flac"), ALBUM=tr("Album"), DISCNUMBER="1", **tags)]
 
 
-def plan(tracks: list, multi: list[str], single: list[str] | None, base: str = "") -> list[tuple]:
+def plan(tracks: list, multi: list[str], single: list[str] | None, base: str = "",
+         among: list | None = None) -> list[tuple]:
     """(track, new path) for every file. With ``single``, albums with one CD use it and albums
-    with several use ``multi``; without it ``multi`` is used for all, as before."""
+    with several use ``multi``; without it ``multi`` is used for all, as before. ``among``: see ``kinds``."""
     if single is None:
         return [(t, target_path(t, multi, base)) for t in tracks]
-    kind = kinds(tracks)
+    kind = kinds(tracks, among)
     return [(t, target_path(t, single if kind[id(t)] == SINGLE else multi, base)) for t in tracks]
 
 
