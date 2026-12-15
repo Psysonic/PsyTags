@@ -6,17 +6,19 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Added
 
+- An own MusicBrainz server, such as a mirror run with musicbrainz-docker, can be entered under Options → Automatic → Tags → MusicBrainz server. PsyTags then asks it instead of musicbrainz.org, without the pause of one second between requests that musicbrainz.org needs, and fetches several editions of an album at once. The progress window and the help mention the limit of one request per second only for musicbrainz.org.
 - The mood analysis can use the graphics card ("Use graphics card" in Options › Automatic › Moods, on by default): through DirectML on Windows, through WebGPU on Linux (Vulkan) and on Macs with Apple silicon from macOS 14 (Metal); Intel Macs stay on the processor, because ONNX Runtime no longer supports them. It is about three to five times faster. On Linux and macOS a short comparison when the models load keeps the processor if it is faster, as with a software Vulkan driver; without a suitable card, or if the card fails during a run, the processor takes over and the run goes on.
 
 ### Changed
 
-- The automatic run leaves out songs that already have moods from the analysis: after every start it analyzed them again, with the same result. Moods from other programs are still replaced. "Analyze moods" by hand still analyzes every selected song, after a change of the number of moods, say.
+- When songs already have moods from PsyTags, the automatic run asks before it starts whether to keep them or analyze them again; before, it always analyzed them again after a restart. "Existing moods" under Options → Automatic → Moods sets a fixed answer. Missing moods and those from other programs are always analyzed.
 - Version 1.7.0 instead of 1.6.1, because this release adds features.
 - What's New has the highlights of 1.7.0.
 - The automatic no longer fingerprints albums it cannot find by their tags. With a song missing on the disk, the fingerprint often found every song but no album, and the run spent minutes on one album. After a run, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound; the right-click "Recognize by fingerprint" stays. The AcoustID switch in the options is gone, as the fingerprint only runs when asked for.
 
 ### Fixed
 
+- An error from MusicBrainz, such as "not found", was taken for a busy server when the address held the digits 503, as in some MusicBrainz IDs: PsyTags then waited almost two minutes and asked seven times before giving up. Only a real "server busy" answer is tried again now.
 - Files tagged as a set of several CDs become one CD when they are assigned to a release with a single disc, from MusicBrainz as well as Discogs. Before, the old disc numbers stayed and kept the album split.
 - In "Check the assignment", the title and length columns of the source can be resized, and long titles fit at first instead of being cut off. Reported by moldavia on Discord.
 - Files of one folder whose album names differ only in upper and lower case, spaces or an edition note ("Band and Album", "Band And Album", "Band and Album (Bonus Tracks)") count as one album in the list and in the automatic run.

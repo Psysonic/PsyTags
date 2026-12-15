@@ -273,12 +273,14 @@ class Options:
     drop_comments: bool = False
     year_only: bool = True            # tag sources write 2026 instead of 2026-10-11
     mood_level: str = "normal"
+    mood_existing: str = "ask"        # moods from the analysis in the automatic run: ask, keep, again
     mood_gpu: bool = True             # DirectML on Windows, WebGPU elsewhere; else the processor
     # steps of "all albums automatically" and how a certain match is written
     auto_moods: bool = True
     auto_numbers: bool = True
     auto_cover: bool = True
     prefer_digital: bool = True
+    mb_server: str = ""               # own MusicBrainz server, empty: musicbrainz.org
     mb_retries: int = 6               # further tries when MusicBrainz is busy (HTTP 503)
     mb_wait: int = 5                  # seconds before the first of them; grows with every try
     replace_covers: bool = True

@@ -11,7 +11,7 @@ Dafür braucht es zwei Modelle (20 MB, sie werden beim ersten Mal geladen oder i
 | Moods der Auswahl analysieren | Strg+Shift+M |
 | Moods aller Dateien analysieren | Strg+Alt+M |
 
-Beim automatischen Lauf ist die Analyse der erste Schritt. Er lässt Songs aus, die schon Moods aus der Analyse haben, denn sie ergäbe dasselbe noch einmal. Moods aus anderen Programmen ersetzt er. Um sie neu zu bestimmen, etwa nach einem Wechsel bei **Wie viele Moods**, markieren Sie die Songs und analysieren ihre Moods von Hand.
+Beim automatischen Lauf ist die Analyse der erste Schritt. Haben Songs schon Moods von PsyTags, fragt er vorher, ob er sie behalten oder neu berechnen soll. Fehlende Moods und solche aus anderen Programmen berechnet er immer. Wer nicht gefragt werden möchte, stellt unter **Optionen → Automatik → Moods** bei **Vorhandene Moods** auf **Behalten** oder **Neu berechnen**.
 
 ## Wie viele Moods
 

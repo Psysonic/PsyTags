@@ -66,16 +66,27 @@ def _front_covers(tracks) -> list:
     return [[hash(c.data) for c in t.data.covers if c.type == 3] for t in tracks]
 
 
-def songs_without_moods(albums: list, done) -> list[Track]:
-    """The songs the automatic run analyzes: none of ``done`` (by id) and none with moods from the
-    analysis, which would give the same again. "Analyze moods" by hand still runs on every
-    selected song, after a change of the level, say."""
+def songs_by_moods(albums: list, done) -> tuple[list[Track], list[Track]]:
+    """The songs of ``albums`` the automatic run has not analyzed yet (``done``, by id): those
+    without moods or with moods from another program, and those with moods from the analysis."""
     songs = [t for g in albums for t in g if id(t) not in done]
     try:
         from ..moodanalysis import is_own
     except ImportError:
-        return songs                        # analyze_moods says what is missing
-    return [t for t in songs if not is_own(t.get("MOOD"))]
+        return songs, []                    # analyze_moods says what is missing
+    own = [t for t in songs if is_own(t.get("MOOD"))]
+    kept = {id(t) for t in own}
+    return [t for t in songs if id(t) not in kept], own
+
+
+def musicbrainz_limit_hint() -> str:
+    """The note on the limit of musicbrainz.org for the progress window, when MusicBrainz takes
+    part (asked first, or when the first source finds nothing) and is not an own server."""
+    from ..websources import musicbrainz
+    if tagorder.MUSICBRAINZ not in tagorder.ready() or not musicbrainz.uses_official():
+        return ""
+    return tr("MusicBrainz lässt nur eine Anfrage pro Sekunde zu. Je nach Tageszeit kann der Abruf "
+              "deshalb länger dauern.")
 
 
 def statusbox_setting() -> str:
@@ -226,7 +237,7 @@ class _StayingProgress(QDialog):
         from ..websources import http as wshttp
         now = wshttp.running()
         if now:                                 # between two requests the last one stays
-            self.activity_label.setText(" · ".join(now))
+            self.activity_label.setText(" · ".join(dict.fromkeys(now)))     # several at once, named once
 
     def request_stop(self):
         self.stop.set()
@@ -2086,12 +2097,20 @@ class MainWindow(QMainWindow):
 
     def auto_all_albums(self) -> None:
         """Tag every album in the list that is certain; the others stay untouched and are
-        listed at the end. No dialog interrupts the run."""
+        listed at the end. No dialog interrupts the run; what to do with moods that are there
+        already is asked before it, if the options say so."""
         from ..websources import albumauto
         albums = albumauto.group_albums(list(self.model.rows))
         todo = [g for g in albums if id(g[0]) not in self._auto_done]
         # Moods for every song still without them, also in an album tagged by hand or from the summary.
-        moods = songs_without_moods(albums, self._mood_done) if self.opts.auto_moods else []
+        moods, own = songs_by_moods(albums, self._mood_done) if self.opts.auto_moods else ([], [])
+        if own:
+            again = self._moods_again(own, len(moods) + len(own))
+            if again is None:
+                return
+            if again:
+                chosen = {id(t) for t in moods + own}
+                moods = [t for g in albums for t in g if id(t) in chosen]       # in the order of the list
         if not todo and not moods:
             self.message(tr("Alle Alben dieser Liste sind schon erledigt."), 6000)
             return
@@ -2101,6 +2120,27 @@ class MainWindow(QMainWindow):
         if not todo:
             return
         self._run_albums(todo, tr("Alle Alben automatisch"), started)
+
+    def _moods_again(self, own: list[Track], total: int) -> bool | None:
+        """True: analyze songs with moods from the analysis again, False: keep them, None: do nothing."""
+        if self.opts.mood_existing in ("keep", "again"):
+            return self.opts.mood_existing == "again"
+        again = self._ask_moods_again(len(own), total)
+        if again is False:
+            self._mood_done.update({id(t): t for t in own})         # asked once per session
+        return again
+
+    def _ask_moods_again(self, own: int, total: int) -> bool | None:
+        box = QMessageBox(QMessageBox.Icon.Question, "PsyTags",
+                          tr("{1} von {2} Songs haben schon Moods von PsyTags.", own, total), parent=self)
+        box.setInformativeText(tr("Sollen sie neu berechnet werden? Mit „Behalten“ kommen nur die übrigen dran."))
+        again = box.addButton(tr("Neu berechnen"), QMessageBox.ButtonRole.YesRole)
+        keep = box.addButton(tr("Behalten"), QMessageBox.ButtonRole.NoRole)
+        box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(keep)
+        box.exec()
+        clicked = box.clickedButton()
+        return True if clicked is again else False if clicked is keep else None
 
     def musicbrainz_all(self) -> None:
         """The tag step for every album of the list not done in this session; after a restart
@@ -2146,9 +2186,9 @@ class MainWindow(QMainWindow):
         dlg = _StayingProgress("", len(todo), self)
         dlg.follow_activity()
         dlg.setWindowTitle(title)
-        if tagorder.MUSICBRAINZ in tagorder.ready():      # asked first or when the first finds nothing
-            dlg.set_hint(tr("MusicBrainz lässt nur eine Anfrage pro Sekunde zu. Je nach Tageszeit kann der Abruf "
-                            "deshalb länger dauern."))
+        hint = musicbrainz_limit_hint()
+        if hint:
+            dlg.set_hint(hint)
         entries = []
         try:
             for i, tracks in enumerate(todo):
