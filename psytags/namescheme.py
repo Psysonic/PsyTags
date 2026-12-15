@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 
 from . import config, convert
@@ -13,6 +14,8 @@ DATA = {"albumartist": "Albuminterpret", "year": "Jahr", "album": "Album", "trac
 SEPARATORS = {" - ": "–", "-": "-", "(": "(", ")": ")", "[": "[", "]": "]", " ": "Abstand", "_": "_", ".": "."}
 DEFAULT = ["albumartist", " - ", "(", "year", ")", " - ", "album", FOLDER,
            "track", "-", "disc", " - ", "artist", " - ", "title"]
+SINGLE_DEFAULT = [t for t in DEFAULT if t not in ("disc", "-")]    # for albums with one CD
+MULTI, SINGLE = "multi", "single"
 
 _FIELDS = {"albumartist": ("ALBUMARTIST", "ARTIST"), "year": ("YEAR", "ORIGYEAR"), "album": ("ALBUM",),
            "track": ("TRACK",), "disc": ("DISCNUMBER",), "artist": ("ARTIST", "ALBUMARTIST"), "title": ("TITLE",)}
@@ -93,23 +96,103 @@ def target_path(track, tokens: list[str], base: str = "") -> str:
     return convert.place(track, segments(track, tokens), base)
 
 
+def is_multi_disc(album: list) -> bool:
+    """An album with several CDs: its files have more than one disc number, or one such as
+    "1/2" that names more than one CD."""
+    discs = set()
+    for t in album:
+        number, _slash, total = (t.get("DISCNUMBER") or [""])[0].partition("/")
+        if total.strip().isdecimal() and int(total) > 1:
+            return True
+        number = number.strip().lstrip("0")
+        if number:
+            discs.add(number)
+    return len(discs) > 1
+
+
+def kinds(tracks: list, among: list | None = None) -> dict[int, str]:
+    """Track id -> MULTI or SINGLE, decided per album (folder and album name, CD folders together).
+    ``among``: the whole file list, so that one CD picked from an album with two still counts as such."""
+    from .websources import albumauto
+    wanted = {id(t) for t in tracks}
+    known = list(among or [])
+    listed = {id(t) for t in known}
+    out: dict[int, str] = {}
+    for album in albumauto.group_albums(known + [t for t in tracks if id(t) not in listed]):
+        if not any(id(t) in wanted for t in album):
+            continue
+        kind = MULTI if is_multi_disc(album) else SINGLE
+        out.update({id(t): kind for t in album if id(t) in wanted})
+    return out
+
+
+class _Sample:
+    """A made-up file for the preview where no real file is at hand (the options)."""
+    album_link = None
+
+    def __init__(self, path: str, **tags: str):
+        self.path, self.folder = path, os.path.dirname(path)
+        self._tags = tags
+
+    def get(self, name: str) -> list[str]:
+        value = self._tags.get(name)
+        return [value] if value else []
+
+
+def samples() -> list:
+    """Made-up files: the first song of each CD of an album with two, one of an album with one."""
+    music = os.path.join(os.path.expanduser("~"), tr("Musik"))
+    tags = {"ALBUMARTIST": tr("Band"), "ARTIST": tr("Band"), "YEAR": "2024", "TITLE": tr("Titel"), "TRACK": "1"}
+    double = os.path.join(music, tr("Doppelalbum"))
+    return [_Sample(os.path.join(double, "CD1", "01.flac"), ALBUM=tr("Doppelalbum"), DISCNUMBER="1", **tags),
+            _Sample(os.path.join(double, "CD2", "01.flac"), ALBUM=tr("Doppelalbum"), DISCNUMBER="2", **tags),
+            _Sample(os.path.join(music, tr("Album"), "01.flac"), ALBUM=tr("Album"), DISCNUMBER="1", **tags)]
+
+
+def plan(tracks: list, multi: list[str], single: list[str] | None, base: str = "",
+         among: list | None = None) -> list[tuple]:
+    """(track, new path) for every file. With ``single``, albums with one CD use it and albums
+    with several use ``multi``; without it ``multi`` is used for all, as before. ``among``: see ``kinds``."""
+    if single is None:
+        return [(t, target_path(t, multi, base)) for t in tracks]
+    kind = kinds(tracks, among)
+    return [(t, target_path(t, single if kind[id(t)] == SINGLE else multi, base)) for t in tracks]
+
+
 # ---------------------------------------------------------------------------
 # settings
 
-def load() -> list[str]:
-    raw = config.settings().value("rename/scheme", "")
+def _key(kind: str) -> str:
+    return "rename/scheme_single" if kind == SINGLE else "rename/scheme"
+
+
+def default(kind: str = MULTI) -> list[str]:
+    return list(SINGLE_DEFAULT if kind == SINGLE else DEFAULT)
+
+
+def load(kind: str = MULTI) -> list[str]:
+    raw = config.settings().value(_key(kind), "")
     try:
         tokens = json.loads(raw) if raw else None
     except (TypeError, ValueError):
         tokens = None
     known = set(DATA) | set(SEPARATORS) | {FOLDER}
     if not isinstance(tokens, list) or not tokens or not all(t in known for t in tokens):
-        return list(DEFAULT)
+        return default(kind)
     return tokens
 
 
-def save(tokens: list[str]) -> None:
-    config.settings().setValue("rename/scheme", json.dumps(tokens))
+def save(tokens: list[str], kind: str = MULTI) -> None:
+    config.settings().setValue(_key(kind), json.dumps(tokens))
+
+
+def single_enabled() -> bool:
+    """Albums with one CD get a scheme of their own; off: one scheme for all, as before."""
+    return config.settings().value("rename/single_on", False) in (True, "true")
+
+
+def set_single(on: bool) -> None:
+    config.settings().setValue("rename/single_on", on)
 
 
 def cleanup_enabled() -> bool:

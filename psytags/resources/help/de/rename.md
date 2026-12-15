@@ -10,12 +10,14 @@ Im Schritt 6 nimmt **Auswahl** die markierten Dateien und **Alle** die ganze Lis
 - Ein Klick auf einen Baustein entfernt ihn, Ziehen ändert die Reihenfolge. Mit der Tastatur verschiebt Alt+Pfeiltaste den Baustein, Entf entfernt ihn.
 - **Neuer Ordner** trennt den Ordnernamen vom Dateinamen.
 - **Vorgabe** stellt das mitgelieferte Schema wieder her.
+- **Alben mit einer CD anders benennen** gibt Alben mit einer CD eigene Bausteine, etwa ohne Disc-Nummer. Der Umschalter **Mehrere CDs** / **Eine CD** daneben wählt, welche Bausteine Sie gerade bearbeiten. Mehrere CDs hat ein Album, dessen Dateien mehrere Disc-Nummern haben oder eine Angabe wie `1/2`. Ohne Haken gilt ein Schema für alle Alben.
+- Dieselben Bausteine und Ordner stellen Sie auch unter **Optionen → Automatik → Umbenennen** ein, mit erfundenen Beispielen in der Vorschau.
 
 **So wird gespeichert** zeigt den ganzen Pfad der ersten Datei, der Dateiname ist hervorgehoben.
 
 Fehlt ein Wert, etwa das Jahr, verschwinden auch die Klammern und Trenner darum.
 
-Vorgegeben ist `Albuminterpret - (Jahr) - Album / Track-Disc - Interpret - Titel`.
+Vorgegeben ist `Albuminterpret - (Jahr) - Album / Track-Disc - Interpret - Titel`, für Alben mit einer CD `Albuminterpret - (Jahr) - Album / Track - Interpret - Titel`.
 
 ## Alte Ordner
 

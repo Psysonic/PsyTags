@@ -379,7 +379,7 @@ class OptionsDialog(QDialog):
     PAGES = ("automatic", "sources", "files", "program")
     STEPS = ("moods", "musicbrainz", "numbers", "cover", "genres")
     # where every part lives; callers may open the dialog at any of them
-    SECTION_PAGE = {**{s: "automatic" for s in STEPS}, "tagsources": "sources", "discogs": "sources",
+    SECTION_PAGE = {**{s: "automatic" for s in STEPS}, "rename": "automatic", "tagsources": "sources", "discogs": "sources",
                     "acoustid": "sources", "lastfm": "sources", "plugins": "sources", "files": "files", "program": "program", "updates": "program"}
 
     def __init__(self, opts: Options, parent=None, section: str = ""):
@@ -660,6 +660,18 @@ class OptionsDialog(QDialog):
                                           s.value("lastfm/enabled", "false") in (True, "true") or not stored)
         if not lastfm.builtin_key():
             self._hint(area, tr("Braucht den API-Key von Last.fm unter „Konten und Quellen“."))
+        self._rename_card(column)
+
+    def _rename_card(self, column: QVBoxLayout) -> None:
+        """Step 6: the naming schemes and folders the Rename window starts with."""
+        from ... import namescheme
+        from .rename import SchemeEditor
+        area, _ = self._card(column, "rename", tr("Umbenennen"), tr("Bausteine und Ordner"), "6")
+        self._hint(area, tr("Dieselben Einstellungen wie im Fenster „Umbenennen“; die Beispiele sind erfunden."))
+        self.rename_scheme = SchemeEditor(namescheme.samples())
+        self.rename_usable = True
+        self.rename_scheme.usable.connect(lambda ok: setattr(self, "rename_usable", ok))
+        area.addWidget(self.rename_scheme)
 
     def _cover_list(self, area: QVBoxLayout) -> None:
         from ...websources import coverprovider
@@ -795,6 +807,8 @@ class OptionsDialog(QDialog):
     # ------------------------------------------------------------------ values
     def accept(self):
         from ...websources import coverprovider, tagorder
+        if self.rename_usable:                  # a scheme that names nothing keeps the saved one
+            self.rename_scheme.save()
         coverprovider.save_arrangement(self.cover_list.arrangement())
         tagorder.save_arrangement(self.tag_list.arrangement())
         self.numbers.format().save()
