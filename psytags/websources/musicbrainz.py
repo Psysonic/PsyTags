@@ -101,6 +101,25 @@ def _polite(call: Callable):
             _count_down(attempt, len(waits), waits[attempt - 1])
 
 
+def _unreachable() -> str:
+    return tr("Eigener MusicBrainz-Server nicht erreichbar, Adresse in den Optionen prüfen")
+
+
+def _without_address(e: http.FetchError, base: str) -> http.FetchError:
+    """The same error for messages and logs: the path of an own server can be what keeps it
+    private. The server's page (it may repeat the path) and the text of the cause are left out;
+    of the cause only its kind and the words of the system stay. Raise it ``from None``."""
+    text = (str(e).splitlines() or [""])[0]
+    cause = getattr(e.__cause__, "reason", e.__cause__)
+    if isinstance(cause, OSError):
+        text += f" ({type(cause).__name__}: {cause.strerror})"
+    elif e.__cause__ is not None:
+        text += f" ({type(e.__cause__).__name__})"
+    for part in (base, http._host(base)):
+        text = text.replace(part, tr("MusicBrainz-Server"))
+    return type(e)(text, e.plain if isinstance(e, (http.NotFound, http.ServerError)) else _unreachable())
+
+
 def _get(url: str) -> dict:
     """``url`` is an address on musicbrainz.org; the request goes to the server of the options."""
     base = server()
@@ -112,12 +131,13 @@ def _get(url: str) -> dict:
     except http.FetchError as e:
         if _is_official(base):
             raise
-        plain = e.plain if isinstance(e, (http.NotFound, http.ServerError)) else \
-            tr("Eigener MusicBrainz-Server nicht erreichbar, Adresse in den Optionen prüfen")
-        # the address stays out of messages and logs: its path can be what keeps the server private
-        raise type(e)(str(e).replace(base, tr("MusicBrainz-Server")), plain) from e.__cause__
-    except ValueError as e:
+        raise _without_address(e, base) from None
+    except json.JSONDecodeError as e:
         raise http.FetchError(tr("MusicBrainz hat keine lesbare Antwort geliefert")) from e
+    except ValueError as e:                 # no address at all, such as "http://host:abc"
+        if _is_official(base):
+            raise http.FetchError(tr("MusicBrainz hat keine lesbare Antwort geliefert")) from e
+        raise http.FetchError(_unreachable()) from None
     if not isinstance(data, dict):
         raise http.FetchError(tr("MusicBrainz hat keine lesbare Antwort geliefert"))
     return data

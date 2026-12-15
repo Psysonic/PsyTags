@@ -4,6 +4,7 @@ import os
 import tempfile
 import threading
 import time
+import traceback
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace as NS
@@ -13,14 +14,17 @@ from psytags.websources import albumauto, musicbrainz
 
 
 class _Server:
-    def __init__(self):
+    """Answers with an empty list, or with ``status`` and a page that repeats the path
+    asked for; ``page``: such a page even with status 200."""
+    def __init__(self, status=200, page=False):
         seen = self.seen = []
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
                 seen.append(self.path)
-                body = json.dumps({"releases": [], "count": 0}).encode()
-                self.send_response(200)
+                body = json.dumps({"releases": [], "count": 0}).encode() if status == 200 and not page else \
+                    f"Cannot GET {self.path}".encode()
+                self.send_response(status)
                 self.end_headers()
                 self.wfile.write(body)
 
@@ -112,6 +116,48 @@ class ServerTest(unittest.TestCase):
                 self.assertRaises(http.FetchError) as caught:
             musicbrainz._get(f"{musicbrainz.API}?query=x")
         self.assertIs(caught.exception, error)
+
+    def _trace(self, address):
+        """(error, what the log file would hold of it)"""
+        from psytags.websources import http
+        with self._settings(address), mock.patch.dict(http._cache, clear=True), \
+                mock.patch.object(http, "RETRY_WAITS", ()), \
+                mock.patch.object(musicbrainz, "busy_waits", return_value=[]), \
+                self.assertRaises(http.FetchError) as caught:
+            musicbrainz._get(f"{musicbrainz.API}?query=x")
+        return caught.exception, "".join(traceback.format_exception(caught.exception))
+
+    def test_no_part_of_the_address_reaches_the_log(self):
+        for status in (400, 401, 403, 404, 500, 503):
+            server = _Server(status)
+            try:
+                with self.subTest(status=status):
+                    error, trace = self._trace(f"http://127.0.0.1:{server.port}/private-path")
+                    self.assertNotIn("private-path", trace)
+                    self.assertNotIn("127.0.0.1", trace)
+                    self.assertIn(f"HTTP {status}", str(error))
+            finally:
+                server.close()
+        for address in ("http://127.0.0.1:1/private-path", "http://127.0.0.1:1/private path", "htp://127.0.0.1/private-path",
+                        "http://127.0.0.1:private/ws/2", "http://name:private@127.0.0.1:1", "http://[private"):
+            with self.subTest(address=address):
+                error, trace = self._trace(address)
+                self.assertNotIn("private", trace)
+                self.assertNotIn("127.0.0.1", trace)
+                self.assertIn("Adresse in den Optionen", error.plain)
+
+    def test_an_unreadable_answer_does_not_reach_the_log(self):
+        server = _Server(page=True)
+        try:
+            error, trace = self._trace(f"http://127.0.0.1:{server.port}/private-path")
+        finally:
+            server.close()
+        self.assertNotIn("private-path", trace)
+        self.assertIn("keine lesbare Antwort", error.plain)
+
+    def test_the_log_still_says_why_the_server_was_not_reached(self):
+        _error, trace = self._trace("http://127.0.0.1:1/private-path")
+        self.assertIn("ConnectionRefusedError", trace)
 
     def test_an_unreadable_address_is_no_crash(self):
         with self._settings("http://[x"):
