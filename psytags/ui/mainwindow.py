@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PySide6.QtCore import (QEvent, QObject, Qt, QThread, QTimer, QUrl, Signal)
 from PySide6.QtGui import (QAction, QDesktopServices, QKeySequence, QShortcut)
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayout,
-                               QLabel, QMainWindow, QMenu, QMessageBox, QProgressBar, QSizePolicy,
+                               QLabel, QMainWindow, QMenu, QMessageBox, QProgressBar,
                                QDialog, QPushButton, QStatusBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import albumorder, config, convert, longpath, namescheme, numbering, tags, trash
@@ -22,6 +22,7 @@ from ..track import Track, fmt_size
 from ..undo import Recorder, UndoStack
 from ..websources import tagorder
 from . import problems
+from .controls import ElidedLabel
 from .filelist import FileListModel, FileListView
 from .topbar import TopBar
 from .icons import icon
@@ -180,9 +181,8 @@ class _StayingProgress(QDialog):
         column.setContentsMargins(22, 20, 22, 18)
         column.setSpacing(12)
         head = QHBoxLayout()
-        self.title_label = QLabel(text)
+        self.title_label = ElidedLabel(text)
         self.title_label.setObjectName("ProgressTitle")
-        self.title_label.setWordWrap(True)
         self.count_label = QLabel()
         self.count_label.setObjectName("ProgressCount")
         head.addWidget(self.title_label, 1)
@@ -194,9 +194,8 @@ class _StayingProgress(QDialog):
         self.bar.setFixedHeight(10)
         self.bar.setRange(0, max(1, maximum))
         column.addWidget(self.bar)
-        self.activity_label = QLabel()
+        self.activity_label = ElidedLabel()
         self.activity_label.setObjectName("ProgressActivity")
-        self.activity_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.activity_label.hide()
         column.addWidget(self.activity_label)
         self.activity_timer = QTimer(self)
