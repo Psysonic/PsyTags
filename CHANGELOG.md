@@ -21,6 +21,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- The progress window shows a long album name in one line, shortened with "…"; before, the name broke into two lines that were cut off at the top and bottom. The tooltip has the full name.
 - When MusicBrainz, Discogs, Last.fm or a cover source fails, the message says what happened in plain words; before, it could show a technical text with a long address. That text is now behind "Show Details", without API keys. An own MusicBrainz server that turns a request down is no longer called unreachable.
 - Closing PsyTags while it still looks for an update no longer leaves an error in the log.
 - At some window widths, the buttons "Selection" and "All" of the Cover step were cut to "sw" and "Alle": the step bar laid the steps out in one row because they fitted, but then gave every step the same width, too little for the Cover step with a long source name such as "All in their order". Every step now keeps the width it needs, in one row and in two, also after choosing another source.
