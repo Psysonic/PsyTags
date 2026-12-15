@@ -224,7 +224,7 @@ class _StayingProgress(QDialog):
         from ..websources import http as wshttp
         now = wshttp.running()
         if now:                                 # between two requests the last one stays
-            self.activity_label.setText(" · ".join(now))
+            self.activity_label.setText(" · ".join(dict.fromkeys(now)))     # several at once, named once
 
     def request_stop(self):
         self.stop.set()

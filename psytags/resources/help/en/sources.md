@@ -56,7 +56,7 @@ When files are left over after the CD tracks and their titles fit tracks of the 
 
 ## Your own MusicBrainz server
 
-If you run your own MusicBrainz server, for instance with [musicbrainz-docker](https://github.com/metabrainz/musicbrainz-docker), enter its address under **Options → Automatic → Tags → MusicBrainz server**, such as `http://192.168.1.10:5000`. Left empty, PsyTags uses musicbrainz.org. PsyTags then asks this server instead of musicbrainz.org, also for the releases after a fingerprint.
+If you run your own MusicBrainz server, for instance with [musicbrainz-docker](https://github.com/metabrainz/musicbrainz-docker), enter its address under **Options → Automatic → Tags → MusicBrainz server**, such as `http://musicbrainz.local:5000`. Left empty, PsyTags uses musicbrainz.org. PsyTags then asks this server instead of musicbrainz.org, also for the releases after a fingerprint.
 
 The limit of one request per second only applies to musicbrainz.org. PsyTags asks your own server without a pause and fetches several editions of an album at once. For searching, the server needs its search index. Covers still come from the Cover Art Archive, fingerprints still from AcoustID.
 

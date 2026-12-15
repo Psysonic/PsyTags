@@ -69,7 +69,11 @@ def uses_official() -> bool:
 
 
 def _is_official(url: str) -> bool:
-    return (urllib.parse.urlsplit(url).hostname or "") in ("musicbrainz.org", "www.musicbrainz.org")
+    try:
+        host = urllib.parse.urlsplit(url).hostname
+    except ValueError:                  # no address at all, such as "http://[x"
+        return False
+    return host in ("musicbrainz.org", "www.musicbrainz.org")
 
 
 def _polite(call: Callable):
@@ -99,10 +103,19 @@ def _polite(call: Callable):
 
 def _get(url: str) -> dict:
     """``url`` is an address on musicbrainz.org; the request goes to the server of the options."""
-    if url.startswith(OFFICIAL):
-        url = server() + url[len(OFFICIAL):]
+    base = server()
+    if not _is_official(base):
+        http.musicbrainz_servers.add(f"{base}/ws/2/")
+    url = base + url.removeprefix(OFFICIAL)
     try:
         data = json.loads(_polite(lambda: http.fetch(url)))
+    except http.FetchError as e:
+        if _is_official(base):
+            raise
+        plain = e.plain if isinstance(e, (http.NotFound, http.ServerError)) else \
+            tr("Eigener MusicBrainz-Server nicht erreichbar, Adresse in den Optionen prüfen")
+        # the address stays out of messages and logs: its path can be what keeps the server private
+        raise type(e)(str(e).replace(base, tr("MusicBrainz-Server")), plain) from e.__cause__
     except ValueError as e:
         raise http.FetchError(tr("MusicBrainz hat keine lesbare Antwort geliefert")) from e
     if not isinstance(data, dict):

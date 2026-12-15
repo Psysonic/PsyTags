@@ -56,7 +56,7 @@ Sind nach den CD-Tracks noch Dateien übrig, deren Titel zu Tracks der DVD passe
 
 ## Eigener MusicBrainz-Server
 
-Wer einen eigenen MusicBrainz-Server betreibt, etwa mit [musicbrainz-docker](https://github.com/metabrainz/musicbrainz-docker), trägt seine Adresse unter **Optionen → Automatik → Tags → MusicBrainz-Server** ein, zum Beispiel `http://192.168.1.10:5000`. Leer bleibt es bei musicbrainz.org. PsyTags fragt dann diesen Server statt musicbrainz.org, auch für die Releases nach einem Fingerabdruck.
+Wer einen eigenen MusicBrainz-Server betreibt, etwa mit [musicbrainz-docker](https://github.com/metabrainz/musicbrainz-docker), trägt seine Adresse unter **Optionen → Automatik → Tags → MusicBrainz-Server** ein, zum Beispiel `http://musicbrainz.local:5000`. Leer bleibt es bei musicbrainz.org. PsyTags fragt dann diesen Server statt musicbrainz.org, auch für die Releases nach einem Fingerabdruck.
 
 Die Grenze von einer Anfrage pro Sekunde gilt nur für musicbrainz.org. Den eigenen Server fragt PsyTags ohne Pause und holt mehrere Ausgaben eines Albums gleichzeitig. Damit die Suche funktioniert, braucht der Server den Suchindex. Cover kommen weiter aus dem Cover Art Archive, Fingerabdrücke weiter von AcoustID.
 

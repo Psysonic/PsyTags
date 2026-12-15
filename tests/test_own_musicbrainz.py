@@ -75,6 +75,58 @@ class ServerTest(unittest.TestCase):
         with mock.patch.object(tagorder, "ready", return_value=[]), self._settings(""):
             self.assertEqual(mainwindow.musicbrainz_limit_hint(), "")
 
+    def test_the_saved_option_is_the_one_asked_also_below_a_path(self):
+        from psytags import config
+        from psytags.websources import http
+        asked = []
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(config, "config_dir", return_value=folder), \
+                mock.patch.object(http, "musicbrainz_servers", set()), \
+                mock.patch.object(http, "fetch", side_effect=lambda url: asked.append(url) or "{}"):
+            o = config.Options.load()
+            o.mb_server = "https://mb.example.com/mirror/"
+            o.save()
+            musicbrainz._get(f"{musicbrainz.API}?query=x")
+            self.assertEqual(asked, ["https://mb.example.com/mirror/ws/2/release/?query=x"])
+            self.assertEqual(http.describe(asked[0]), "MusicBrainz: Suche")
+            self.assertEqual(http._service(asked[0]), "MusicBrainz")
+            self.assertEqual(http._service("https://other.example.com/ws/2/x"), "other.example.com")
+
+    def test_an_unreachable_own_server_is_named_without_its_address(self):
+        from psytags.websources import http
+        address = "https://mb.example.com/mirror"
+        for error in (http.FetchError("Verbindung zu mb.example.com abgebrochen"),
+                      http.FetchError(f"HTTP 403 Forbidden: {address}/ws/2/release/")):
+            with self._settings(address), mock.patch.object(http, "fetch", side_effect=error), \
+                    self.assertRaises(http.FetchError) as caught:
+                musicbrainz._get(f"{musicbrainz.API}?query=x")
+            self.assertIn("Adresse in den Optionen", caught.exception.plain)
+            self.assertNotIn(address, str(caught.exception))
+        missing = http.NotFound(f"HTTP 404 Not Found: {address}/ws/2/release/", "nothing")
+        with self._settings(address), mock.patch.object(http, "fetch", side_effect=missing), \
+                self.assertRaises(http.NotFound) as caught:
+            musicbrainz._get(f"{musicbrainz.API}?query=x")
+        self.assertEqual(caught.exception.plain, "nothing")
+        self.assertNotIn(address, str(caught.exception))
+        with self._settings(""), mock.patch.object(http, "fetch", side_effect=error), \
+                self.assertRaises(http.FetchError) as caught:
+            musicbrainz._get(f"{musicbrainz.API}?query=x")
+        self.assertIs(caught.exception, error)
+
+    def test_an_unreadable_address_is_no_crash(self):
+        with self._settings("http://[x"):
+            self.assertFalse(musicbrainz.uses_official())
+            with self.assertRaises(musicbrainz.http.FetchError):
+                musicbrainz._get(f"{musicbrainz.API}?query=x")
+
+    def test_an_edition_that_fails_ends_the_album(self):
+        def album(row):
+            if row == 2:
+                raise musicbrainz.http.FetchError("x")
+            return row
+        with self.assertRaises(musicbrainz.http.FetchError):
+            list(albumauto._load_editions(NS(workers=4, album=album), [1, 2, 3]))
+
     def test_one_edition_at_a_time_on_musicbrainz_org(self):
         with self._settings(""):
             self.assertEqual(musicbrainz.Source().workers, 1)
@@ -91,6 +143,17 @@ class ServerTest(unittest.TestCase):
 
     def test_one_at_a_time_by_default(self):
         self.assertEqual(list(albumauto._load_editions(NS(album=lambda row: row), [1, 2])), [1, 2])
+
+    def test_the_field_has_room_for_an_address_and_a_name(self):
+        from PySide6.QtWidgets import QApplication
+        QApplication.instance() or QApplication([])
+        from psytags.config import Options
+        from psytags.ui.dialogs.options import OptionsDialog
+        dialog = OptionsDialog(Options())
+        field = dialog.mb_server
+        self.assertEqual(field.accessibleName(), "MusicBrainz-Server")
+        self.assertGreaterEqual(field.minimumWidth(), 300)      # fixed: fonts differ between test machines
+        dialog.deleteLater()
 
     def test_the_option_is_kept(self):
         from psytags import config

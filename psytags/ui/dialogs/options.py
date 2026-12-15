@@ -612,8 +612,10 @@ class OptionsDialog(QDialog):
                             "wie gut Titel und Längen passen."))
         self.mb_server = QLineEdit(o.mb_server)
         self.mb_server.setPlaceholderText("https://musicbrainz.org")
+        self.mb_server.setAccessibleName(tr("MusicBrainz-Server"))
+        self.mb_server.setMinimumWidth(300)         # room for a whole address
         self._row(area, tr("MusicBrainz-Server"), self.mb_server)
-        self._hint(area, tr("Eigener Server, etwa http://192.168.1.10:5000. Leer: musicbrainz.org."))
+        self._hint(area, tr("Für einen eigenen Server. PsyTags fragt ihn ohne Pause zwischen den Anfragen."))
         self.mb_retries = QSpinBox()
         self.mb_retries.setRange(0, 20)
         self.mb_retries.setValue(o.mb_retries)
