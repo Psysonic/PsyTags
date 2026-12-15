@@ -16,7 +16,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
-- At some window widths, the buttons "Selection" and "All" of the Cover step were cut to "sw" and "Alle": the step bar laid the steps out in one row because they fitted, but then gave every step the same width, too little for the Cover step with a long source name such as "All in their order". In one row every step now keeps the width it needs, also after choosing another source.
+- At some window widths, the buttons "Selection" and "All" of the Cover step were cut to "sw" and "Alle": the step bar laid the steps out in one row because they fitted, but then gave every step the same width, too little for the Cover step with a long source name such as "All in their order". Every step now keeps the width it needs, in one row and in two, also after choosing another source.
 - Files tagged as a set of several CDs become one CD when they are assigned to a release with a single disc, from MusicBrainz as well as Discogs. Before, the old disc numbers stayed and kept the album split.
 - In "Check the assignment", the title and length columns of the source can be resized, and long titles fit at first instead of being cut off. Reported by moldavia on Discord.
 - Files of one folder whose album names differ only in upper and lower case, spaces or an edition note ("Band and Album", "Band And Album", "Band and Album (Bonus Tracks)") count as one album in the list and in the automatic run.

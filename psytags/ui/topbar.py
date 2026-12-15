@@ -262,21 +262,24 @@ class TopBar(QWidget):
             widget.set_level(0)
         wrap = self._one_row_width() > width
         self._arrange(wrap)              # only a change moves widgets: moving them resizes the bar again
-        self._hold_widths(wrap)
+        self._release_widths()           # the folding measures without the widths held before
         if wrap:
             self._fold(self.step_bar, self.step_widgets, STEP_LEVELS, width)
+        self._hold_widths(wrap)
+
+    def _release_widths(self) -> None:
+        grid = self.step_bar.layout()
+        for column in range(grid.columnCount()):
+            grid.setColumnMinimumWidth(column, 0)
 
     def _hold_widths(self, wrapped: bool) -> None:
-        """In one row every step keeps at least its full width. The columns share the room by
-        stretch, which knows nothing of a step that needs more, such as the Cover step with a
-        long source name: its buttons were pressed to "sw" and "Alle"."""
+        """Every step keeps at least its full width. The columns share the room by stretch,
+        which knows nothing of a step that needs more, such as the Cover step with a long
+        source name: its buttons were pressed to "sw" and "Alle"."""
         grid = self.step_bar.layout()
-        steps = self.step_widgets[1:]
-        for column in range(len(steps) + 2):
-            grid.setColumnMinimumWidth(column, 0)
-        if not wrapped:
-            for i, step in enumerate(steps):
-                grid.setColumnMinimumWidth(2 + i, step.sizeHint().width())
+        for i, step in enumerate(self.step_widgets[1:]):
+            column = i % WRAP_COLUMNS if wrapped else 2 + i
+            grid.setColumnMinimumWidth(column, max(grid.columnMinimumWidth(column), step.sizeHint().width()))
 
     def _one_row_width(self) -> int:
         """What the bar needs in one row with every label, worked out without moving anything."""
