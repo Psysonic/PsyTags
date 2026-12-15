@@ -27,6 +27,14 @@ SUPPORTED_EXTENSIONS = (
     "aac aif aifc aiff ape dsf flac m4a m4b mp2 mp3 mp4 mpc oga ogg opus "
     "spx tak tta wav wma wv"
 ).split()
+_EXTENSIONS = frozenset(SUPPORTED_EXTENSIONS)
+
+
+def is_audio_name(name: str) -> bool:
+    """An audio file by its name. "._song.flac" is no song but the sidecar macOS writes beside
+    every file on shares without extended attributes (NFS, SMB, FAT); it only holds metadata."""
+    name = os.path.basename(name)
+    return not name.startswith("._") and os.path.splitext(name)[1].lower().lstrip(".") in _EXTENSIONS
 
 # ---------------------------------------------------------------------------
 # ID3v2
