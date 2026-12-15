@@ -249,6 +249,7 @@
   "Check · {1} left over": "Controllare · {1} in più",
   "Tick all": "Seleziona tutti",
   "Move to recycle bin ({1})": "Sposta nel cestino ({1})",
+  "No recycle bin on the drive, kept in {1}": "Nessun cestino sull’unità, conservato in {1}",
   "Moved {1} old folders or files to the recycle bin": "{1} vecchie cartelle o file spostati nel cestino",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "ID album MusicBrainz",

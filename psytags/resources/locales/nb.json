@@ -249,6 +249,7 @@
   "Check · {1} left over": "Sjekk · {1} til overs",
   "Tick all": "Kryss av alle",
   "Move to recycle bin ({1})": "Flytt til papirkurven ({1})",
+  "No recycle bin on the drive, kept in {1}": "Ingen papirkurv på stasjonen, lagt i {1}",
   "Moved {1} old folders or files to the recycle bin": "Flyttet {1} gamle mapper eller filer til papirkurven",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "MusicBrainz-album-ID",

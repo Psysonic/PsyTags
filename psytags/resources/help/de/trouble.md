@@ -18,7 +18,7 @@ Warum einzelne Alben offen bleiben, steht unter [Die Übersicht](help:summary).
 | Schreibfehler | Die Datei ist schreibgeschützt oder von einem Player geöffnet. Schließen Sie den Player und versuchen Sie es erneut. |
 | Eine Datei lässt sich nicht lesen oder taggen | Sie ist wahrscheinlich beschädigt. Prüfen Sie, ob sie sich abspielen lässt. |
 | Songs fehlen im Album | Das kann PsyTags nicht ergänzen. Das Album bleibt offen, außer es fehlt nur der letzte Track. |
-| Nach dem Umbenennen fehlen Bilder oder Cue-Dateien | Sie liegen im Papierkorb, wenn das Aufräumen alter Ordner eingeschaltet war. |
+| Nach dem Umbenennen fehlen Bilder oder Cue-Dateien | Sie liegen im Papierkorb, wenn das Aufräumen alter Ordner eingeschaltet war. Hat das Laufwerk keinen Papierkorb, wie viele Netzlaufwerke, liegen sie im Ordner `_psytags_trash` oben auf diesem Laufwerk. |
 
 ## Moods
 
