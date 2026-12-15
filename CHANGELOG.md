@@ -6,6 +6,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Added
 
+- An own MusicBrainz server, such as a mirror run with musicbrainz-docker, can be entered under Options → Automatic → Tags → MusicBrainz server. PsyTags then asks it instead of musicbrainz.org, without the pause of one second between requests that musicbrainz.org needs, and fetches several editions of an album at once. The progress window and the help mention the limit of one request per second only for musicbrainz.org.
 - The mood analysis can use the graphics card ("Use graphics card" in Options › Automatic › Moods, on by default): through DirectML on Windows, through WebGPU on Linux (Vulkan) and on Macs with Apple silicon from macOS 14 (Metal); Intel Macs stay on the processor, because ONNX Runtime no longer supports them. It is about three to five times faster. On Linux and macOS a short comparison when the models load keeps the processor if it is faster, as with a software Vulkan driver; without a suitable card, or if the card fails during a run, the processor takes over and the run goes on.
 
 ### Changed
@@ -17,6 +18,7 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Fixed
 
 - On network shares, macOS keeps a hidden file such as "._01 Song.flac" beside every song. PsyTags took these for songs: they showed up in the list as files it cannot read, and an old album folder holding them was never cleaned up after renaming. They are now left out.
+- An error from MusicBrainz, such as "not found", was taken for a busy server when the address held the digits 503, as in some MusicBrainz IDs: PsyTags then waited almost two minutes and asked seven times before giving up. Only a real "server busy" answer is tried again now.
 - Files tagged as a set of several CDs become one CD when they are assigned to a release with a single disc, from MusicBrainz as well as Discogs. Before, the old disc numbers stayed and kept the album split.
 - In "Check the assignment", the title and length columns of the source can be resized, and long titles fit at first instead of being cut off. Reported by moldavia on Discord.
 - Files of one folder whose album names differ only in upper and lower case, spaces or an edition note ("Band and Album", "Band And Album", "Band and Album (Bonus Tracks)") count as one album in the list and in the automatic run.
