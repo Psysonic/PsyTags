@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import logging
 import os
 import threading
 import time
@@ -27,6 +28,7 @@ from .keys import extra_keys, mac_keys
 from .persist import geometry_key
 from .tagpanel import TagPanel, image_to_bytes
 
+log = logging.getLogger(__name__)
 AUDIO_EXT = set(tags.SUPPORTED_EXTENSIONS)
 LOAD_WORKERS = 8                            # files read at once: network shares answer slowly one by one
 SAMPLE = 16                                 # files read one by one first, to see how slow the disk is
@@ -856,6 +858,7 @@ class MainWindow(QMainWindow):
                 if mutate(t) is not False and t.modified:
                     t.save(self.opts.id3_version, self.opts.write_id3v1, self.opts.keep_mtime)
             except Exception as e:
+                log.exception("Cannot write %s", t.path)
                 t.revert()
                 errors.append(f"{t.filename}: {e}")
             if n > 20:
@@ -2229,6 +2232,7 @@ class MainWindow(QMainWindow):
             with self._undo_group(title):
                 cover, genres = self._import_match(used, res.match, interactive=False)
         except Exception as e:                      # one album must not end the whole run
+            log.exception("Album failed: %s", title)
             from ..websources import http as wshttp
             reason = e.plain if isinstance(e, wshttp.FetchError) else (str(e) or type(e).__name__).splitlines()[0]
             return albumauto.BatchEntry(title, tracks, False, reason)
@@ -2266,6 +2270,7 @@ class MainWindow(QMainWindow):
             with self._undo_group(title):
                 cover, genres = self._import_match(src, res.match, interactive=False)
         except Exception as e:                      # one album must not end the whole run
+            log.exception("Album failed by sound: %s", title)
             text = e.plain if isinstance(e, wshttp.FetchError) else (str(e) or type(e).__name__).splitlines()[0]
             return albumauto.BatchEntry(title, tracks, False, " · ".join(lead + [text]))
         if self._group_errors:
