@@ -66,6 +66,28 @@ class LogTest(unittest.TestCase):
                     log.handlers[:] = old_handlers
                     sys.excepthook, threading.excepthook = hooks
 
+    def test_a_system_that_refuses_the_crash_trace_does_not_stop_the_start(self):
+        log = logging.getLogger("psytags")
+        old_handlers, hooks = list(log.handlers), (sys.excepthook, threading.excepthook)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(config, "config_dir", return_value=folder):
+            log.handlers.clear()
+            try:
+                with mock.patch.object(faulthandler, "enable", side_effect=PermissionError(1, "Operation not permitted")):
+                    logs.setup()
+                self.assertIsNot(sys.excepthook, hooks[0])
+                for h in log.handlers:
+                    h.flush()
+                with open(os.path.join(folder, logs.LOG_NAME), encoding="utf-8") as fh:
+                    text = fh.read()
+            finally:
+                logs._crash_file.close()
+                for h in log.handlers:
+                    h.close()
+                log.handlers[:] = old_handlers
+                sys.excepthook, threading.excepthook = hooks
+        self.assertIn("No crash trace", text)
+        self.assertIn("started", text)
+
 
 if __name__ == "__main__":
     unittest.main()
