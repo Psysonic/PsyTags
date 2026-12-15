@@ -66,6 +66,16 @@ def _front_covers(tracks) -> list:
     return [[hash(c.data) for c in t.data.covers if c.type == 3] for t in tracks]
 
 
+def musicbrainz_limit_hint() -> str:
+    """The note on the limit of musicbrainz.org for the progress window, when MusicBrainz takes
+    part (asked first, or when the first source finds nothing) and is not an own server."""
+    from ..websources import musicbrainz
+    if tagorder.MUSICBRAINZ not in tagorder.ready() or not musicbrainz.uses_official():
+        return ""
+    return tr("MusicBrainz lässt nur eine Anfrage pro Sekunde zu. Je nach Tageszeit kann der Abruf "
+              "deshalb länger dauern.")
+
+
 def statusbox_setting() -> str:
     from .statusbox import SETTING
     return SETTING
@@ -214,7 +224,7 @@ class _StayingProgress(QDialog):
         from ..websources import http as wshttp
         now = wshttp.running()
         if now:                                 # between two requests the last one stays
-            self.activity_label.setText(" · ".join(now))
+            self.activity_label.setText(" · ".join(dict.fromkeys(now)))     # several at once, named once
 
     def request_stop(self):
         self.stop.set()
@@ -258,20 +268,20 @@ class Loader(QObject):
         files: list[str] = []
         for p in self.paths:
             if os.path.isfile(p):
-                if os.path.splitext(p)[1].lower().lstrip(".") in AUDIO_EXT:
+                if tags.is_audio_name(p):
                     files.append(p)
                 continue
             if self.subfolders:
                 for root, dirs, names in os.walk(p):
                     dirs[:] = sorted((d for d in dirs if d != trash.FALLBACK), key=str.lower)
                     for n in sorted(names, key=str.lower):
-                        if os.path.splitext(n)[1].lower().lstrip(".") in AUDIO_EXT:
+                        if tags.is_audio_name(n):
                             files.append(os.path.join(root, n))
             else:
                 try:
                     for n in sorted(os.listdir(p), key=str.lower):
                         full = os.path.join(p, n)
-                        if os.path.isfile(full) and os.path.splitext(n)[1].lower().lstrip(".") in AUDIO_EXT:
+                        if os.path.isfile(full) and tags.is_audio_name(n):
                             files.append(full)
                 except OSError:
                     pass
@@ -2135,9 +2145,9 @@ class MainWindow(QMainWindow):
         dlg = _StayingProgress("", len(todo), self)
         dlg.follow_activity()
         dlg.setWindowTitle(title)
-        if tagorder.MUSICBRAINZ in tagorder.ready():      # asked first or when the first finds nothing
-            dlg.set_hint(tr("MusicBrainz lässt nur eine Anfrage pro Sekunde zu. Je nach Tageszeit kann der Abruf "
-                            "deshalb länger dauern."))
+        hint = musicbrainz_limit_hint()
+        if hint:
+            dlg.set_hint(hint)
         entries = []
         try:
             for i, tracks in enumerate(todo):

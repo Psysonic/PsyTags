@@ -108,9 +108,8 @@ def fit_names(path: str, limit: int = LINUX_NAME_LIMIT) -> str:
 
 
 def _has_audio(folder: str) -> bool:
-    from .tags import SUPPORTED_EXTENSIONS
-    return any(os.path.splitext(name)[1].lower().lstrip(".") in SUPPORTED_EXTENSIONS
-               for _root, _dirs, names in os.walk(folder) for name in names)
+    from .tags import is_audio_name
+    return any(is_audio_name(name) for _root, _dirs, names in os.walk(folder) for name in names)
 
 
 def _is_inside(path: str, folder: str) -> bool:
@@ -156,8 +155,8 @@ def remove_empty_folders(folders: list[str], stop: str = "") -> list[str]:
 
 
 def _is_audio(name: str) -> bool:
-    from .tags import SUPPORTED_EXTENSIONS
-    return os.path.splitext(name)[1].lower().lstrip(".") in SUPPORTED_EXTENSIONS
+    from .tags import is_audio_name
+    return is_audio_name(name)
 
 
 def _junk_in(folder: str) -> list[str]:
