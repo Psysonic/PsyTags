@@ -859,5 +859,8 @@
   "The words of the song": "Tekst utworu",
   "Recognize open albums by fingerprint ({1})": "Rozpoznaj otwarte albumy po odcisku ({1})",
   "Recognizes the open albums by their sound through AcoustID.": "Rozpoznaje otwarte albumy po dźwięku przez AcoustID.",
-  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Tylko na żądanie: prawym przyciskiem lub w podsumowaniu. Odciski powstają na tym komputerze; tylko one trafiają do AcoustID."
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Tylko na żądanie: prawym przyciskiem lub w podsumowaniu. Odciski powstają na tym komputerze; tylko one trafiają do AcoustID.",
+  "Main type": "Typ główny",
+  "Additional types": "Typy dodatkowe",
+  "Not a MusicBrainz type": "To nie jest typ MusicBrainz"
 }

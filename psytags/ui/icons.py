@@ -19,8 +19,8 @@ from . import theme
 # The drawing functions take these as default arguments, so a theme change recolors
 # the objects in place (refresh_colors) instead of replacing them.
 _COLOR_NAMES = {"INK": "ICON_INK", "FOLDER": "ICON_INK", "GREEN": "ICON_POSITIVE", "BLUE": "ACCENT",
-                "RED": "ERROR", "WHITE": "TEXT", "PAPER": "CHROME"}
-INK, FOLDER, GREEN, BLUE, RED, WHITE, PAPER = (QColor(getattr(theme, n)) for n in _COLOR_NAMES.values())
+                "RED": "ERROR", "YELLOW": "WARNING_TEXT", "WHITE": "TEXT", "PAPER": "CHROME"}
+INK, FOLDER, GREEN, BLUE, RED, YELLOW, WHITE, PAPER = (QColor(getattr(theme, n)) for n in _COLOR_NAMES.values())
 
 THEME_FALLBACK = {"help": ["help-contents"]}
 
@@ -436,6 +436,19 @@ def i_external_link(p):
     _poly(p, [(9.5, 3), (13, 3), (13, 6.5)], close=False)
 
 
+def i_chip_remove(p):
+    p.setPen(_pen(INK, 1.8))
+    p.drawLine(QPointF(3.5, 3.5), QPointF(12.5, 12.5))
+    p.drawLine(QPointF(12.5, 3.5), QPointF(3.5, 12.5))
+
+
+def i_chip_warning(p):
+    p.setPen(_pen(YELLOW, 1.5))
+    _poly(p, [(8, 2), (14.5, 13.5), (1.5, 13.5)])
+    p.drawLine(QPointF(8, 6.3), QPointF(8, 9.2))
+    p.drawPoint(QPointF(8, 11.4))
+
+
 PAINTED = {
     "save": i_save, "remove": i_remove, "undo": i_undo, "redo": i_redo,
     "folder-open": i_folder_open, "folder-add": i_folder_add, "folder-playlist": i_folder_playlist,
@@ -449,6 +462,7 @@ PAINTED = {
     "play": i_play, "genres": i_genres, "moods": i_moods, "auto-album": i_auto_album, "fingerprint": i_fingerprint,
     "auto-all": i_auto_all, "batch-summary": i_batch_summary, "live": i_live, "whats-new": i_whats_new,
     "move-up": i_move_up, "move-down": i_move_down, "external-link": i_external_link,
+    "chip-remove": i_chip_remove, "chip-warning": i_chip_warning,
 }
 
 

@@ -842,5 +842,8 @@
   "The words of the song": "De tekst van het nummer",
   "Recognize open albums by fingerprint ({1})": "Open albums herkennen via vingerafdruk ({1})",
   "Recognizes the open albums by their sound through AcoustID.": "Herkent de open albums aan hun geluid via AcoustID.",
-  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Alleen op verzoek: via rechtsklik of in het overzicht. De vingerafdrukken worden op deze computer gemaakt; alleen die gaan naar AcoustID."
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Alleen op verzoek: via rechtsklik of in het overzicht. De vingerafdrukken worden op deze computer gemaakt; alleen die gaan naar AcoustID.",
+  "Main type": "Hoofdtype",
+  "Additional types": "Extra typen",
+  "Not a MusicBrainz type": "Geen MusicBrainz-type"
 }

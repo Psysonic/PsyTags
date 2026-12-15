@@ -806,4 +806,7 @@ EN_MORE: dict[str, str] = {
     'z. B. Am oder 8A': 'e.g. Am or 8A',
     'Programm oder Person, die die Datei erstellt hat': 'Program or person who made the file',
     'Der Text des Stücks': 'The words of the song',
+    'Haupttyp': 'Main type',
+    'Zusätze': 'Additional types',
+    'Kein Typ von MusicBrainz': 'Not a MusicBrainz type',
 }

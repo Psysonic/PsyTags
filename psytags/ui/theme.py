@@ -203,6 +203,33 @@ QAbstractItemView QLineEdit { min-height: 0; padding: 0; border-radius: 0; }
 QLineEdit:focus, QComboBox:focus,
 QTextEdit:focus, QPlainTextEdit:focus { border-color: $ACCENT; }
 QLineEdit:disabled, QComboBox:disabled { color: $DISABLED; }
+QFrame#TypeField { background: $FIELD; border: 1px solid $FIELD_BORDER; border-radius: 6px; }
+QFrame#TypeField:focus { border-color: $ACCENT; }
+QLabel#TypeArrow { image: url("$ARROW"); }
+QFrame#TypeChip { background: $BUTTON; border: 1px solid $BORDER; border-radius: 5px; }
+QFrame#TypeChip QLabel { font-size: 12px; }
+QFrame#TypeChip[unknown="true"] { background: $WARNING_BACKGROUND; border-color: $WARNING_TEXT; }
+QFrame#TypeChip[unknown="true"] QLabel { color: $WARNING_TEXT; }
+QFrame#TypeChip[current="true"] { border-color: $ACCENT; background: $SELECTION; }
+QToolButton#ChipCross { background: transparent; border: none; border-radius: 4px; padding: 0; margin: 0;
+    min-width: 0; min-height: 0; }
+QToolButton#ChipCross:hover { background: $HOVER; }
+QFrame#TypeList { background: $BACKGROUND; border: 1px solid $FIELD_BORDER; }
+QFrame#TypeList QScrollArea, QWidget#TypeListInner { background: $BACKGROUND; }
+QFrame#TypeLine { background: $BORDER; border: none; }
+QLabel#TypeHeading { color: $SECONDARY; font-size: 12px; padding: 3px 6px; }
+QFrame#TypeList QCheckBox, QFrame#TypeList QRadioButton { padding: 4px 6px; border-radius: 4px; }
+QFrame#TypeList QCheckBox:hover, QFrame#TypeList QRadioButton:hover,
+QFrame#TypeList QCheckBox:focus, QFrame#TypeList QRadioButton:focus { background: $SELECTION; }
+QFrame#TypeList QCheckBox::indicator, QFrame#TypeList QRadioButton::indicator {
+    width: 13px; height: 13px; background: $FIELD; border: 1px solid $FIELD_BORDER; border-radius: 3px; }
+QFrame#TypeList QRadioButton::indicator { border-radius: 7px; }
+QFrame#TypeList QCheckBox::indicator:checked { background: $ACCENT; border-color: $ACCENT; image: url("$CHECK"); }
+QFrame#TypeList QRadioButton::indicator:checked { width: 7px; height: 7px; background: $ACCENT_TEXT;
+    border: 4px solid $ACCENT; border-radius: 7px; }
+QPushButton#TypeAction { background: transparent; border: none; border-radius: 4px; text-align: left;
+    padding: 4px 6px; min-width: 0; min-height: 0; }
+QPushButton#TypeAction:hover, QPushButton#TypeAction:focus { background: $SELECTION; }
 QAbstractItemView {
     background: $BACKGROUND; alternate-background-color: $ALTERNATE; color: $TEXT;
     border: none; outline: 0;
@@ -296,8 +323,9 @@ QToolTip { background: $CHROME; color: $TEXT; border: 1px solid $BORDER; }
 
 def style_sheet() -> str:
     folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources")
-    arrow = os.path.join(folder, f"arrow-{CURRENT}.png").replace("\\", "/")     # style sheets want /
-    return _STYLE.substitute(THEMES[CURRENT], ARROW=arrow, MONO=mono_family())
+    arrow, check = (os.path.join(folder, f"{name}-{CURRENT}.png").replace("\\", "/")     # style sheets want /
+                    for name in ("arrow", "check"))
+    return _STYLE.substitute(THEMES[CURRENT], ARROW=arrow, CHECK=check, MONO=mono_family())
 
 
 class AppStyle(QProxyStyle):

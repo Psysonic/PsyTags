@@ -859,5 +859,8 @@
   "The words of the song": "Текст трека",
   "Recognize open albums by fingerprint ({1})": "Распознать открытые альбомы по отпечатку ({1})",
   "Recognizes the open albums by their sound through AcoustID.": "Распознаёт открытые альбомы по звучанию через AcoustID.",
-  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Только по запросу: правой кнопкой или в сводке. Отпечатки создаются на этом компьютере; в AcoustID уходят только они."
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Только по запросу: правой кнопкой или в сводке. Отпечатки создаются на этом компьютере; в AcoustID уходят только они.",
+  "Main type": "Основной тип",
+  "Additional types": "Дополнительные типы",
+  "Not a MusicBrainz type": "Не тип MusicBrainz"
 }

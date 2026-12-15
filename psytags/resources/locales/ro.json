@@ -856,5 +856,8 @@
   "The words of the song": "Versurile piesei",
   "Recognize open albums by fingerprint ({1})": "Recunoaște albumele deschise după amprentă ({1})",
   "Recognizes the open albums by their sound through AcoustID.": "Recunoaște albumele deschise după sunet prin AcoustID.",
-  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Doar la cerere: cu clic dreapta sau în rezumat. Amprentele se creează pe acest computer; doar ele ajung la AcoustID."
+  "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Doar la cerere: cu clic dreapta sau în rezumat. Amprentele se creează pe acest computer; doar ele ajung la AcoustID.",
+  "Main type": "Tip principal",
+  "Additional types": "Tipuri suplimentare",
+  "Not a MusicBrainz type": "Nu este un tip MusicBrainz"
 }
