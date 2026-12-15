@@ -25,7 +25,7 @@ LINUX_NAME_LIMIT = 255                    # bytes of one file or folder name
 _GUESTS = re.compile(r"\s+(feat\.?|ft\.?|featuring)\s.*?(?=\s+-\s|$)", re.IGNORECASE)
 
 
-def _parent_is_album(disc_folder: str, old_folders=frozenset()) -> bool:
+def _parent_is_album(disc_folder: str, old_folders=frozenset(), discs=frozenset()) -> bool:
     """A disc folder (CD2) belongs to the folder above it only if that holds no other album:
     no folder beside it that is not a disc folder and has audio, or had it before the files
     moved (``old_folders``, in normcase)."""
@@ -36,19 +36,20 @@ def _parent_is_album(disc_folder: str, old_folders=frozenset()) -> bool:
         return True
     for name in names:
         path = os.path.join(parent, name)
-        if os.path.isdir(path) and not is_disc_folder(path) and \
+        if os.path.isdir(path) and not is_disc_folder(path) and path not in discs and \
                 (os.path.normcase(os.path.normpath(path)) in old_folders or _has_audio(path)):
             return False
     return True
 
 
-def album_home(folder: str, old_folders=frozenset()) -> str:
+def album_home(folder: str, old_folders=frozenset(), discs=frozenset()) -> str:
     """The folder that stands for the album: its album folder, or the folder around it when
     that only wraps the album, as an unpacked archive does (Temp/X/X/<files>): a folder of the
     same name with nothing else in it. A folder named like the artist is no wrapper. A disc
-    folder lying beside other albums stands for itself."""
-    home = album_root(folder)
-    if home != folder and not _parent_is_album(folder, old_folders):
+    folder lying beside other albums stands for itself. ``discs``: folders named only 1, 2, 3
+    that are the discs of one album (``albumauto.numbered_discs``); their names do not tell."""
+    home = _root(folder, discs)
+    if home != folder and not _parent_is_album(folder, old_folders, discs):
         home = folder
     while len(pathlib.PurePath(home).parts) > 3:
         parent = os.path.dirname(home)
@@ -63,15 +64,19 @@ def album_home(folder: str, old_folders=frozenset()) -> str:
     return home
 
 
-def place(track, parts: list[str], base: str = "") -> str:
+def _root(folder: str, discs) -> str:
+    return os.path.dirname(folder) if folder in discs else album_root(folder)
+
+
+def place(track, parts: list[str], base: str = "", discs=frozenset()) -> str:
     """Absolute target for name parts (folders, then the file name); the extension is kept.
     With folders the new album goes next to the old one, which then goes away; with ``base``
-    (the target folder of the user) everything goes there instead."""
+    (the target folder of the user) everything goes there instead. ``discs``: see ``album_home``."""
     parts = [p.strip().rstrip(". ") or "_" for p in parts if p.strip()]
     if not parts:
         return track.path
     rel = os.path.join(*parts) + os.path.splitext(track.path)[1]
-    home = base or (os.path.dirname(album_home(track.folder)) if len(parts) > 1 else track.folder)
+    home = base or (os.path.dirname(album_home(track.folder, discs=discs)) if len(parts) > 1 else track.folder)
     target = os.path.normpath(os.path.join(home, rel))
     return fit_path(target) if sys.platform == "win32" else fit_names(target)
 
@@ -116,14 +121,15 @@ def _is_inside(path: str, folder: str) -> bool:
     return os.path.normcase(os.path.normpath(path)).startswith(os.path.normcase(os.path.normpath(folder)) + os.sep)
 
 
-def emptied_album_folders(moves: list[tuple[str, str]]) -> list[str]:
+def emptied_album_folders(moves: list[tuple[str, str]], discs=frozenset()) -> list[str]:
     """Album folders no longer needed after ``moves`` (old path, new path): no file went into
-    them and no audio file is left anywhere below them. Other leftovers do not count."""
+    them and no audio file is left anywhere below them. Other leftovers do not count.
+    ``discs``: see ``album_home``, as it was before the files moved."""
     moved = [(old, new) for old, new in moves if os.path.normcase(old) != os.path.normcase(new)]
     old_folders = frozenset(os.path.normcase(os.path.normpath(os.path.dirname(old))) for old, _new in moved)
     targets: dict[str, list[str]] = {}
     for old, new in moved:
-        targets.setdefault(album_home(os.path.dirname(old), old_folders), []).append(new)
+        targets.setdefault(album_home(os.path.dirname(old), old_folders, discs), []).append(new)
     return [root for root, news in targets.items()
             if len(pathlib.PurePath(root).parts) > 2                       # never a drive or a top folder
             and not any(_is_inside(new, root) for new in news) and not _has_audio(root)]
@@ -171,12 +177,12 @@ def _junk_in(folder: str) -> list[str]:
     return out
 
 
-def leftovers_in_renamed_albums(moves: list[tuple[str, str]]) -> list[str]:
+def leftovers_in_renamed_albums(moves: list[tuple[str, str]], discs=frozenset()) -> list[str]:
     """Albums that stayed in their folder (same name, or only the case differs): what is left
     beside the audio files (images, cue sheets, ...). Skipped if the folder holds other audio."""
     news: dict[str, set[str]] = {}
     for old, new in moves:
-        news.setdefault(album_root(os.path.dirname(old)), set()).add(os.path.normcase(os.path.normpath(new)))
+        news.setdefault(_root(os.path.dirname(old), discs), set()).add(os.path.normcase(os.path.normpath(new)))
     out: list[str] = []
     for root, targets in news.items():
         if not os.path.isdir(root) or len(pathlib.PurePath(root).parts) <= 2:

@@ -1040,9 +1040,11 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------ converters
     def _rename(self, pairs: list[tuple[Track, str]], label: str, remove_old_albums: bool = False,
                 rip_files: bool = False):
+        from ..websources import albumauto
         rec = Recorder(label)
         errors = []
         moves = []
+        discs = albumauto.numbered_discs(list(self.model.rows) + [t for t, _new in pairs])    # before they move
         for t, new in pairs:
             rec.before(t)
             try:
@@ -1059,13 +1061,13 @@ class MainWindow(QMainWindow):
         if rip_files:                             # before the clean-up, which would take them along
             convert.carry_rip_files(moves)
         if remove_old_albums:
-            self._trash_old_albums(moves)
+            self._trash_old_albums(moves, discs)
         self._update_actions()
 
-    def _trash_old_albums(self, moves: list[tuple[str, str]]) -> None:
+    def _trash_old_albums(self, moves: list[tuple[str, str]], discs=frozenset()) -> None:
         """The albums now live in their new folders: the old ones, with whatever is left in them
         (images, cue sheets, ...), go to the recycle bin."""
-        leftovers = convert.emptied_album_folders(moves) + convert.leftovers_in_renamed_albums(moves)
+        leftovers = convert.emptied_album_folders(moves, discs) + convert.leftovers_in_renamed_albums(moves, discs)
         stop = getattr(self, "current_dir", "") or ""
         removed = convert.remove_empty_folders(leftovers, stop)
         leftovers = [f for f in leftovers if f not in removed and os.path.exists(f)]
@@ -1982,8 +1984,10 @@ class MainWindow(QMainWindow):
         folders, with what is left in them (images, ...), go to the recycle bin; folders left
         empty above them are removed. Returns moved files, removed folders, errors."""
         from .. import librarycleanup
+        from ..websources import albumauto
         rec = Recorder(tr("Bibliothek aufräumen"))
         moves, errors, touched = [], [], []
+        discs = albumauto.numbered_discs([t for split in splits for t in split.tracks])      # before they move
         for split in splits:
             for t, new in librarycleanup.moves(split):
                 [t] = self._loaded([t])
@@ -1999,7 +2003,7 @@ class MainWindow(QMainWindow):
         self.undo.push(rec.finish())
         self.model.refresh_tracks(touched)
         convert.carry_rip_files(moves)
-        old_folders = convert.emptied_album_folders(moves)
+        old_folders = convert.emptied_album_folders(moves, discs)
         trashed = [f for f in old_folders if trash.discard(f)]
         parents = [os.path.dirname(f) for f in trashed]
         removed = len(trashed) + len(librarycleanup.remove_empty_folders(parents, library))

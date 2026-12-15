@@ -295,7 +295,7 @@ class DialogTests(unittest.TestCase):
         dialog.return_value.cleanup.return_value = False
         dialog.return_value.target.return_value = ""
         with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog), \
-                mock.patch.object(namescheme, "target_path", lambda t, _tokens, _base="": t.path + ".neu"), \
+                mock.patch.object(namescheme, "target_path", lambda t, *_args: t.path + ".neu"), \
                 mock.patch.object(w, "_rename") as rename:
             w.rename_all_files()
         self.assertEqual(dialog.call_args.args[0], rows)
@@ -622,7 +622,7 @@ class DialogTests(unittest.TestCase):
         dialog.return_value.cover_file.return_value = True
         order = []
         with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog), \
-                mock.patch.object(namescheme, "target_path", lambda t, _tokens, base="": t.path), \
+                mock.patch.object(namescheme, "target_path", lambda t, *_args: t.path), \
                 mock.patch.object(w, "_rename", lambda *a, **k: order.append(("rename", k))), \
                 mock.patch("psytags.coverfile.write_album_covers", lambda tracks: order.append(("cover", tracks)) or []):
             w.rename_all_files()
@@ -646,7 +646,7 @@ class DialogTests(unittest.TestCase):
         dialog.return_value.cleanup.return_value = False
         dialog.return_value.target.return_value = "/done"
         with mock.patch("psytags.ui.dialogs.rename.RenameDialog", dialog), \
-                mock.patch.object(namescheme, "target_path", lambda t, _tokens, base="": base + "/x.mp3"), \
+                mock.patch.object(namescheme, "target_path", lambda t, _tokens, base="", *_args: base + "/x.mp3"), \
                 mock.patch.object(w, "_rename") as rename:
             w.rename_all_files()
         self.assertEqual(rename.call_args.args[0][0][1], "/done/x.mp3")

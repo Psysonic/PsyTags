@@ -531,12 +531,22 @@ def initial_align(tracks: list, album: Album, max_gap: float = 3.0) -> list:
     return prealign(tracks, album)
 
 
+def _numbered(tracks: list) -> dict[str, str]:
+    return numbered_folders((t.folder, albummatch.norm(albummatch.base_title(_first(t, "ALBUM")))) for t in tracks)
+
+
+def numbered_discs(tracks: list) -> frozenset[str]:
+    """The folders named only 1, 2, 3 that are the discs of one album. Their names alone do not
+    tell, so renaming has to ask before the files move."""
+    return frozenset(_numbered(tracks))
+
+
 def group_albums(tracks: list) -> list[list]:
     """One album per folder and album name (case, spaces and edition notes aside); disc folders (CD1, Disc 2) of an album belong
     together, and so do folders named only 1, 2, 3. Album folders side by side never merge on their own; albums merged in the list
     share an ``album_link`` and stay one album."""
     groups: dict[tuple, list] = {}
-    numbered = numbered_folders((t.folder, albummatch.norm(albummatch.base_title(_first(t, "ALBUM")))) for t in tracks)
+    numbered = _numbered(tracks)
     for t in tracks:
         link = getattr(t, "album_link", None)
         if link is not None:
