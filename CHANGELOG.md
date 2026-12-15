@@ -19,6 +19,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- At some window widths, the buttons "Selection" and "All" of the Cover step were cut to "sw" and "Alle": the step bar laid the steps out in one row because they fitted, but then gave every step the same width, too little for the Cover step with a long source name such as "All in their order". Every step now keeps the width it needs, in one row and in two, also after choosing another source.
 - Starting PsyTags no longer spends time looking for a stand-in for the font "JetBrains Mono" where it is not installed ("Populating font family aliases took … ms" in the terminal). Path fields use the first installed monospace font instead.
 - Dialogs and the other windows of PsyTags always open fully on a screen. A dialog could open partly off the screen, with its buttons below the edge: its remembered place only needed its title bar to be visible, and a dialog that grew after opening was not checked at all. A dialog larger than the screen now shrinks to fit, down to its smallest size.
 - On network shares, a file can refuse to open for a moment, as macOS over NFS does with "RPC struct is bad". Reading or writing its tags then failed at once. PsyTags now tries such a file twice more after a short pause. An error in the middle of writing is not repeated.
