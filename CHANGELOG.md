@@ -17,6 +17,7 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Fixed
 
 - Cleaning up old folders after renaming did nothing on network drives without a recycle bin, such as NFS shares on macOS: the leftovers could not go to the recycle bin, and a folder holding only ".DS_Store" never counted as empty. On such drives the leftovers now go to the folder "_psytags_trash" at the top of the drive, and files the system writes by itself (".DS_Store", "._*", "Thumbs.db", "desktop.ini") are deleted. This also applies to "Clean up library…" and to files moved to the recycle bin from the summary.
+- Files tagged as a set of several CDs become one CD when they are assigned to a release with a single disc, from MusicBrainz as well as Discogs. Before, the old disc numbers stayed and kept the album split.
 - In "Check the assignment", the title and length columns of the source can be resized, and long titles fit at first instead of being cut off. Reported by moldavia on Discord.
 - Files of one folder whose album names differ only in upper and lower case, spaces or an edition note ("Band and Album", "Band And Album", "Band and Album (Bonus Tracks)") count as one album in the list and in the automatic run.
 - The automatic run no longer gives up with "several editions with different track lists" when an instrumental or live edition of the album exists with the same lengths; for an album name without such a note, the plain edition wins.
