@@ -454,6 +454,123 @@ class BlockMoveTests(unittest.TestCase):
         self.assertEqual(self._order(d), [0, 1, 3, 2, 4, 5])
 
 
+class SetAsideTests(unittest.TestCase):
+    """Files without a fitting title stand below the tracks and get no tags."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+        cls.dir = tempfile.mkdtemp()
+        cls.orig_config_dir = config.config_dir
+        config.config_dir = lambda: cls.dir
+
+    @classmethod
+    def tearDownClass(cls):
+        config.config_dir = cls.orig_config_dir
+        shutil.rmtree(cls.dir, ignore_errors=True)
+
+    def setUp(self):
+        from psytags.i18n import language, set_language
+        self.addCleanup(set_language, language())
+        set_language("de")
+
+    def _dialog(self, titles, songs=("One", "Two", "Three", "Four"), lengths=(), secs=()):
+        from psytags.track import Track
+        from psytags.ui.dialogs.tagsources import AdjustDialog
+        from psytags.websources.base import Album
+        files = []
+        for i, title in enumerate(titles):
+            t = Track(os.path.join(tempfile.gettempdir(), "album", f"{title}.mp3"))
+            t.set("TITLE", title)
+            if secs:
+                t.data.info.length = secs[i]
+            files.append(t)
+        d = AdjustDialog(Album(fields={"TITLE": list(songs)}, per_track={"TITLE"}, tracks=len(songs),
+                               lengths=list(lengths)), files)
+        self.addCleanup(d.deleteLater)
+        return d
+
+    @staticmethod
+    def _names(d):
+        return [t.filename[:-4] if t is not None else None for t in d.files]
+
+    @staticmethod
+    def _rows(d):
+        return [d.table.topLevelItem(r).text(1) or d.table.topLevelItem(r).text(0)
+                for r in range(d.table.topLevelItemCount())]
+
+    def test_they_stand_under_a_heading_and_are_not_written(self):
+        d = self._dialog(["Two", "Xyz", "Four", "Qrs"])
+        self.assertEqual(self._names(d), [None, "Two", None, "Four", "Xyz", "Qrs"])
+        self.assertEqual(self._rows(d), ["(ohne Datei)", "Two.mp3", "(ohne Datei)", "Four.mp3",
+                                         "Ohne passenden Titel, bleiben unverändert", "Xyz.mp3", "Qrs.mp3"])
+        self.assertEqual(d.source_table.topLevelItemCount(), d.table.topLevelItemCount())
+        self.assertEqual([t.filename for t, _v in d.plan()], ["Two.mp3", "Four.mp3"])
+        self.assertEqual(d.leftovers(), [])
+
+    def test_no_heading_when_every_file_has_a_track(self):
+        self.assertEqual(self._rows(self._dialog(["One", "Two", "Three", "Four"])),
+                         ["One.mp3", "Two.mp3", "Three.mp3", "Four.mp3"])
+
+    def test_dropped_on_an_empty_track_a_file_fills_it_and_the_others_stay(self):
+        d = self._dialog(["Two", "Xyz", "Four", "Qrs"])
+        d.table.dropped.emit([6], 2)                       # "Qrs", below the heading
+        self.assertEqual(self._names(d), [None, "Two", "Qrs", "Four", "Xyz"])
+        self.assertEqual(d.table.selected_rows(), [2])
+
+    def test_dropped_between_two_files_the_next_empty_track_makes_room(self):
+        d = self._dialog(["One", "Two", "Four", "Xyz"])
+        d.table.dropped.emit([5], 1)
+        self.assertEqual(self._names(d), ["One", "Xyz", "Two", "Four"])
+
+    def test_dropped_below_the_tracks_a_file_leaves_its_track_empty(self):
+        d = self._dialog(["One", "Two", "Four", "Xyz"])
+        d.table.dropped.emit([1], d.table.topLevelItemCount())
+        self.assertEqual(self._names(d), ["One", None, None, "Four", "Xyz", "Two"])
+
+    def test_up_takes_a_file_to_the_nearest_empty_track(self):
+        d = self._dialog(["One", "Two", "Four", "Xyz"])
+        d.table.setCurrentItem(d.table.topLevelItem(5))
+        d._move(-1)
+        self.assertEqual(self._names(d), ["One", "Two", "Xyz", "Four"])
+        self.assertEqual(d.table.selected_rows(), [2])
+
+    def test_up_takes_several_files_to_the_empty_tracks(self):
+        d = self._dialog(["Two", "Xyz", "Four", "Qrs"])
+        for r in (5, 6):
+            d.table.topLevelItem(r).setSelected(True)
+        d._move(-1)
+        self.assertEqual(self._names(d), ["Xyz", "Two", "Qrs", "Four"])
+
+    def test_an_empty_track_moved_below_the_tracks_leaves_no_empty_row_there(self):
+        d = self._dialog(["One", "Two", "Three", "Xyz"])
+        d.table.setCurrentItem(d.table.topLevelItem(3))
+        d._move(1)
+        self.assertEqual(self._names(d), ["One", "Two", "Three", "Xyz"])
+
+    def test_the_heading_cannot_be_marked_or_moved(self):
+        d = self._dialog(["One", "Two", "Four", "Xyz"])
+        before = self._names(d)
+        d.table.dropped.emit([4], 0)
+        self.assertEqual(self._names(d), before)
+        self.assertFalse(d.table.topLevelItem(4).flags() & Qt.ItemFlag.ItemIsSelectable)
+
+    def test_the_button_says_how_many_fit_and_whether_anything_changed(self):
+        d = self._dialog(["Two", "Xyz", "Four", "Qrs"])
+        self.assertEqual(d.result.text(), "")
+        d._realign(False)
+        self.assertEqual(d.result.text(), "Nach Titel: 2 von 4 Dateien passen, Reihenfolge unverändert")
+        d.table.dropped.emit([6], 2)
+        self.assertEqual(d.result.text(), "")              # no longer true after moving a file
+        d._realign(False)
+        self.assertEqual(d.result.text(), "Nach Titel: 2 von 4 Dateien passen")
+
+    def test_by_length_counts_the_files_whose_length_fits(self):
+        d = self._dialog(["One", "Two", "Xyz"], lengths=["3:00", "4:00", "5:00", "6:00"], secs=[181.0, 260.0, 100.0])
+        d._realign(True)
+        self.assertEqual(d.result.text(), "Nach Länge: 1 von 3 Dateien passen, Reihenfolge unverändert")
+
+
 class DvdTracksBoxTests(unittest.TestCase):
     """The adjust dialog offers the tracks of a DVD only when files are left for them."""
 
@@ -497,7 +614,8 @@ class DvdTracksBoxTests(unittest.TestCase):
         self.assertEqual(d.album.tracks, 2)
         d.dvd_box.setChecked(True)
         self.assertEqual(d.album.tracks, 4)
-        self.assertEqual(d.source_table.topLevelItemCount(), 4)
+        shown = [d.source_table.topLevelItem(r).text(1) for r in range(d.source_table.topLevelItemCount())]
+        self.assertEqual([title for title in shown if title], ["One", "Two", "Film", "Live Song"])
 
     def test_a_file_with_a_dvd_title_ticks_it_and_lands_there(self):
         d = self._dialog(["One", "Two", "Live Song"])
