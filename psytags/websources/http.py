@@ -83,6 +83,14 @@ class ServerError(FetchError):
     """The server failed by itself (HTTP 5xx); asking again later can work."""
 
 
+# Addresses of own MusicBrainz servers ("https://host/path/ws/2/"), added by the MusicBrainz source
+musicbrainz_servers: set[str] = set()
+
+
+def _is_musicbrainz(url: str) -> bool:
+    return _host(url).endswith("musicbrainz.org") or url.startswith(tuple(musicbrainz_servers))
+
+
 def _host(url: str) -> str:
     return urllib.parse.urlsplit(url).hostname or url
 
@@ -90,8 +98,9 @@ def _host(url: str) -> str:
 def _service(url: str) -> str:
     """The name people know for the server of ``url``."""
     host = _host(url)
-    for end, name in (("musicbrainz.org", "MusicBrainz"), ("discogs.com", "Discogs"),
-                      ("coverartarchive.org", "Cover Art Archive"), ("last.fm", "Last.fm")):
+    if _is_musicbrainz(url):
+        return "MusicBrainz"
+    for end, name in (("discogs.com", "Discogs"), ("coverartarchive.org", "Cover Art Archive"), ("last.fm", "Last.fm")):
         if host.endswith(end):
             return name
     return host
@@ -125,7 +134,7 @@ def describe(url: str) -> str:
     """A running request in words. Never the query of the address: it can hold an API key."""
     parts = urllib.parse.urlsplit(url)
     host = parts.hostname or ""
-    if host.endswith("musicbrainz.org"):
+    if _is_musicbrainz(url):
         return tr("MusicBrainz: Suche") if "query=" in parts.query else tr("MusicBrainz: Album-Daten")
     if host.endswith("coverartarchive.org"):
         return tr("Cover Art Archive: Cover")

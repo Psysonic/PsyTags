@@ -6,7 +6,10 @@ names to its native keys.
 """
 from __future__ import annotations
 
+import errno
+import logging
 import os
+import time
 import weakref
 from dataclasses import dataclass, field
 from threading import Lock
@@ -25,6 +28,14 @@ SUPPORTED_EXTENSIONS = (
     "aac aif aifc aiff ape dsf flac m4a m4b mp2 mp3 mp4 mpc oga ogg opus "
     "spx tak tta wav wma wv"
 ).split()
+_EXTENSIONS = frozenset(SUPPORTED_EXTENSIONS)
+
+
+def is_audio_name(name: str) -> bool:
+    """An audio file by its name. "._song.flac" is no song but the sidecar macOS writes beside
+    every file on shares without extended attributes (NFS, SMB, FAT); it only holds metadata."""
+    name = os.path.basename(name)
+    return not name.startswith("._") and os.path.splitext(name)[1].lower().lstrip(".") in _EXTENSIONS
 
 # ---------------------------------------------------------------------------
 # ID3v2
@@ -174,6 +185,25 @@ class Cover:
 
 _covers_lock = Lock()                       # folders are read by several threads
 _known_covers: weakref.WeakValueDictionary = weakref.WeakValueDictionary()
+log = logging.getLogger(__name__)
+# A network share can refuse to open a file now and then (macOS over NFS: "RPC struct is bad")
+_PASSING = {e for e in (getattr(errno, "EBADRPC", None), getattr(errno, "ESTALE", None)) if e is not None}
+_PASSING_WAITS = (0.5, 2.0)                 # seconds before the second and the third try
+
+
+def _again(action, path: str):
+    """``action()``, once more when the file could not be opened for a passing reason. Only an
+    error from open() carries a file name: then nothing has been written yet and a new try is
+    safe. An error in the middle of reading or writing is passed on at once."""
+    for wait in _PASSING_WAITS + (None,):
+        try:
+            return action()
+        except Exception as e:
+            cause = e if isinstance(e, OSError) else e.__cause__ or e.__context__
+            if wait is None or not (isinstance(cause, OSError) and cause.errno in _PASSING and cause.filename):
+                raise
+            log.warning("Cannot open %s (%s), again in %s s", path, cause.strerror, wait)
+            time.sleep(wait)
 
 
 def shared(cover: Cover) -> Cover:
@@ -218,6 +248,10 @@ def _add(fields: dict[str, list[str]], name: str, values) -> None:
 # Reading
 
 def read(path: str) -> TagData:
+    return _again(lambda: _read(path), path)
+
+
+def _read(path: str) -> TagData:
     path = longpath.io(path)
     ext = os.path.splitext(path)[1].lower().lstrip(".")
     if ext in ("mp3", "mp2", "aac"):
@@ -449,6 +483,11 @@ def _read_mp4(f: MP4, td: TagData) -> None:
 def write(path: str, fields: dict[str, list[str]], covers: list[Cover] | None,
           id3_version: int = 3, write_id3v1: bool = False) -> None:
     """Replace the tag of ``path`` with ``fields`` (and ``covers`` if not None)."""
+    _again(lambda: _write(path, fields, covers, id3_version, write_id3v1), path)
+
+
+def _write(path: str, fields: dict[str, list[str]], covers: list[Cover] | None,
+           id3_version: int, write_id3v1: bool) -> None:
     path = longpath.io(path)
     ext = os.path.splitext(path)[1].lower().lstrip(".")
     fields = {k.upper(): [v for v in vals if v != ""] for k, vals in fields.items()}
