@@ -6,6 +6,7 @@ import re
 import threading
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 from typing import Callable
 
@@ -117,7 +118,14 @@ def _without_address(e: http.FetchError, base: str) -> http.FetchError:
         text += f" ({type(e.__cause__).__name__})"
     for part in (base, http._host(base)):
         text = text.replace(part, tr("MusicBrainz-Server"))
-    return type(e)(text, e.plain if isinstance(e, (http.NotFound, http.ServerError)) else _unreachable())
+    if isinstance(e, (http.NotFound, http.ServerError)):
+        words = e.plain
+    elif isinstance(e.__cause__, urllib.error.HTTPError):
+        words = tr("Ihr MusicBrainz-Server hat die Anfrage abgelehnt. Geschieht das bei jedem Album, "
+                   "prüfen Sie die Adresse in den Optionen.")
+    else:
+        words = _unreachable()
+    return type(e)(text, words)
 
 
 def _get(url: str) -> dict:

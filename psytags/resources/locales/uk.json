@@ -356,6 +356,7 @@
   "Building blocks for": "Блоки для",
   "Several CDs": "Кілька дисків",
   "One CD": "Один диск",
+  "Your MusicBrainz server turned the request down. If this happens with every album, check its address in the options.": "Ваш сервер MusicBrainz відхилив запит. Якщо так з кожним альбомом, перевірте адресу в параметрах.",
   "Replace existing covers": "Замінювати наявні обкладинки",
   "Replaces the list with another folder.": "Замінює список іншою текою.",
   "Result": "Результат",

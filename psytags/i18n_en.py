@@ -378,6 +378,8 @@ EN_MORE: dict[str, str] = {
     'MusicBrainz-Server': 'MusicBrainz server',
     'Für einen eigenen Server. PsyTags fragt ihn ohne Pause zwischen den Anfragen.':
         'For your own server. PsyTags asks it without a pause between requests.',
+    'Ihr MusicBrainz-Server hat die Anfrage abgelehnt. Geschieht das bei jedem Album, prüfen Sie die Adresse in den Optionen.':
+        'Your MusicBrainz server turned the request down. If this happens with every album, check its address in the options.',
     'Eigener MusicBrainz-Server nicht erreichbar, Adresse in den Optionen prüfen':
         'Your MusicBrainz server cannot be reached, check its address in the options',
     'Neue Versuche bei ausgelastetem Server': 'Further tries when the server is busy',

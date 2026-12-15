@@ -346,6 +346,7 @@
   "Building blocks for": "Elemek ehhez:",
   "Several CDs": "Több CD",
   "One CD": "Egy CD",
+  "Your MusicBrainz server turned the request down. If this happens with every album, check its address in the options.": "A saját MusicBrainz-szerver elutasította a kérést. Ha ez minden albumnál előfordul, ellenőrizze a címét a beállításokban.",
   "Replace existing covers": "Meglévő borítók cseréje",
   "Replaces the list with another folder.": "A listát egy másik mappára cseréli.",
   "Result": "Eredmény",
