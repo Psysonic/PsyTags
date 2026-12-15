@@ -73,8 +73,8 @@ def _is_official(url: str) -> bool:
 
 
 def _polite(call: Callable):
-    """One request per second on musicbrainz.org, none on an own server; a busy server (HTTP 503) gets more tries with growing pauses,
-    as many and as far apart as the options say."""
+    """One request per second on musicbrainz.org, no pause on an own server. A busy server
+    (HTTP 503) gets more tries with growing pauses, as many and as far apart as the options say."""
     waits: list[int] | None = None          # read on the first busy answer only
     attempt = 0
     while True:

@@ -1,11 +1,10 @@
 """Automatic album choice from a tag source: candidates, lookups, and what gets written."""
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
-
 import itertools
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from ..albumorder import is_disc_folder
