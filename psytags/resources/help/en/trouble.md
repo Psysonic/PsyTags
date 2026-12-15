@@ -7,7 +7,7 @@ Why single albums stay open is explained under [The summary](help:summary).
 | Problem | What helps |
 |---|---|
 | Something looks wrong after the run | **Undo** (Ctrl+Z), while the program is running. Work on [copies](help:start) first. |
-| The run is slow | MusicBrainz allows only one request per second, and the mood analysis listens to each song. With many albums this takes a while. |
+| The run is slow | musicbrainz.org allows only one request per second (an [own server](help:sources) does not), and the mood analysis listens to each song. With many albums this takes a while. |
 | "All albums in this list are already done" | Finished albums do not run again in this session. Load the folder again or do single steps by hand. |
 | The summary is empty | It shows the last automatic run of this session. After a restart there is none yet. |
 
@@ -18,7 +18,7 @@ Why single albums stay open is explained under [The summary](help:summary).
 | Write errors | The file is read-only or open in a player. Close the player and try again. |
 | A file cannot be read or tagged | It is probably damaged. Check whether it plays. |
 | Songs are missing from the album | PsyTags cannot add them. The album stays open, unless only the last track is missing. |
-| Images or cue files are gone after renaming | They are in the recycle bin if cleaning up old folders was on. |
+| Images or cue files are gone after renaming | They are in the recycle bin if cleaning up old folders was on. On a drive without a recycle bin, as many network drives are, they are in the folder `_psytags_trash` at the top of that drive. |
 
 ## Moods
 
