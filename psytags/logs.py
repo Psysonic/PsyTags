@@ -47,7 +47,10 @@ def setup() -> None:
     handler.setFormatter(_NoSecrets("%(asctime)s %(levelname)s %(threadName)s %(name)s: %(message)s"))
     log.addHandler(handler)
     log.setLevel(logging.INFO)
-    faulthandler.enable(file=_crash_file, all_threads=True)
+    try:
+        faulthandler.enable(file=_crash_file, all_threads=True)
+    except (OSError, RuntimeError) as error:    # seen on Macs with Apple silicon: no signal stack to be had
+        log.warning("No crash trace: %s", error)
 
     previous, previous_thread = sys.excepthook, threading.excepthook
 
