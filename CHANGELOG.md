@@ -4,20 +4,36 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
-## [1.7.0] - 2026-12-14
+## [1.7.0] - 2026-12-15
 
 ### Added
 
+- Renaming can name albums with one CD differently from albums with several, for instance without the disc number: tick "Name albums with one CD differently" in the Rename window and switch between "Several CDs" and "One CD" to edit each set of building blocks. Without the tick one scheme applies to all albums, as before. Both schemes and the folder settings can also be set under Options → Automatic → Rename.
+- PsyTags keeps a log: errors and crashes go to "psytags.log" and "psytags-crash.log" in its settings folder, for instance files it cannot write and albums the automatic run fails on. The help page "Troubleshooting" says where to find them. API keys in addresses and the address of an own MusicBrainz server are left out.
+- An own MusicBrainz server, such as a mirror run with musicbrainz-docker, can be entered under Options → Automatic → Tags → MusicBrainz server. PsyTags then asks it instead of musicbrainz.org, without the pause of one second between requests that musicbrainz.org needs, and fetches several editions of an album at once. The progress window and the help mention the limit of one request per second only for musicbrainz.org.
 - The mood analysis can use the graphics card ("Use graphics card" in Options › Automatic › Moods, on by default): through DirectML on Windows, through WebGPU on Linux (Vulkan) and on Macs with Apple silicon from macOS 14 (Metal); Intel Macs stay on the processor, because ONNX Runtime no longer supports them. It is about three to five times faster. On Linux and macOS a short comparison when the models load keeps the processor if it is faster, as with a software Vulkan driver; without a suitable card, or if the card fails during a run, the processor takes over and the run goes on.
 
 ### Changed
 
+- When songs already have moods from PsyTags, the automatic run asks before it starts whether to keep them or analyze them again; before, it always analyzed them again after a restart. "Existing moods" under Options → Automatic → Moods sets a fixed answer. Missing moods and those from other programs are always analyzed.
+- Folders on network drives load faster: when the first files answer slowly, PsyTags reads eight at a time. On a local disk it keeps reading one after the other, which is faster there.
 - Version 1.7.0 instead of 1.6.1, because this release adds features.
-- What's New has the highlights of 1.7.0.
+- What's New has the highlights of 1.7.0, among them the own MusicBrainz server and the naming scheme for albums with one CD.
 - The automatic no longer fingerprints albums it cannot find by their tags. With a song missing on the disk, the fingerprint often found every song but no album, and the run spent minutes on one album. After a run, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound; the right-click "Recognize by fingerprint" stays. The AcoustID switch in the options is gone, as the fingerprint only runs when asked for.
 
 ### Fixed
 
+- The progress window shows a long album name in one line, shortened with "…"; before, the name broke into two lines that were cut off at the top and bottom. The tooltip has the full name.
+- When MusicBrainz, Discogs, Last.fm or a cover source fails, the message says what happened in plain words; before, it could show a technical text with a long address. That text is now behind "Show Details", without API keys. An own MusicBrainz server that turns a request down is no longer called unreachable.
+- Closing PsyTags while it still looks for an update no longer leaves an error in the log.
+- At some window widths, the buttons "Selection" and "All" of the Cover step were cut to "sw" and "Alle": the step bar laid the steps out in one row because they fitted, but then gave every step the same width, too little for the Cover step with a long source name such as "All in their order". Every step now keeps the width it needs, in one row and in two, also after choosing another source.
+- Starting PsyTags no longer spends time looking for a stand-in for the font "JetBrains Mono" where it is not installed ("Populating font family aliases took … ms" in the terminal). Path fields use the first installed monospace font instead.
+- Dialogs and the other windows of PsyTags always open fully on a screen. A dialog could open partly off the screen, with its buttons below the edge: its remembered place only needed its title bar to be visible, and a dialog that grew after opening was not checked at all. A dialog larger than the screen now shrinks to fit, down to its smallest size.
+- On network shares, a file can refuse to open for a moment, as macOS over NFS does with "RPC struct is bad". Reading or writing its tags then failed at once. PsyTags now tries such a file twice more after a short pause. An error in the middle of writing is not repeated.
+- Cleaning up old folders after renaming did nothing on network drives without a recycle bin, such as NFS shares on macOS: the leftovers could not go to the recycle bin, and a folder holding only ".DS_Store" never counted as empty. On such drives the leftovers now go to the folder "_psytags_trash" at the top of the drive, and files the system writes by itself (".DS_Store", "._*", "Thumbs.db") are deleted. This also applies to "Clean up library…" and to files moved to the recycle bin from the summary.
+- On network shares, macOS keeps a hidden file such as "._01 Song.flac" beside every song. PsyTags took these for songs: they showed up in the list as files it cannot read, and an old album folder holding them was never cleaned up after renaming. They are now left out.
+- An error from MusicBrainz, such as "not found", was taken for a busy server when the address held the digits 503, as in some MusicBrainz IDs: PsyTags then waited almost two minutes and asked seven times before giving up. Only a real "server busy" answer is tried again now.
+- Files tagged as a set of several CDs become one CD when they are assigned to a release with a single disc, from MusicBrainz as well as Discogs. Before, the old disc numbers stayed and kept the album split.
 - In "Check the assignment", the title and length columns of the source can be resized, and long titles fit at first instead of being cut off. Reported by moldavia on Discord.
 - Files of one folder whose album names differ only in upper and lower case, spaces or an edition note ("Band and Album", "Band And Album", "Band and Album (Bonus Tracks)") count as one album in the list and in the automatic run.
 - The automatic run no longer gives up with "several editions with different track lists" when an instrumental or live edition of the album exists with the same lengths; for an album name without such a note, the plain edition wins.

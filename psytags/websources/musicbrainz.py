@@ -6,6 +6,7 @@ import re
 import threading
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 from typing import Callable
 
@@ -14,9 +15,11 @@ from ..i18n import tr
 from . import coverart, http
 from .base import Album
 
-API = "https://musicbrainz.org/ws/2/release/"
+OFFICIAL = "https://musicbrainz.org"
+API = f"{OFFICIAL}/ws/2/release/"
 _INC = "?inc=artists+artist-credits+labels+recordings+release-groups+isrcs&fmt=json"
 _INTERVAL = 1.1                         # MusicBrainz allows one request per second
+_PARALLEL = 4                           # editions fetched at once from an own server
 _LONGEST_WAIT = 60                      # seconds: no pause before a new try is longer
 _SYNTAX_CHARS = r'+!(){}\[\]^"~*?:\\/'
 _QUERY_SYNTAX = re.compile(f"[{_SYNTAX_CHARS}]")
@@ -52,21 +55,44 @@ def _count_down(attempt: int, total: int, pause: int) -> None:
             time.sleep(1)
 
 
+def server() -> str:
+    """The server from the options without trailing slash or "/ws/2"; musicbrainz.org if empty."""
+    url = str(config.settings().value("options/mb_server", "") or "").strip().rstrip("/")
+    url = url.removesuffix("/ws/2")
+    if not url:
+        return OFFICIAL
+    return url if "://" in url else f"http://{url}"
+
+
+def uses_official() -> bool:
+    """True when the requests go to musicbrainz.org, with its limit of one per second."""
+    return _is_official(server())
+
+
+def _is_official(url: str) -> bool:
+    try:
+        host = urllib.parse.urlsplit(url).hostname
+    except ValueError:                  # no address at all, such as "http://[x"
+        return False
+    return host in ("musicbrainz.org", "www.musicbrainz.org")
+
+
 def _polite(call: Callable):
-    """One request per second; a busy server (HTTP 503) gets more tries with growing pauses,
-    as many and as far apart as the options say."""
+    """One request per second on musicbrainz.org, no pause on an own server. A busy server
+    (HTTP 503) gets more tries with growing pauses, as many and as far apart as the options say."""
     waits: list[int] | None = None          # read on the first busy answer only
     attempt = 0
     while True:
-        with _lock:
-            wait = _last_call[0] + _INTERVAL - time.monotonic()
-            if wait > 0:
-                time.sleep(wait)
-            _last_call[0] = time.monotonic()
+        if _is_official(server()):
+            with _lock:
+                wait = _last_call[0] + _INTERVAL - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                _last_call[0] = time.monotonic()
         try:
             return call()
         except http.FetchError as e:
-            if "503" not in str(e):
+            if not isinstance(e, http.ServerError) or "503" not in str(e):
                 raise
             if waits is None:
                 waits = busy_waits(*_patience())
@@ -76,11 +102,50 @@ def _polite(call: Callable):
             _count_down(attempt, len(waits), waits[attempt - 1])
 
 
+def _unreachable() -> str:
+    return tr("Eigener MusicBrainz-Server nicht erreichbar, Adresse in den Optionen prüfen")
+
+
+def _without_address(e: http.FetchError, base: str) -> http.FetchError:
+    """The same error for messages and logs: the path of an own server can be what keeps it
+    private. The server's page (it may repeat the path) and the text of the cause are left out;
+    of the cause only its kind and the words of the system stay. Raise it ``from None``."""
+    text = (str(e).splitlines() or [""])[0]
+    cause = getattr(e.__cause__, "reason", e.__cause__)
+    if isinstance(cause, OSError):
+        text += f" ({type(cause).__name__}: {cause.strerror})"
+    elif e.__cause__ is not None:
+        text += f" ({type(e.__cause__).__name__})"
+    for part in (base, http._host(base)):
+        text = text.replace(part, tr("MusicBrainz-Server"))
+    if isinstance(e, (http.NotFound, http.ServerError)):
+        words = e.plain
+    elif isinstance(e.__cause__, urllib.error.HTTPError):
+        words = tr("Ihr MusicBrainz-Server hat die Anfrage abgelehnt. Geschieht das bei jedem Album, "
+                   "prüfen Sie die Adresse in den Optionen.")
+    else:
+        words = _unreachable()
+    return type(e)(text, words)
+
+
 def _get(url: str) -> dict:
+    """``url`` is an address on musicbrainz.org; the request goes to the server of the options."""
+    base = server()
+    if not _is_official(base):
+        http.musicbrainz_servers.add(f"{base}/ws/2/")
+    url = base + url.removeprefix(OFFICIAL)
     try:
         data = json.loads(_polite(lambda: http.fetch(url)))
-    except ValueError as e:
+    except http.FetchError as e:
+        if _is_official(base):
+            raise
+        raise _without_address(e, base) from None
+    except json.JSONDecodeError as e:
         raise http.FetchError(tr("MusicBrainz hat keine lesbare Antwort geliefert")) from e
+    except ValueError as e:                 # no address at all, such as "http://host:abc"
+        if _is_official(base):
+            raise http.FetchError(tr("MusicBrainz hat keine lesbare Antwort geliefert")) from e
+        raise http.FetchError(_unreachable()) from None
     if not isinstance(data, dict):
         raise http.FetchError(tr("MusicBrainz hat keine lesbare Antwort geliefert"))
     return data
@@ -232,6 +297,8 @@ def _parse_album(release: dict, audio_only: bool = False) -> Album:
         if any(values):
             album.fields[name] = values
             album.per_track.add(name)
+    if not any(rows["DISCNUMBER"]):
+        album.fields["DISCNUMBER"] = [""]       # a single disc: files tagged as part of a set lose that number
     if (release.get("cover-art-archive") or {}).get("front"):
         album.cover_url = f"{coverart.BASE}/release/{rid}/front"
     if audio and not audio_only:
@@ -239,7 +306,7 @@ def _parse_album(release: dict, audio_only: bool = False) -> Album:
     return album
 
 
-RECORDING_API = "https://musicbrainz.org/ws/2/recording/"
+RECORDING_API = f"{OFFICIAL}/ws/2/recording/"
 
 
 def recording_values(recording_id: str) -> dict[str, str]:
@@ -258,6 +325,11 @@ class Source:
     name = "MusicBrainz"
     search_fields = ("Album", "Interpret")
     index_columns = ("Score", "Type", "Artist", "Album", "Tracks", "Year", "Country", "Format", "Publisher", "CatNo")
+
+    @property
+    def workers(self) -> int:
+        """How many editions may be asked for at once: one on musicbrainz.org."""
+        return 1 if _is_official(server()) else _PARALLEL
 
     def prefill(self, tracks: list, album: str | None = None) -> list[str]:
         if not tracks:

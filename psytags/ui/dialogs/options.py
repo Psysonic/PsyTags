@@ -379,7 +379,7 @@ class OptionsDialog(QDialog):
     PAGES = ("automatic", "sources", "files", "program")
     STEPS = ("moods", "musicbrainz", "numbers", "cover", "genres")
     # where every part lives; callers may open the dialog at any of them
-    SECTION_PAGE = {**{s: "automatic" for s in STEPS}, "tagsources": "sources", "discogs": "sources",
+    SECTION_PAGE = {**{s: "automatic" for s in STEPS}, "rename": "automatic", "tagsources": "sources", "discogs": "sources",
                     "acoustid": "sources", "lastfm": "sources", "plugins": "sources", "files": "files", "program": "program", "updates": "program"}
 
     def __init__(self, opts: Options, parent=None, section: str = ""):
@@ -587,6 +587,11 @@ class OptionsDialog(QDialog):
                                           o.mood_level, "normal")
         self._row(area, tr("Menge der Moods"), self.mood_level)
         self._hint(area, tr("Gilt für neue Analysen. Vorhandene Moods ändern sich erst, wenn die Songs neu analysiert werden."))
+        self.mood_existing = self._segmented(((tr("Jedes Mal fragen"), "ask"), (tr("Behalten"), "keep"),
+                                              (tr("Neu berechnen"), "again")), o.mood_existing, "ask")
+        self._row(area, tr("Vorhandene Moods"), self.mood_existing)
+        self._hint(area, tr("Für „Alle Alben automatisch“. Fehlende Moods und solche aus anderen Programmen "
+                            "berechnet PsyTags immer."))
         self.mood_gpu = self._switch(area, tr("Grafikkarte nutzen"), o.mood_gpu)
         self._hint(area, tr("Schneller. Ohne passende Grafikkarte rechnet der Prozessor."))
 
@@ -610,6 +615,12 @@ class OptionsDialog(QDialog):
         self.prefer_digital = self._switch(area, tr("Digitale Ausgaben bevorzugen"), o.prefer_digital)
         self._hint(area, tr("Passen mehrere Ausgaben gleich gut, nimmt PsyTags die digitale. Ausgeschaltet zählt nur, "
                             "wie gut Titel und Längen passen."))
+        self.mb_server = QLineEdit(o.mb_server)
+        self.mb_server.setPlaceholderText("https://musicbrainz.org")
+        self.mb_server.setAccessibleName(tr("MusicBrainz-Server"))
+        self.mb_server.setMinimumWidth(300)         # room for a whole address
+        self._row(area, tr("MusicBrainz-Server"), self.mb_server)
+        self._hint(area, tr("Für einen eigenen Server. PsyTags fragt ihn ohne Pause zwischen den Anfragen."))
         self.mb_retries = QSpinBox()
         self.mb_retries.setRange(0, 20)
         self.mb_retries.setValue(o.mb_retries)
@@ -649,6 +660,18 @@ class OptionsDialog(QDialog):
                                           s.value("lastfm/enabled", "false") in (True, "true") or not stored)
         if not lastfm.builtin_key():
             self._hint(area, tr("Braucht den API-Key von Last.fm unter „Konten und Quellen“."))
+        self._rename_card(column)
+
+    def _rename_card(self, column: QVBoxLayout) -> None:
+        """Step 6: the naming schemes and folders the Rename window starts with."""
+        from ... import namescheme
+        from .rename import SchemeEditor
+        area, _ = self._card(column, "rename", tr("Umbenennen"), tr("Bausteine und Ordner"), "6")
+        self._hint(area, tr("Dieselben Einstellungen wie im Fenster „Umbenennen“; die Beispiele sind erfunden."))
+        self.rename_scheme = SchemeEditor(namescheme.samples())
+        self.rename_usable = True
+        self.rename_scheme.usable.connect(lambda ok: setattr(self, "rename_usable", ok))
+        area.addWidget(self.rename_scheme)
 
     def _cover_list(self, area: QVBoxLayout) -> None:
         from ...websources import coverprovider
@@ -784,6 +807,8 @@ class OptionsDialog(QDialog):
     # ------------------------------------------------------------------ values
     def accept(self):
         from ...websources import coverprovider, tagorder
+        if self.rename_usable:                  # a scheme that names nothing keeps the saved one
+            self.rename_scheme.save()
         coverprovider.save_arrangement(self.cover_list.arrangement())
         tagorder.save_arrangement(self.tag_list.arrangement())
         self.numbers.format().save()
@@ -806,11 +831,13 @@ class OptionsDialog(QDialog):
         o.drop_comments = self.drop_comments.isChecked()
         o.year_only = self.date_choice.currentData() == "year"
         o.mood_level = self.mood_level.currentData()
+        o.mood_existing = self.mood_existing.currentData()
         o.mood_gpu = self.mood_gpu.isChecked()
         o.auto_moods = self.auto_moods.isChecked()
         o.auto_numbers = self.auto_numbers.isChecked()
         o.auto_cover = self.auto_cover.isChecked()
         o.prefer_digital = self.prefer_digital.isChecked()
+        o.mb_server = self.mb_server.text().strip()
         o.mb_retries = self.mb_retries.value()
         o.mb_wait = self.mb_wait.value()
         o.replace_covers = self.replace_covers.isChecked()

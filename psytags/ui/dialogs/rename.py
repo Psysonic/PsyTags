@@ -9,12 +9,12 @@ from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QListView, QListWidget, QListWidgetItem, QPushButton,
-                               QStyle, QStyledItemDelegate, QVBoxLayout, QWidget)
+                               QSizePolicy, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget)
 
 from ... import convert, namescheme
 from ...i18n import tr
 from .. import theme
-from ..controls import dialog_heading, primary, row_button
+from ..controls import Segmented, dialog_heading, primary, row_button
 from ..persist import remember
 
 ROLE = Qt.ItemDataRole.UserRole
@@ -166,16 +166,22 @@ class SchemeEditor(QWidget):
     """The building blocks of the naming scheme and what the first of ``tracks`` is saved as."""
     usable = Signal(bool)
 
-    def __init__(self, tracks: list, parent=None):
+    def __init__(self, tracks: list, parent=None, among: list | None = None):
         super().__init__(parent)
         self.tracks = tracks
+        self._kind_of = namescheme.kinds(tracks, among)
+        # the two schemes: the one shown lives in the chips, the other one here
+        self._lists = {namescheme.MULTI: namescheme.load(namescheme.MULTI),
+                       namescheme.SINGLE: namescheme.load(namescheme.SINGLE)}
+        self._shown = namescheme.MULTI
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(14)
         lay.addWidget(self._blocks_part())
         lay.addWidget(self._saved_part())
         lay.addWidget(self._options_part())
-        self.fill(namescheme.load())
+        self.fill(self._lists[namescheme.MULTI])
+        self.single_box.setChecked(namescheme.single_enabled())
 
     # ------------------------------------------------------------------ parts
     def _blocks_part(self) -> QWidget:
@@ -186,6 +192,23 @@ class SchemeEditor(QWidget):
         label = QLabel(tr("Bausteine"))
         label.setObjectName("FieldLabel")
         column.addWidget(label)
+
+        # albums with one CD can be named without the disc number
+        self.single_box = QCheckBox(tr("Alben mit einer CD anders benennen"))
+        self.single_box.setToolTip(tr("Mehrere CDs: ein Album mit mehreren Disc-Nummern oder einer Angabe wie 1/2."))
+        self.kind = Segmented()
+        self.kind.setAccessibleName(tr("Bausteine für"))
+        self.kind.addItem(tr("Mehrere CDs"), namescheme.MULTI)
+        self.kind.addItem(tr("Eine CD"), namescheme.SINGLE)
+        self.kind.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        self.kind.setVisible(False)
+        self.kind.currentIndexChanged.connect(lambda _i: self._show_kind(self.kind.currentData()))
+        self.single_box.toggled.connect(self._single_toggled)
+        top = QHBoxLayout()
+        top.addWidget(self.single_box)
+        top.addStretch(1)
+        top.addWidget(self.kind)
+        column.addLayout(top)
 
         self.chips = _ChipList()
         self.chips.setObjectName("SchemeChips")
@@ -258,6 +281,37 @@ class SchemeEditor(QWidget):
     def _toggle_pick(self, on: bool) -> None:
         self.pick.setVisible(on)
         self.add_button.setIcon(_icon("plus", theme.ACCENT_INK if on else theme.SECONDARY))
+
+    def _single_toggled(self, on: bool) -> None:
+        self.kind.setVisible(on)
+        if not on:
+            self.kind.select(namescheme.MULTI)          # the scheme for all is the one for several CDs
+        self._changed()
+
+    def _show_kind(self, kind: str) -> None:
+        if kind == self._shown:
+            return
+        self._lists[self._shown] = self.tokens()
+        self._shown = kind
+        self.fill(self._lists[kind])
+
+    def schemes(self) -> tuple[list[str], list[str] | None]:
+        """The scheme for several CDs, and the one for one CD or None when there is only one."""
+        lists = dict(self._lists)
+        lists[self._shown] = self.tokens()
+        return lists[namescheme.MULTI], lists[namescheme.SINGLE] if self.single_box.isChecked() else None
+
+    def reset(self) -> None:
+        """"Default" for the scheme shown."""
+        self.fill(namescheme.default(self._shown))
+
+    def _example(self, kind: str | None):
+        """A file of an album of this kind, else the first one."""
+        if kind is not None:
+            for t in self.tracks:
+                if self._kind_of.get(id(t)) == kind:
+                    return t
+        return self.tracks[0] if self.tracks else None
 
     def _saved_part(self) -> QWidget:
         part = QWidget()
@@ -412,8 +466,14 @@ class SchemeEditor(QWidget):
     # ------------------------------------------------------------------ result
     def update_preview(self) -> None:
         self.chips.fit()
-        t = self.tracks[0] if self.tracks else None
+        two = self.single_box.isChecked()
+        t = self._example(self._shown if two else None)
         named = t is not None and bool(namescheme.segments(t, self.tokens()))
+        if named and two:                       # the scheme not shown must name its files too
+            other = namescheme.SINGLE if self._shown == namescheme.MULTI else namescheme.MULTI
+            if any(k == other for k in self._kind_of.values()):
+                o = self._example(other)
+                named = bool(namescheme.segments(o, self._lists[other]))
         missing = self.target_box.isChecked() and not self.target()
         self.usable.emit(named and not missing)
         if named and not missing:
@@ -422,7 +482,10 @@ class SchemeEditor(QWidget):
             self.preview.setText(html.escape(tr("Zielordner fehlt.") if named else tr("Noch kein Name.")))
 
     def save(self) -> None:
-        namescheme.save(self.tokens())
+        self._lists[self._shown] = self.tokens()
+        namescheme.save(self._lists[namescheme.MULTI], namescheme.MULTI)
+        namescheme.save(self._lists[namescheme.SINGLE], namescheme.SINGLE)
+        namescheme.set_single(self.single_box.isChecked())
         namescheme.set_cleanup(self.cleanup())
         namescheme.set_cover_file(self.cover_file())
         namescheme.set_rip_files(self.rip_files())
@@ -438,7 +501,8 @@ def _saved_as(path: str) -> str:
 
 
 class RenameDialog(QDialog):
-    def __init__(self, tracks: list, parent=None):
+    """``among``: the whole file list when ``tracks`` is only a part of it."""
+    def __init__(self, tracks: list, parent=None, among: list | None = None):
         super().__init__(parent)
         self.setWindowTitle(tr("Umbenennen"))
         self.setMinimumWidth(660)
@@ -446,13 +510,13 @@ class RenameDialog(QDialog):
         lay.setSpacing(14)
         box, _title, _subtitle = dialog_heading(tr("Umbenennen"), tr("{1} Dateien", len(tracks)))
         lay.addWidget(box)
-        self.scheme = SchemeEditor(tracks)
+        self.scheme = SchemeEditor(tracks, among=among)
         lay.addWidget(self.scheme)
 
         row = QHBoxLayout()
         reset = row_button(QPushButton(tr("Vorgabe")))
         reset.setAutoDefault(False)
-        reset.clicked.connect(lambda: self.scheme.fill(namescheme.DEFAULT))
+        reset.clicked.connect(self.scheme.reset)
         row.addWidget(reset)
         row.addStretch(1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -470,6 +534,9 @@ class RenameDialog(QDialog):
 
     def tokens(self) -> list[str]:
         return self.scheme.tokens()
+
+    def schemes(self) -> tuple[list[str], list[str] | None]:
+        return self.scheme.schemes()
 
     def target(self) -> str:
         return self.scheme.target()

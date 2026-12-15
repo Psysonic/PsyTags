@@ -7,7 +7,7 @@ Warum einzelne Alben offen bleiben, steht unter [Die Übersicht](help:summary).
 | Problem | Was hilft |
 |---|---|
 | Etwas sieht nach dem Lauf falsch aus | **Rückgängig** (Strg+Z), solange das Programm läuft. Arbeiten Sie zuerst an [Kopien](help:start). |
-| Der Lauf ist langsam | MusicBrainz erlaubt nur eine Anfrage pro Sekunde, die Mood-Analyse hört jeden Song an. Bei vielen Alben dauert das. |
+| Der Lauf ist langsam | musicbrainz.org erlaubt nur eine Anfrage pro Sekunde (ein [eigener Server](help:sources) nicht), die Mood-Analyse hört jeden Song an. Bei vielen Alben dauert das. |
 | „Alle Alben dieser Liste sind schon erledigt“ | Erledigte Alben laufen in dieser Sitzung nicht noch einmal. Laden Sie den Ordner neu oder arbeiten Sie einzelne Schritte von Hand ab. |
 | Die Übersicht ist leer | Sie zeigt den letzten automatischen Lauf dieser Sitzung. Nach einem Neustart gibt es noch keinen. |
 
@@ -18,7 +18,7 @@ Warum einzelne Alben offen bleiben, steht unter [Die Übersicht](help:summary).
 | Schreibfehler | Die Datei ist schreibgeschützt oder von einem Player geöffnet. Schließen Sie den Player und versuchen Sie es erneut. |
 | Eine Datei lässt sich nicht lesen oder taggen | Sie ist wahrscheinlich beschädigt. Prüfen Sie, ob sie sich abspielen lässt. |
 | Songs fehlen im Album | Das kann PsyTags nicht ergänzen. Das Album bleibt offen, außer es fehlt nur der letzte Track. |
-| Nach dem Umbenennen fehlen Bilder oder Cue-Dateien | Sie liegen im Papierkorb, wenn das Aufräumen alter Ordner eingeschaltet war. |
+| Nach dem Umbenennen fehlen Bilder oder Cue-Dateien | Sie liegen im Papierkorb, wenn das Aufräumen alter Ordner eingeschaltet war. Hat das Laufwerk keinen Papierkorb, wie viele Netzlaufwerke, liegen sie im Ordner `_psytags_trash` oben auf diesem Laufwerk. |
 
 ## Moods
 
@@ -39,3 +39,7 @@ Warum einzelne Alben offen bleiben, steht unter [Die Übersicht](help:summary).
 | Kein Cover | Das Cover Art Archive braucht eine MusicBrainz-ID. Fügen Sie weitere Quellen mit [Cover-Plugins](help:plugins) hinzu. |
 | Cover zu klein | Die [Mindestgröße](help:covers) senken oder eine andere Quelle verwenden. |
 | Keine Genres | Last.fm kennt das Album nicht, oder der Schritt Genres ist unter **Optionen → Automatik** aus. Ein selbst gebautes PsyTags braucht einen eigenen API-Key. |
+
+## Protokoll
+
+PsyTags schreibt Fehler und Abstürze in den Einstellungsordner: `psytags.log` (wird bei 1 MB weitergeschoben, drei ältere bleiben) und `psytags-crash.log`. Der Ordner ist unter Windows `%LOCALAPPDATA%\psytags`, unter Linux `~/.config/psytags` und unter macOS `~/Library/Preferences/psytags`. Hängen Sie die Dateien an, wenn Sie einen Fehler melden. Sie nennen Ordner, Dateien und Alben; sehen Sie sie vorher durch. PsyTags verschickt sie nicht. Einträge in `psytags-crash.log` bedeuten unter Windows nicht immer einen Absturz. Adressen stehen darin ohne ihren Teil nach dem `?`, denn dort kann ein Schlüssel stehen.

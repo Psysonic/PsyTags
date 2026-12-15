@@ -33,9 +33,15 @@ class Work(QRunnable):
         try:
             result = self.fn(self.sig.progress.emit)
         except BaseException as e:          # noqa: BLE001 - every failure goes back to the dialog
-            self.sig.done.emit(None, e)
+            self._finish(None, e)
         else:
-            self.sig.done.emit(result, None)
+            self._finish(result, None)
+
+    def _finish(self, result, error) -> None:
+        try:
+            self.sig.done.emit(result, error)
+        except RuntimeError:                # PsyTags was closed meanwhile, nobody waits for it
+            pass
 
 
 def start(fn, done, progress=None) -> Work:

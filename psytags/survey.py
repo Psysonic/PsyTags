@@ -39,7 +39,7 @@ def audio_files(folder: str) -> list[str]:
     for root, dirs, names in os.walk(longpath.io(folder)):
         dirs.sort(key=str.lower)
         for n in sorted(names, key=str.lower):
-            if os.path.splitext(n)[1].lower().lstrip(".") in AUDIO_EXT:
+            if tags.is_audio_name(n):
                 out.append(os.path.join(root, n).removeprefix("\\\\?\\"))
     return out
 

@@ -10,16 +10,20 @@ Im Schritt 6 nimmt **Auswahl** die markierten Dateien und **Alle** die ganze Lis
 - Ein Klick auf einen Baustein entfernt ihn, Ziehen ändert die Reihenfolge. Mit der Tastatur verschiebt Alt+Pfeiltaste den Baustein, Entf entfernt ihn.
 - **Neuer Ordner** trennt den Ordnernamen vom Dateinamen.
 - **Vorgabe** stellt das mitgelieferte Schema wieder her.
+- **Alben mit einer CD anders benennen** gibt Alben mit einer CD eigene Bausteine, etwa ohne Disc-Nummer. Der Umschalter **Mehrere CDs** / **Eine CD** daneben wählt, welche Bausteine Sie gerade bearbeiten. Mehrere CDs hat ein Album, dessen Dateien mehrere Disc-Nummern haben oder eine Angabe wie `1/2`. Ohne Haken gilt ein Schema für alle Alben.
+- Dieselben Bausteine und Ordner stellen Sie auch unter **Optionen → Automatik → Umbenennen** ein, mit erfundenen Beispielen in der Vorschau.
 
 **So wird gespeichert** zeigt den ganzen Pfad der ersten Datei, der Dateiname ist hervorgehoben.
 
 Fehlt ein Wert, etwa das Jahr, verschwinden auch die Klammern und Trenner darum.
 
-Vorgegeben ist `Albuminterpret - (Jahr) - Album / Track-Disc - Interpret - Titel`.
+Vorgegeben ist `Albuminterpret - (Jahr) - Album / Track-Disc - Interpret - Titel`, für Alben mit einer CD `Albuminterpret - (Jahr) - Album / Track - Interpret - Titel`.
 
 ## Alte Ordner
 
 Ist **Alte Ordner und Reste wie Bilder in den Papierkorb verschieben** eingeschaltet, legt PsyTags die neuen Alben neben die alten Ordner und räumt die alten danach in den Papierkorb, sobald keine Audiodatei mehr darin liegt. Liegt ein Album in einem gleichnamigen Ordner, der sonst nichts enthält (so entpacken viele Programme ein Archiv), gilt dieser äußere Ordner als der alte Ordner. Lassen Sie das bei den ersten Versuchen aus.
+
+Viele Netzlaufwerke haben keinen Papierkorb. Dort legt PsyTags die Reste in den Ordner `_psytags_trash` oben auf demselben Laufwerk, mit ihrem bisherigen Pfad darunter; diesen Ordner leeren Sie selbst. Dateien, die das System von sich aus anlegt, wie `.DS_Store`, `._*` und `Thumbs.db`, werden gleich gelöscht.
 
 **CUE-Sheets an die neuen Namen anpassen und mit den Logs mitnehmen** (bei neuen Installationen an) trägt in jedem CUE-Sheet die neuen Dateinamen ein und legt es mit den Log-Dateien des Rips zu den umbenannten Dateien. Sonst ändert sich am CUE-Sheet nichts, auch nicht seine Zeichenkodierung. Logs bleiben unverändert, denn Ripper wie EAC versehen sie mit einer Prüfsumme. Haben zwei CDs gleich benannte Dateien, bekommt die zweite eine Nummer, etwa „album (2).cue“. Ist der Haken aus, gehen beide mit den übrigen Resten in den Papierkorb, wenn der Haken dafür gesetzt ist.
 
