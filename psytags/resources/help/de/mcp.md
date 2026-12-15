@@ -57,7 +57,7 @@ Ohne `--live` bleibt es beim Lesen. `--read` geben Sie für jeden Ordner an, den
 
 `check_album` und `check_folder` fragen mit `source: "musicbrainz"` nur MusicBrainz, ohne Discogs.
 
-MusicBrainz beantwortet nur eine Anfrage pro Sekunde. Für viele Alben dauert `check_folder` deshalb länger.
+musicbrainz.org beantwortet nur eine Anfrage pro Sekunde. Für viele Alben dauert `check_folder` deshalb länger, außer mit einem [eigenen Server](help:sources).
 
 ## Live-Steuerung
 
