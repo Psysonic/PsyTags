@@ -4,6 +4,7 @@ from __future__ import annotations
 import itertools
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from ..albumorder import is_disc_folder
@@ -272,6 +273,19 @@ def _all_lengths_known(found: Album) -> bool:
     return len(found.lengths) == found.tracks and all(albummatch.seconds(v) for v in found.lengths)
 
 
+def _load_editions(src: TagSource, rows: list):
+    """The albums of ``rows`` in their order: several at once where the source allows it."""
+    workers = min(getattr(src, "workers", 1), len(rows))
+    if workers > 1:
+        with ThreadPoolExecutor(workers) as ex:
+            yield from ex.map(src.album, rows)
+        return
+    for number, row in enumerate(rows, 1):
+        with http.activity(tr("Ausgabe {1} von {2}", number, len(rows))):
+            album = src.album(row)
+        yield album
+
+
 def _search(src: TagSource, tracks: list, title: str, values: list[str], album: str, strict: bool = False,
             prefer_digital: bool = True) -> AutoResult:
     artist = _first(tracks[0], "ALBUMARTIST") or _first(tracks[0], "ARTIST")
@@ -280,9 +294,8 @@ def _search(src: TagSource, tracks: list, title: str, values: list[str], album: 
     releases = []
     candidates = candidate_rows(matches, len(tracks), "" if strict else own_release_id(src, tracks[0]),
                                 prefer_digital)
-    for number, row in enumerate(candidates, 1):
-        with http.activity(tr("Ausgabe {1} von {2}", number, len(candidates))):
-            found = for_tracks(src.album(row), tracks)
+    for row, loaded in zip(candidates, _load_editions(src, candidates)):
+        found = for_tracks(loaded, tracks)
         if _fits_album(found, album, artist) and (not strict or _all_lengths_known(found)):
             releases.append(to_release(found, row, _needs_tight_lengths(found, album), prefer_digital))
     infos, year = file_infos(tracks), _first(tracks[0], "YEAR")[:4]

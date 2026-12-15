@@ -1,6 +1,7 @@
 """Catppuccin Mocha and Latte, the two themes PsyTags shares with Psysonic."""
 from __future__ import annotations
 
+import functools
 import os
 from string import Template
 
@@ -158,7 +159,7 @@ QFrame#ChipPick { background: $BACKGROUND; border: 1px solid $BUTTON; border-rad
 QFrame#ChipPick QLabel, QFrame#ChipPick > QWidget { background: transparent; }
 QLabel#SavedPath {
     background: $FIELD; color: $SECONDARY; border: 1px solid $BUTTON; border-radius: 6px; padding: 9px 11px;
-    font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; font-size: 12px;
+    font-family: "$MONO"; font-size: 12px;
 }
 QWidget#PanelHost { background: $CHROME; }
 QFrame#StepDivider { background: $BORDER; }
@@ -296,7 +297,7 @@ QToolTip { background: $CHROME; color: $TEXT; border: 1px solid $BORDER; }
 def style_sheet() -> str:
     folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources")
     arrow = os.path.join(folder, f"arrow-{CURRENT}.png").replace("\\", "/")     # style sheets want /
-    return _STYLE.substitute(THEMES[CURRENT], ARROW=arrow)
+    return _STYLE.substitute(THEMES[CURRENT], ARROW=arrow, MONO=mono_family())
 
 
 class AppStyle(QProxyStyle):
@@ -333,6 +334,19 @@ class AppStyle(QProxyStyle):
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRect(option.rect.adjusted(0, 0, -1, -1))
             painter.restore()
+
+
+_MONO_WISHES = ("JetBrains Mono", "Cascadia Mono", "SF Mono", "Menlo", "Consolas", "DejaVu Sans Mono")
+
+
+@functools.cache
+def mono_family() -> str:
+    """The first of the wished monospace fonts that is installed, else the system's. A font
+    the system does not have makes Qt look for a substitute at every start, which takes time."""
+    from PySide6.QtGui import QFontDatabase
+    installed = set(QFontDatabase.families())
+    return next((f for f in _MONO_WISHES if f in installed),
+                QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont).family())
 
 
 def apply_theme(app: QApplication, name: str = "mocha") -> None:
