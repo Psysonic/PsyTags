@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import logging
 import os
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from PySide6.QtCore import (QEvent, QObject, Qt, QThread, QTimer, QUrl, Signal)
 from PySide6.QtGui import (QAction, QDesktopServices, QKeySequence, QShortcut)
@@ -13,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayo
                                QLabel, QMainWindow, QMenu, QMessageBox, QProgressBar, QSizePolicy,
                                QDialog, QPushButton, QStatusBar, QToolButton, QVBoxLayout, QWidget)
 
-from .. import albumorder, config, convert, longpath, namescheme, numbering, tags
+from .. import albumorder, config, convert, longpath, namescheme, numbering, tags, trash
 from ..config import Options
 from ..i18n import tr
 from ..track import Track, fmt_size
@@ -26,7 +28,11 @@ from .keys import extra_keys, mac_keys
 from .persist import geometry_key
 from .tagpanel import TagPanel, image_to_bytes
 
+log = logging.getLogger(__name__)
 AUDIO_EXT = set(tags.SUPPORTED_EXTENSIONS)
+LOAD_WORKERS = 8                            # files read at once: network shares answer slowly one by one
+SAMPLE = 16                                 # files read one by one first, to see how slow the disk is
+SLOW_FILE = 0.002                           # seconds per file from which reading in threads pays off
 LAYOUT_VERSION = 2                          # a saved window layout from another version is ignored
 COVER_STEP_KEY = "covers/step_source"       # the source the Cover step takes; empty: all in order
 
@@ -281,32 +287,55 @@ class Loader(QObject):
         files: list[str] = []
         for p in self.paths:
             if os.path.isfile(p):
-                if os.path.splitext(p)[1].lower().lstrip(".") in AUDIO_EXT:
+                if tags.is_audio_name(p):
                     files.append(p)
                 continue
             if self.subfolders:
                 for root, dirs, names in os.walk(p):
-                    dirs.sort(key=str.lower)
+                    dirs[:] = sorted((d for d in dirs if d != trash.FALLBACK), key=str.lower)
                     for n in sorted(names, key=str.lower):
-                        if os.path.splitext(n)[1].lower().lstrip(".") in AUDIO_EXT:
+                        if tags.is_audio_name(n):
                             files.append(os.path.join(root, n))
             else:
                 try:
                     for n in sorted(os.listdir(p), key=str.lower):
                         full = os.path.join(p, n)
-                        if os.path.isfile(full) and os.path.splitext(n)[1].lower().lstrip(".") in AUDIO_EXT:
+                        if os.path.isfile(full) and tags.is_audio_name(n):
                             files.append(full)
                 except OSError:
                     pass
         out = []
         n = len(files)
-        for i, f in enumerate(files, 1):
-            if self.abort:
-                break
-            out.append(Track(f).load())
+        for i, track in enumerate(self._read(files), 1):
+            out.append(track)
             if i % 25 == 0 or i == n:
                 self.progress.emit(i, n)
         self.finished.emit(out, self.add)
+
+    def _read(self, files: list[str]):
+        """The tracks in the order of the files, until aborted. A local disk is fastest one
+        file after the other (threads only get in each other's way); a network share waits
+        for every file, so there several are read at once."""
+        started = time.monotonic()
+        for f in files[:SAMPLE]:
+            if self.abort:
+                return
+            yield Track(f).load()
+        rest = files[SAMPLE:]
+        if not rest or time.monotonic() - started < SAMPLE * SLOW_FILE:
+            for f in rest:
+                if self.abort:
+                    return
+                yield Track(f).load()
+            return
+        with ThreadPoolExecutor(LOAD_WORKERS) as ex:
+            reading = [ex.submit(lambda path: Track(path).load(), f) for f in rest]
+            for job in reading:
+                if self.abort:
+                    for waiting in reading:
+                        waiting.cancel()
+                    return
+                yield job.result()
 
 
 # ---------------------------------------------------------------------------
@@ -842,6 +871,7 @@ class MainWindow(QMainWindow):
                 if mutate(t) is not False and t.modified:
                     t.save(self.opts.id3_version, self.opts.write_id3v1, self.opts.keep_mtime)
             except Exception as e:
+                log.exception("Cannot write %s", t.path)
                 t.revert()
                 errors.append(f"{t.filename}: {e}")
             if n > 20:
@@ -1035,19 +1065,22 @@ class MainWindow(QMainWindow):
     def _trash_old_albums(self, moves: list[tuple[str, str]]) -> None:
         """The albums now live in their new folders: the old ones, with whatever is left in them
         (images, cue sheets, ...), go to the recycle bin."""
-        from PySide6.QtCore import QFile
         leftovers = convert.emptied_album_folders(moves) + convert.leftovers_in_renamed_albums(moves)
         stop = getattr(self, "current_dir", "") or ""
         removed = convert.remove_empty_folders(leftovers, stop)
         leftovers = [f for f in leftovers if f not in removed and os.path.exists(f)]
-        failed = [f for f in leftovers if not QFile.moveToTrash(f)]
+        fallbacks = len(trash.used_fallback)
+        failed = [f for f in leftovers if not trash.discard(f)]
         # trashing a folder's last leftovers can leave it and its parents empty
         parents = {os.path.dirname(f) for f in leftovers if f not in failed}
         parents |= {os.path.dirname(old) for old, _new in moves}
         convert.remove_empty_folders(sorted(parents, key=len, reverse=True), stop)
         leftovers += removed
         if len(leftovers) > len(failed):
-            self.message(tr("{1} alte Ordner oder Dateien in den Papierkorb verschoben", len(leftovers) - len(failed)), 8000)
+            text = tr("{1} alte Ordner oder Dateien in den Papierkorb verschoben", len(leftovers) - len(failed))
+            if len(trash.used_fallback) > fallbacks:
+                text += " · " + tr("Kein Papierkorb auf dem Laufwerk, abgelegt in {1}", trash.used_fallback[-1])
+            self.message(text, 12000)
         if failed:
             QMessageBox.warning(self, tr("Fehler"), tr("Diese Ordner konnten nicht entfernt werden:\n{1}", "\n".join(failed)))
 
@@ -1952,7 +1985,6 @@ class MainWindow(QMainWindow):
         """Moves the songs of each album into its target folder, as one step for Ctrl+Z. The old
         folders, with what is left in them (images, ...), go to the recycle bin; folders left
         empty above them are removed. Returns moved files, removed folders, errors."""
-        from PySide6.QtCore import QFile
         from .. import librarycleanup
         rec = Recorder(tr("Bibliothek aufräumen"))
         moves, errors, touched = [], [], []
@@ -1972,7 +2004,7 @@ class MainWindow(QMainWindow):
         self.model.refresh_tracks(touched)
         convert.carry_rip_files(moves)
         old_folders = convert.emptied_album_folders(moves)
-        trashed = [f for f in old_folders if QFile.moveToTrash(f)]
+        trashed = [f for f in old_folders if trash.discard(f)]
         parents = [os.path.dirname(f) for f in trashed]
         removed = len(trashed) + len(librarycleanup.remove_empty_folders(parents, library))
         self._show_for_check([t for split in splits
@@ -2076,9 +2108,8 @@ class MainWindow(QMainWindow):
 
     def _trash_files(self, tracks: list[Track]) -> list[Track]:
         """Move to the recycle bin and drop from the list; returns the files that stayed."""
-        from PySide6.QtCore import QFile
         for t in tracks:
-            QFile.moveToTrash(t.path)
+            trash.discard(t.path)
         kept = [t for t in tracks if os.path.exists(longpath.io(t.path))]
         self.model.remove_tracks([t for t in tracks if not any(t is k for k in kept)])
         self._update_status()
@@ -2243,6 +2274,7 @@ class MainWindow(QMainWindow):
             with self._undo_group(title):
                 cover, genres = self._import_match(used, res.match, interactive=False)
         except Exception as e:                      # one album must not end the whole run
+            log.exception("Album failed: %s", title)
             from ..websources import http as wshttp
             reason = e.plain if isinstance(e, wshttp.FetchError) else (str(e) or type(e).__name__).splitlines()[0]
             return albumauto.BatchEntry(title, tracks, False, reason)
@@ -2280,6 +2312,7 @@ class MainWindow(QMainWindow):
             with self._undo_group(title):
                 cover, genres = self._import_match(src, res.match, interactive=False)
         except Exception as e:                      # one album must not end the whole run
+            log.exception("Album failed by sound: %s", title)
             text = e.plain if isinstance(e, wshttp.FetchError) else (str(e) or type(e).__name__).splitlines()[0]
             return albumauto.BatchEntry(title, tracks, False, " · ".join(lead + [text]))
         if self._group_errors:

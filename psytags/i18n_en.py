@@ -272,6 +272,7 @@ EN_MORE: dict[str, str] = {
     "Werte des Albums für {1} Dateien ohne Release übernommen":
         "Album values taken over for {1} files without a release",
     "{1} alte Ordner oder Dateien in den Papierkorb verschoben": "Moved {1} old folders or files to the recycle bin",
+    "Kein Papierkorb auf dem Laufwerk, abgelegt in {1}": "No recycle bin on the drive, kept in {1}",
     "Diese Ordner konnten nicht entfernt werden:\n{1}": "These folders could not be removed:\n{1}",
     "Manuell getaggt": "Tagged manually",
     "Kein Album-Tag": "No album tag", "MusicBrainz automatisch": "MusicBrainz automatically",

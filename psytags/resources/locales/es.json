@@ -249,6 +249,7 @@
   "Check · {1} left over": "Revisar · sobran {1}",
   "Tick all": "Marcar todos",
   "Move to recycle bin ({1})": "Mover a la papelera ({1})",
+  "No recycle bin on the drive, kept in {1}": "La unidad no tiene papelera, guardado en {1}",
   "Moved {1} old folders or files to the recycle bin": "{1} carpetas o archivos antiguos movidos a la papelera",
   "MusicBrainz": "MusicBrainz",
   "MusicBrainz Album ID": "ID de álbum de MusicBrainz",
