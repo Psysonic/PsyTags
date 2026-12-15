@@ -346,6 +346,7 @@
   "Building blocks for": "组件适用于",
   "Several CDs": "多张 CD",
   "One CD": "一张 CD",
+  "Your MusicBrainz server turned the request down. If this happens with every album, check its address in the options.": "您的 MusicBrainz 服务器拒绝了请求。如果每张专辑都这样，请在选项中检查地址。",
   "Replace existing covers": "替换已有封面",
   "Replaces the list with another folder.": "用另一个文件夹替换列表。",
   "Result": "结果",

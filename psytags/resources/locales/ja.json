@@ -346,6 +346,7 @@
   "Building blocks for": "パーツの対象",
   "Several CDs": "複数の CD",
   "One CD": "CD 1枚",
+  "Your MusicBrainz server turned the request down. If this happens with every album, check its address in the options.": "お使いの MusicBrainz サーバーがリクエストを拒否しました。どのアルバムでも起こる場合は、オプションでアドレスを確認してください。",
   "Replace existing covers": "既存のカバーを置き換える",
   "Replaces the list with another folder.": "リストを別のフォルダーに置き換えます。",
   "Result": "結果",

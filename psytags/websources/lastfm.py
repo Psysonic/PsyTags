@@ -21,7 +21,11 @@ KEY_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 
 
 class LastfmError(Exception):
-    pass
+    """``plain`` says in words for people what went wrong."""
+
+    def __init__(self, message: str, plain: str = ""):
+        super().__init__(message)
+        self.plain = plain
 
 
 def builtin_key() -> str:
@@ -61,7 +65,7 @@ def _top_tags(method: str, api_key: str, **params: str) -> list[tuple[str, int]]
         # Last.fm answers unknown albums with HTTP 4xx and an error code in the body.
         if '"error":6' in str(e).replace(" ", ""):
             return []
-        raise LastfmError(re.sub(r":\s*https?://\S+", "", str(e))) from e
+        raise LastfmError(re.sub(r":\s*https?://\S+", "", str(e)), e.plain) from e
     except ValueError as e:
         raise LastfmError(f"Last.fm: {e}") from e
     if "error" in data:

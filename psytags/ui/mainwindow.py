@@ -21,6 +21,7 @@ from ..i18n import tr
 from ..track import Track, fmt_size
 from ..undo import Recorder, UndoStack
 from ..websources import tagorder
+from . import problems
 from .filelist import FileListModel, FileListView
 from .topbar import TopBar
 from .icons import icon
@@ -1198,7 +1199,7 @@ class MainWindow(QMainWindow):
         except wshttp.ServerError:
             return tr("{1} antwortet gerade nicht", label)
         except wshttp.FetchError as e:
-            return str(e).splitlines()[0]
+            return problems.plain(e)
         if not data:
             return tr("Kein Cover bei {1} gefunden", label)
         return _store_front_cover(self, tracks, data, label, ask, keep)
@@ -1260,7 +1261,7 @@ class MainWindow(QMainWindow):
         except _Canceled:
             return tr("Abgebrochen")
         except (wshttp.FetchError, coverprovider.ProviderError) as e:
-            return str(e).splitlines()[0]
+            return problems.plain(e)
         return _store_front_cover(self, tracks, data, name, ask, keep)
 
     def _waiting(self, label: str, fn):
@@ -1432,8 +1433,8 @@ class MainWindow(QMainWindow):
                                              lambda: coverfetch.search(src, tracks))
         except wshttp.FetchError as e:
             if interactive:
-                QMessageBox.warning(self, label, str(e))
-            return str(e).splitlines()[0]
+                problems.show(self, label, e)
+            return problems.plain(e)
         # the release the files were tagged from, then every confident match: one of them may
         # have no artwork (MusicBrainz) while another release of the album has a cover
         exact = coverfetch.release_row(rows, (tracks[0].get("MUSICBRAINZ_ALBUMID") or [""])[0])
@@ -1443,8 +1444,8 @@ class MainWindow(QMainWindow):
                                      lambda: coverfetch.first_cover(src, auto)) if auto else None
         except (wshttp.FetchError, OSError) as e:
             if interactive:
-                QMessageBox.warning(self, label, str(e))
-            return str(e).splitlines()[0]
+                problems.show(self, label, e)
+            return problems.plain(e)
         if found is None and not interactive:
             return tr("Kein sicherer Treffer bei {1}", label)
         if found is None:                           # let the user pick among the other releases
@@ -1463,8 +1464,8 @@ class MainWindow(QMainWindow):
                 got = self._background(tr("Cover von {1} laden", label),
                                        lambda: coverfetch.fetch_cover(src, row))
             except (wshttp.FetchError, OSError) as e:
-                QMessageBox.warning(self, label, str(e))
-                return str(e).splitlines()[0]
+                problems.show(self, label, e)
+                return problems.plain(e)
             if not got:
                 self.message(tr("Kein Cover bei {1} gefunden", label), 5000)
                 return tr("Kein Cover bei {1} gefunden", label)
@@ -1558,9 +1559,7 @@ class MainWindow(QMainWindow):
                     rows = self._background(tr("Suche bei {1}", name),
                                             lambda: src.search(values))
                 except wshttp.FetchError as e:
-                    if QMessageBox.warning(self, name, str(e), QMessageBox.StandardButton.Retry
-                                           | QMessageBox.StandardButton.Cancel) \
-                            == QMessageBox.StandardButton.Retry:
+                    if problems.show(self, name, e, retry=True):
                         continue
                     return
                 if values == src.prefill(tracks) and albumauto.needs_second_search(rows, tracks):
@@ -1607,9 +1606,7 @@ class MainWindow(QMainWindow):
                         except Exception:
                             cover = None
                 except wshttp.FetchError as e:
-                    if QMessageBox.warning(self, name, str(e), QMessageBox.StandardButton.Retry
-                                           | QMessageBox.StandardButton.Cancel) \
-                            == QMessageBox.StandardButton.Retry:
+                    if problems.show(self, name, e, retry=True):
                         continue
                     return
                 d = AdjustDialog(album, self.view.selected_tracks() or tracks, cover, self, whole=whole)
@@ -1705,8 +1702,8 @@ class MainWindow(QMainWindow):
             found = self._background(tr("Genres von Last.fm abrufen"), future.result)
         except (lastfm.LastfmError, OSError) as e:
             if interactive:
-                QMessageBox.warning(self, "Last.fm", str(e))
-            return str(e).splitlines()[0]
+                problems.show(self, "Last.fm", e)
+            return problems.plain(e)
         by_track = {id(t): found[k] for k, ts in albums.items() for t in ts}
 
         def apply(t):
@@ -1806,7 +1803,7 @@ class MainWindow(QMainWindow):
             used, res = self._background(tr("{1} durchsuchen: {2}", src.name, albumauto.album_title(tracks)),
                                          lambda: albumauto.find_with_fallback(src, second, tracks, self.opts.prefer_digital))
         except (wshttp.FetchError, OSError) as e:
-            QMessageBox.warning(self, src.name, str(e))
+            problems.show(self, src.name, e)
             return
         if res.match is None:
             self.run_source(quick=True, note=tr("Nicht sicher erkannt: {1}", res.reason), src=src)
@@ -2277,8 +2274,7 @@ class MainWindow(QMainWindow):
                 cover, genres = self._import_match(used, res.match, interactive=False)
         except Exception as e:                      # one album must not end the whole run
             log.exception("Album failed: %s", title)
-            from ..websources import http as wshttp
-            reason = e.plain if isinstance(e, wshttp.FetchError) else (str(e) or type(e).__name__).splitlines()[0]
+            reason = problems.plain(e)
             return albumauto.BatchEntry(title, tracks, False, reason)
         if self._group_errors:
             return albumauto.BatchEntry(title, tracks, False, tr("Schreibfehler: {1}", " · ".join(self._group_errors[:3])))
@@ -2296,7 +2292,6 @@ class MainWindow(QMainWindow):
         songs, MusicBrainz the release. If no release fits, each song it knows gets its own
         title and artist, and the album stays open."""
         from ..websources import acoustid, albumauto, musicbrainz, soundmatch
-        from ..websources import http as wshttp
         title = albumauto.album_title(tracks)
         src = musicbrainz.Source()
         lead = [reason] if reason else []
@@ -2315,7 +2310,7 @@ class MainWindow(QMainWindow):
                 cover, genres = self._import_match(src, res.match, interactive=False)
         except Exception as e:                      # one album must not end the whole run
             log.exception("Album failed by sound: %s", title)
-            text = e.plain if isinstance(e, wshttp.FetchError) else (str(e) or type(e).__name__).splitlines()[0]
+            text = problems.plain(e)
             return albumauto.BatchEntry(title, tracks, False, " · ".join(lead + [text]))
         if self._group_errors:
             return albumauto.BatchEntry(title, tracks, False, tr("Schreibfehler: {1}", " · ".join(self._group_errors[:3])))

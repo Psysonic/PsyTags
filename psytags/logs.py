@@ -18,9 +18,14 @@ _CRASH_LIMIT = 1_000_000                    # bytes; a larger crash file starts 
 _crash_file = None
 
 
+def without_query(text: str) -> str:
+    """``text`` with the query of every address cut."""
+    return _QUERY.sub(r"\1?…", text)
+
+
 class _NoSecrets(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        return _QUERY.sub(r"\1?…", super().format(record))
+        return without_query(super().format(record))
 
 
 def setup() -> None:

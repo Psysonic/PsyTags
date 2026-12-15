@@ -352,6 +352,7 @@
   "Building blocks for": "Blocs pour",
   "Several CDs": "Plusieurs CD",
   "One CD": "Un CD",
+  "Your MusicBrainz server turned the request down. If this happens with every album, check its address in the options.": "Votre serveur MusicBrainz a refusé la demande. Si cela arrive pour chaque album, vérifiez son adresse dans les options.",
   "Replace existing covers": "Remplacer les pochettes existantes",
   "Replaces the list with another folder.": "Remplace la liste par un autre dossier.",
   "Result": "Résultat",

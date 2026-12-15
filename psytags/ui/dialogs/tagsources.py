@@ -29,9 +29,13 @@ class _Job(QRunnable):
 
     def run(self):
         try:
-            self.sig.done.emit(self.fn())
+            result = self.fn()
         except Exception:
-            self.sig.done.emit(None)
+            result = None
+        try:
+            self.sig.done.emit(result)
+        except RuntimeError:                # PsyTags was closed meanwhile, nobody waits for it
+            pass
 
 
 def run_async(fn, cb):
