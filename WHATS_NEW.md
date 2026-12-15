@@ -6,18 +6,36 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [1.7.0] - 2026-12-14
 
-PsyTags 1.7.0 analyzes moods on the graphics card and keeps long automatic runs moving.
+PsyTags 1.7.0 analyzes moods on the graphics card, works with your own MusicBrainz server and names single CDs their own way.
 
 ### Moods on the graphics card
 
-The mood analysis now runs on the graphics card and is three to five times faster, on Windows, Linux and Macs with Apple silicon (macOS 14 or later), with NVIDIA, AMD, Intel and Apple graphics. Without a suitable card, or if the card drops out during a run, the processor takes over and the run goes on. The switch is "Use graphics card" under Options → Automatic → Moods.
+The mood analysis now runs on the graphics card and is about three to five times faster, on Windows, Linux and Macs with Apple silicon (macOS 14 or later). Without a suitable card, or if the card drops out during a run, the processor takes over and the run goes on. The switch is "Use graphics card" under Options → Automatic → Moods.
+
+### Your own MusicBrainz server
+
+If you run a MusicBrainz mirror, PsyTags can ask it instead of musicbrainz.org. The pause of one second between requests is gone, so long automatic runs move much faster. Enter the address under Options → Automatic → Tags → MusicBrainz server.
+
+### A separate naming scheme for single CDs
+
+Albums with one CD can be named differently from albums with several, for instance without the disc number. Tick "Name albums with one CD differently" in the Rename window, or set it under Options → Automatic → Rename.
 
 ### Improvements
 
+- When songs already have moods from PsyTags, the automatic run asks whether to keep them or analyze them again. "Existing moods" under Options → Automatic → Moods sets a fixed answer.
 - The automatic run no longer fingerprints albums it cannot find by their tags, which could hold it up for minutes on one album. Afterwards, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound.
+- Folders on slow network drives load faster.
+- When a source fails, the message says what happened in plain words. The technical text is behind "Show Details".
+- PsyTags keeps a log of errors and crashes. The help page "Troubleshooting" says where to find it.
 
 ### Fixes
 
+- Albums tagged as several CDs become one CD when they are assigned to a release with a single disc.
+- Cleaning up old folders after renaming also works on network drives without a recycle bin.
+- The hidden "._" files that macOS leaves on network drives no longer show up as songs.
+- A file on a network drive that refuses to open for a moment is tried again.
+- Windows and dialogs always open fully on the screen.
+- Long album names in the progress window and the buttons of the Cover step are no longer cut off.
 - In "Check the assignment", the title and length columns of the source can be resized, and long titles are no longer cut off.
 - Files in one folder whose album names differ only in case, spaces or a note such as "(Bonus Tracks)" count as one album.
 - The automatic run no longer stops at "several editions with different track lists" when an instrumental or live edition has the same lengths.
