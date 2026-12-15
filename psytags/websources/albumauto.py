@@ -7,7 +7,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from ..albumorder import is_disc_folder
+from ..albumorder import is_disc_folder, numbered_folders
 from ..i18n import tr
 from . import albummatch, coverfetch, http
 from .albummatch import Decision, FileInfo, Match, Release
@@ -47,7 +47,12 @@ def for_files(album: Album, n_files: int) -> Album:
 
 def _release_of(album: Album, indexes: list[int]) -> Release:
     return Release(None, [album.value("TITLE", i) for i in indexes],
-                   [albummatch.seconds(album.lengths[i]) if i < len(album.lengths) else None for i in indexes])
+                   [albummatch.seconds(album.lengths[i]) if i < len(album.lengths) else None for i in indexes],
+                   media=[_disc(album, i) for i in indexes])
+
+
+def _disc(album: Album, i: int) -> str:
+    return album.value("DISCNUMBER", i).split("/")[0]
 
 
 def _subset(album: Album, indexes: list[int]) -> Album:
@@ -157,7 +162,9 @@ def file_infos(tracks: list) -> list[FileInfo]:
     for t in tracks:
         artist = _first(t, "ARTIST") or _first(t, "ALBUMARTIST")
         length = getattr(getattr(t.data, "info", None), "length", 0) or 0
-        out.append(albummatch.file_info(t, _first(t, "TITLE"), t.filename, artist, length))
+        info = albummatch.file_info(t, _first(t, "TITLE"), t.filename, artist, length)
+        info.folder = getattr(t, "folder", "")
+        out.append(info)
     return out
 
 
@@ -165,7 +172,8 @@ def to_release(album: Album, row: dict, tight: bool = False, prefer_digital: boo
     n = album.tracks
     lengths = [albummatch.seconds(album.lengths[i]) if i < len(album.lengths) else None for i in range(n)]
     return Release(album, [album.value("TITLE", i) for i in range(n)], lengths,
-                   album.value("YEAR", 0)[:4], prefer_digital and is_digital(row), tight)
+                   album.value("YEAR", 0)[:4], prefer_digital and is_digital(row), tight,
+                   [_disc(album, i) for i in range(n)])
 
 
 @dataclass
@@ -349,7 +357,7 @@ def _media(album: Album) -> list[list[int]]:
     """The track indexes of each medium (disc), in the order of the release."""
     groups: dict[str, list[int]] = {}
     for i in range(album.tracks):
-        groups.setdefault(album.value("DISCNUMBER", i).split("/")[0], []).append(i)
+        groups.setdefault(_disc(album, i), []).append(i)
     return list(groups.values())
 
 
@@ -359,10 +367,15 @@ def _title_hits(infos: list, album: Album, indexes: list[int]) -> list[tuple[int
             if s >= albummatch.THRESHOLD]
 
 
+def _folder_pairs(infos: list, album: Album) -> dict[int, int]:
+    return {f: t for f, t, _s in albummatch.folder_pairs(infos, _release_of(album, list(range(album.tracks))))}
+
+
 def _title_pairs(tracks: list, album: Album) -> dict[int, int]:
-    """file index -> track index by title. When the same songs are on several media (a CD with
-    the highlights beside the whole concert on DVD), the files are one recording: they go to
-    the medium where most of them fit, and only the rest looks at the other media."""
+    """file index -> track index by title. A folder that is one disc of the release goes there as
+    a whole. When the same songs are on several media (a CD with the highlights beside the whole
+    concert on DVD), the files are one recording: they go to the medium where most of them fit,
+    and only the rest looks at the other media."""
     infos = file_infos(tracks)
     media = _media(album)
     titles = [{albummatch.norm(album.value("TITLE", i)) for i in m} for m in media]
@@ -371,8 +384,10 @@ def _title_pairs(tracks: list, album: Album) -> dict[int, int]:
         media = [list(range(album.tracks))]
     else:
         media.sort(key=lambda m: -len(_title_hits(infos, album, m)))     # stable: equal ones keep their order
-    pairs: dict[int, int] = {}
+    pairs = _folder_pairs(infos, album)
+    taken = set(pairs.values())
     for m in media:
+        m = [t for t in m if t not in taken]
         free = [f for f in range(len(infos)) if f not in pairs]
         if not free:
             break
@@ -503,9 +518,12 @@ def align_by_length(tracks: list, album: Album, max_gap: float = 3.0) -> list:
 
 
 def initial_align(tracks: list, album: Album, max_gap: float = 3.0) -> list:
-    """The first order of the track check: when every file finds a track of its length, the
-    sound decides (names may be shifted by an old tagging), otherwise the titles."""
+    """The first order of the track check: folders that are one disc of the release stay together.
+    Else, when every file finds a track of its length, the sound decides (names may be shifted by
+    an old tagging), otherwise the titles."""
     tracks = [t for t in tracks if t is not None]
+    if len(_folder_pairs(file_infos(tracks), album)) == len(tracks):
+        return prealign(tracks, album)
     if tracks and len(tracks) <= album.tracks:
         pairs = _length_pairs(tracks, album, max_gap)
         if len(pairs) == len(tracks):
@@ -515,9 +533,10 @@ def initial_align(tracks: list, album: Album, max_gap: float = 3.0) -> list:
 
 def group_albums(tracks: list) -> list[list]:
     """One album per folder and album name (case, spaces and edition notes aside); disc folders (CD1, Disc 2) of an album belong
-    together. Album folders side by side never merge on their own; albums merged in the list
+    together, and so do folders named only 1, 2, 3. Album folders side by side never merge on their own; albums merged in the list
     share an ``album_link`` and stay one album."""
     groups: dict[tuple, list] = {}
+    numbered = numbered_folders((t.folder, albummatch.norm(albummatch.base_title(_first(t, "ALBUM")))) for t in tracks)
     for t in tracks:
         link = getattr(t, "album_link", None)
         if link is not None:
@@ -527,7 +546,9 @@ def group_albums(tracks: list) -> list[list]:
         # (Bonus Tracks)" name the same album; clearly other names stay apart
         album = albummatch.base_title(_first(t, "ALBUM"))
         folder, album = t.folder, " ".join(album.split()).casefold()
-        if is_disc_folder(folder):
+        if folder in numbered:
+            key = (os.path.dirname(folder), numbered[folder], "discs")
+        elif is_disc_folder(folder):
             key = (os.path.dirname(folder), album, "discs")
         else:
             key = (folder, album)
@@ -538,7 +559,9 @@ def group_albums(tracks: list) -> list[list]:
 def album_folder(tracks: list) -> str:
     """The folder of an album from ``group_albums``; disc folders count as their parent."""
     folder = tracks[0].folder
-    return os.path.dirname(folder) if is_disc_folder(folder) else folder
+    if is_disc_folder(folder) or folder in numbered_folders((t.folder, "album") for t in tracks):
+        return os.path.dirname(folder)
+    return folder
 
 
 # What one release gives every file alike; a file added to a tagged album may take it over

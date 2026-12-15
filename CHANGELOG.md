@@ -6,6 +6,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Added
 
+- The album type in the tag panel is picked from a list instead of typed: one main type and any number of additional ones, spelled as MusicBrainz does, each shown as a block with a cross. That helps most with releases from Discogs, which bring no type. Several types are stored with commas ("Album, Compilation"), as Navidrome reads them; a type that MusicBrainz does not know is marked and kept.
 - Renaming can name albums with one CD differently from albums with several, for instance without the disc number: tick "Name albums with one CD differently" in the Rename window and switch between "Several CDs" and "One CD" to edit each set of building blocks. Without the tick one scheme applies to all albums, as before. Both schemes and the folder settings can also be set under Options → Automatic → Rename. Contributed by @psyabit in #104.
 - PsyTags keeps a log: errors and crashes go to "psytags.log" and "psytags-crash.log" in its settings folder, for instance files it cannot write and albums the automatic run fails on. The help page "Troubleshooting" says where to find them. API keys in addresses and the address of an own MusicBrainz server are left out. If the system refuses the crash trace, as seen on a Mac with Apple silicon, PsyTags starts without it. Contributed by @psyabit in #102.
 - An own MusicBrainz server, such as a mirror run with musicbrainz-docker, can be entered under Options → Automatic → Tags → MusicBrainz server. PsyTags then asks it instead of musicbrainz.org, without the pause of one second between requests that musicbrainz.org needs, and fetches several editions of an album at once. The progress window and the help mention the limit of one request per second only for musicbrainz.org. Contributed by @psyabit in #99.
@@ -23,6 +24,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- Sets with a folder for each CD keep their songs on the right disc when the same songs are on several CDs, for instance as a remix and a remaster: a folder goes to one disc as a whole. Before, its songs were spread over the discs wherever the length was closest. Folders named only 1, 2, 3 now count as the CDs of one album, as "CD1" and "CD2" already did.
 - The progress window shows a long album name in one line, shortened with "…"; before, the name broke into two lines that were cut off at the top and bottom. The tooltip has the full name.
 - When MusicBrainz, Discogs, Last.fm or a cover source fails, the message says what happened in plain words; before, it could show a technical text with a long address. That text is now behind "Show Details", without API keys. An own MusicBrainz server that turns a request down is no longer called unreachable.
 - Closing PsyTags while it still looks for an update no longer leaves an error in the log.

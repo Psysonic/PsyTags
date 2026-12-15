@@ -42,6 +42,8 @@ Rechts stehen die Felder der markierten Dateien. Sind mehrere Dateien markiert u
 
 Die Felder richten Sie im Panel selbst ein: der Knopf oben rechts, **Tag-Panel anpassen…** im Menü ≡ oder ein Rechtsklick auf einen Feldnamen. Dort ziehen Sie die Felder in eine neue Reihenfolge, schalten sie mit dem Schalter ein und aus und holen unter **Feld hinzufügen** weitere aus einer Liste mit verständlichen Namen, etwa **MusicBrainz-Ausgabe** oder **Discogs-Ausgabe**. **Fertig** übernimmt alles. Ein Rechtsklick auf einen Feldnamen blendet das Feld auch sofort aus. Bei den Kennungen von MusicBrainz und Discogs öffnet der Knopf neben dem Feld die Seite im Browser. Eigene Namen, Breiten und Formeln wie in Mp3tag gibt es unter **Erweitert …**.
 
+Den **Albumtyp** wählen Sie aus einer Liste: einen Haupttyp wie Album oder EP und beliebig viele Zusätze wie Compilation oder Live. Jeder Typ steht als Baustein im Feld, das × entfernt ihn. Die Liste enthält die Typen von MusicBrainz; in der Datei stehen sie mit Komma getrennt, etwa „Album, Compilation“. Ein gelber Baustein ist kein Typ von MusicBrainz, meist ein Tippfehler. Mit der Tastatur öffnet ↓ die Liste, ←/→ wechseln zwischen den Bausteinen, Entf entfernt einen.
+
 Unten im Panel zeigt der Kasten **Aktivität**, was gerade läuft, mit Fortschritt und den letzten drei Meldungen. Unter **Erweitert …** lässt er sich abschalten; dann stehen die Meldungen wie früher unten in der Statusleiste.
 
 **Alle Felder** (Alt+T) zeigt alle Felder einer Datei, auch seltene.

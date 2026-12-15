@@ -6,10 +6,31 @@ import re
 
 PLAYLIST_EXT = (".m3u", ".m3u8", ".pls", ".cue")
 _DISC_DIR = re.compile(r"^(cd|disc|disk)[\s._-]*\d+$", re.IGNORECASE)
+_NUMBER_DIR = re.compile(r"^[0-9]{1,2}$")
 
 
 def is_disc_folder(folder: str) -> bool:
     return bool(_DISC_DIR.match(os.path.basename(folder)))
+
+
+def numbered_folders(pairs) -> dict[str, str]:
+    """folder -> album name for folders named 1, 2, 3 (or 01, 02) side by side that hold one album,
+    from (folder, album name) of every song. The numbers must start at 1 without a gap and all
+    songs share the name: an album can itself be called "1"."""
+    names: dict[str, set[str]] = {}
+    for folder, album in pairs:
+        if _NUMBER_DIR.match(os.path.basename(folder)):
+            names.setdefault(folder, set()).add(album)
+    parents: dict[str, list[str]] = {}
+    for folder in names:
+        parents.setdefault(os.path.dirname(folder), []).append(folder)
+    out: dict[str, str] = {}
+    for folders in parents.values():
+        numbers = sorted(int(os.path.basename(f)) for f in folders)
+        albums = set().union(*(names[f] for f in folders))
+        if len(folders) > 1 and numbers == list(range(1, len(folders) + 1)) and len(albums) == 1 and "" not in albums:
+            out.update(dict.fromkeys(folders, albums.pop()))
+    return out
 
 
 def album_root(folder: str) -> str:
