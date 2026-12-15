@@ -140,7 +140,8 @@ class AlbumTests(unittest.TestCase):
     def test_numbers_of_one_disc(self):
         a = album_from(RELEASE)
         self.assertEqual(a.value("TRACK", 1), "2/2")
-        self.assertEqual(a.value("DISCNUMBER", 1), "")
+        self.assertEqual(a.fields["DISCNUMBER"], [""])       # clears the number of an earlier tagging
+        self.assertNotIn("DISCNUMBER", a.per_track)
 
     def test_numbers_of_two_discs(self):
         a = album_from(TWO_DISCS)

@@ -208,6 +208,8 @@ def _parse_album(release: dict, first_year: str) -> Album:
         if any(values):
             album.fields[name] = values
             album.per_track.add(name)
+    if not any(rows["DISCNUMBER"]):
+        album.fields["DISCNUMBER"] = [""]       # a single disc: files tagged as part of a set lose that number
     return album
 
 
