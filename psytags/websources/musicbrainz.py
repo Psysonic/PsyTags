@@ -232,6 +232,8 @@ def _parse_album(release: dict, audio_only: bool = False) -> Album:
         if any(values):
             album.fields[name] = values
             album.per_track.add(name)
+    if not any(rows["DISCNUMBER"]):
+        album.fields["DISCNUMBER"] = [""]       # a single disc: files tagged as part of a set lose that number
     if (release.get("cover-art-archive") or {}).get("front"):
         album.cover_url = f"{coverart.BASE}/release/{rid}/front"
     if audio and not audio_only:
