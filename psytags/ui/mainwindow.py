@@ -6,6 +6,7 @@ import copy
 import os
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from PySide6.QtCore import (QEvent, QObject, Qt, QThread, QTimer, QUrl, Signal)
 from PySide6.QtGui import (QAction, QDesktopServices, QKeySequence, QShortcut)
@@ -27,6 +28,9 @@ from .persist import geometry_key
 from .tagpanel import TagPanel, image_to_bytes
 
 AUDIO_EXT = set(tags.SUPPORTED_EXTENSIONS)
+LOAD_WORKERS = 8                            # files read at once: network shares answer slowly one by one
+SAMPLE = 16                                 # files read one by one first, to see how slow the disk is
+SLOW_FILE = 0.002                           # seconds per file from which reading in threads pays off
 LAYOUT_VERSION = 2                          # a saved window layout from another version is ignored
 COVER_STEP_KEY = "covers/step_source"       # the source the Cover step takes; empty: all in order
 
@@ -287,13 +291,36 @@ class Loader(QObject):
                     pass
         out = []
         n = len(files)
-        for i, f in enumerate(files, 1):
-            if self.abort:
-                break
-            out.append(Track(f).load())
+        for i, track in enumerate(self._read(files), 1):
+            out.append(track)
             if i % 25 == 0 or i == n:
                 self.progress.emit(i, n)
         self.finished.emit(out, self.add)
+
+    def _read(self, files: list[str]):
+        """The tracks in the order of the files, until aborted. A local disk is fastest one
+        file after the other (threads only get in each other's way); a network share waits
+        for every file, so there several are read at once."""
+        started = time.monotonic()
+        for f in files[:SAMPLE]:
+            if self.abort:
+                return
+            yield Track(f).load()
+        rest = files[SAMPLE:]
+        if not rest or time.monotonic() - started < SAMPLE * SLOW_FILE:
+            for f in rest:
+                if self.abort:
+                    return
+                yield Track(f).load()
+            return
+        with ThreadPoolExecutor(LOAD_WORKERS) as ex:
+            reading = [ex.submit(lambda path: Track(path).load(), f) for f in rest]
+            for job in reading:
+                if self.abort:
+                    for waiting in reading:
+                        waiting.cancel()
+                    return
+                yield job.result()
 
 
 # ---------------------------------------------------------------------------
