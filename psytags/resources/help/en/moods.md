@@ -11,7 +11,7 @@ It needs two models (20 MB, loaded the first time or in the setup assistant) and
 | Analyze moods of selection | Ctrl+Shift+M |
 | Analyze moods of all files | Ctrl+Alt+M |
 
-In the automatic run, the analysis is the first step. It leaves out songs that already have moods, as the analysis would give the same again. To find them anew, after a change under **How many moods**, say, select the songs and analyze their moods by hand.
+In the automatic run, the analysis is the first step. It leaves out songs that already have moods from the analysis, as it would give the same again. Moods from other programs are replaced. To find them anew, after a change under **How many moods**, say, select the songs and analyze their moods by hand.
 
 ## How many moods
 

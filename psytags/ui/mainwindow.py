@@ -2072,17 +2072,25 @@ class MainWindow(QMainWindow):
             if kept:
                 QMessageBox.warning(self, tr("Fehler"), "\n".join(t.filename for t in kept))
 
+    def _open_moods(self, albums: list) -> list[Track]:
+        """The songs the automatic run analyzes. One with moods from the analysis is skipped, it
+        would give the same again; "Analyze moods" by hand still runs on every selected song,
+        after a change of the level, say."""
+        songs = [t for g in albums for t in g if id(t) not in self._mood_done]
+        try:
+            from ..moodanalysis import is_own
+        except ImportError:
+            return songs                    # analyze_moods says what is missing
+        return [t for t in songs if not is_own(t.get("MOOD"))]
+
     def auto_all_albums(self) -> None:
         """Tag every album in the list that is certain; the others stay untouched and are
         listed at the end. No dialog interrupts the run."""
         from ..websources import albumauto
         albums = albumauto.group_albums(list(self.model.rows))
         todo = [g for g in albums if id(g[0]) not in self._auto_done]
-        # Moods for every song still without them, also in an album tagged by hand or from the
-        # summary. A song with a MOOD tag is skipped: the analysis would give the same again;
-        # "Analyze moods" by hand still runs on every selected song, after a change of the level, say.
-        moods = [t for g in albums for t in g if id(t) not in self._mood_done and not any(t.get("MOOD"))] \
-            if self.opts.auto_moods else []
+        # Moods for every song still without them, also in an album tagged by hand or from the summary.
+        moods = self._open_moods(albums) if self.opts.auto_moods else []
         if not todo and not moods:
             self.message(tr("Alle Alben dieser Liste sind schon erledigt."), 6000)
             return
