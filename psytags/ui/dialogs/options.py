@@ -610,6 +610,12 @@ class OptionsDialog(QDialog):
         self.prefer_digital = self._switch(area, tr("Digitale Ausgaben bevorzugen"), o.prefer_digital)
         self._hint(area, tr("Passen mehrere Ausgaben gleich gut, nimmt PsyTags die digitale. Ausgeschaltet zählt nur, "
                             "wie gut Titel und Längen passen."))
+        self.mb_server = QLineEdit(o.mb_server)
+        self.mb_server.setPlaceholderText("https://musicbrainz.org")
+        self.mb_server.setAccessibleName(tr("MusicBrainz-Server"))
+        self.mb_server.setMinimumWidth(300)         # room for a whole address
+        self._row(area, tr("MusicBrainz-Server"), self.mb_server)
+        self._hint(area, tr("Für einen eigenen Server. PsyTags fragt ihn ohne Pause zwischen den Anfragen."))
         self.mb_retries = QSpinBox()
         self.mb_retries.setRange(0, 20)
         self.mb_retries.setValue(o.mb_retries)
@@ -811,6 +817,7 @@ class OptionsDialog(QDialog):
         o.auto_numbers = self.auto_numbers.isChecked()
         o.auto_cover = self.auto_cover.isChecked()
         o.prefer_digital = self.prefer_digital.isChecked()
+        o.mb_server = self.mb_server.text().strip()
         o.mb_retries = self.mb_retries.value()
         o.mb_wait = self.mb_wait.value()
         o.replace_covers = self.replace_covers.isChecked()
