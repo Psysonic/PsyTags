@@ -102,7 +102,7 @@ def is_multi_disc(album: list) -> bool:
     discs = set()
     for t in album:
         number, _slash, total = (t.get("DISCNUMBER") or [""])[0].partition("/")
-        if total.strip().isdigit() and int(total) > 1:
+        if total.strip().isdecimal() and int(total) > 1:
             return True
         number = number.strip().lstrip("0")
         if number:

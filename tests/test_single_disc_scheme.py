@@ -51,6 +51,9 @@ class KindTest(_Library):
         for album in (one, one_of_one, none):
             self.assertFalse(namescheme.is_multi_disc(album))
 
+    def test_a_total_that_is_no_number_is_no_error(self):
+        self.assertFalse(namescheme.is_multi_disc(self._album("Odd", "Odd", [("1/\u00b2", 1)])))
+
     def test_each_album_gets_its_scheme(self):
         two = self._album("Two", "Two", [("1", 1), ("2", 1)])
         one = self._album("One", "One", [("1", 1)])
