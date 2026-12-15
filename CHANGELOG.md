@@ -17,6 +17,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- On network shares, a file can refuse to open for a moment, as macOS over NFS does with "RPC struct is bad". Reading or writing its tags then failed at once. PsyTags now tries such a file twice more after a short pause. An error in the middle of writing is not repeated.
 - Cleaning up old folders after renaming did nothing on network drives without a recycle bin, such as NFS shares on macOS: the leftovers could not go to the recycle bin, and a folder holding only ".DS_Store" never counted as empty. On such drives the leftovers now go to the folder "_psytags_trash" at the top of the drive, and files the system writes by itself (".DS_Store", "._*", "Thumbs.db") are deleted. This also applies to "Clean up library…" and to files moved to the recycle bin from the summary.
 - On network shares, macOS keeps a hidden file such as "._01 Song.flac" beside every song. PsyTags took these for songs: they showed up in the list as files it cannot read, and an old album folder holding them was never cleaned up after renaming. They are now left out.
 - An error from MusicBrainz, such as "not found", was taken for a busy server when the address held the digits 503, as in some MusicBrainz IDs: PsyTags then waited almost two minutes and asked seven times before giving up. Only a real "server busy" answer is tried again now.
