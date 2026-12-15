@@ -22,16 +22,13 @@ permissions:
   contents: read
 
 jobs:
+  # for Linux and Windows; the macOS job gets its own, so it queues for a Mac only once
   ffmpeg:
     name: ffmpeg (${{ matrix.target }})
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-22.04
     strategy:
       matrix:
-        include:
-          - { target: linux, script: linux, runner: ubuntu-22.04 }
-          - { target: windows, script: windows, runner: ubuntu-22.04 }
-          - { target: macos-x86_64, script: macos, runner: macos-15-intel }
-          - { target: macos-arm64, script: macos, runner: macos-15 }
+        target: [linux, windows]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,13 +39,10 @@ jobs:
           path: ffmpeg-out
           key: ffmpeg-${{ matrix.target }}-${{ hashFiles('packaging/build_ffmpeg.sh') }}
       - name: Werkzeuge
-        if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Linux'
+        if: steps.cache.outputs.cache-hit != 'true'
         run: sudo apt-get update && sudo apt-get install -y nasm mingw-w64
-      - name: Werkzeuge (Mac mit Intel)
-        if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'macOS' && runner.arch == 'X64'
-        run: brew install nasm
       - if: steps.cache.outputs.cache-hit != 'true'
-        run: packaging/build_ffmpeg.sh ${{ matrix.script }} ffmpeg-out
+        run: packaging/build_ffmpeg.sh ${{ matrix.target }} ffmpeg-out
       - uses: actions/upload-artifact@v7
         with:
           name: ffmpeg-${{ matrix.target }}
@@ -177,7 +171,6 @@ jobs:
 
   macos:
     name: macOS (${{ matrix.arch }})
-    needs: ffmpeg
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -192,11 +185,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: actions/download-artifact@v8
+      - id: ffmpeg
+        uses: actions/cache@v6
         with:
-          name: ffmpeg-macos-${{ matrix.arch }}
-          path: ffmpeg
-      - run: chmod +x ffmpeg/bin/ffmpeg
+          path: ffmpeg-out
+          key: ffmpeg-macos-${{ matrix.arch }}-${{ hashFiles('packaging/build_ffmpeg.sh') }}
+      - name: ffmpeg
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          if [ "${{ matrix.arch }}" = x86_64 ]; then
+            brew install nasm
+          fi
+          packaging/build_ffmpeg.sh macos ffmpeg-out
       - run: pip install . pyinstaller pillow
       # the tests of this system run here only: pull requests test on Linux
       - name: Tests
@@ -207,7 +207,7 @@ jobs:
         run: python packaging/get_fpcalc.py fpcalc macos-${{ matrix.arch }}
       - name: Paket
         env:
-          PSYTAGS_FFMPEG: ${{ github.workspace }}/ffmpeg/bin/ffmpeg
+          PSYTAGS_FFMPEG: ${{ github.workspace }}/ffmpeg-out/bin/ffmpeg
           PSYTAGS_FPCALC: ${{ github.workspace }}/fpcalc/fpcalc
           PSYTAGS_LASTFM_KEY: ${{ secrets.LASTFM_API_KEY }}
           PSYTAGS_ACOUSTID_KEY: ${{ secrets.ACOUSTID_API_KEY }}
