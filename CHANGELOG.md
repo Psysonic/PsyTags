@@ -24,6 +24,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- Sets with a folder for each CD keep their songs on the right disc when the same songs are on several CDs, for instance as a remix and a remaster: a folder goes to one disc as a whole. Before, its songs were spread over the discs wherever the length was closest. Folders named only 1, 2, 3 now count as the CDs of one album, as "CD1" and "CD2" already did.
 - The progress window shows a long album name in one line, shortened with "…"; before, the name broke into two lines that were cut off at the top and bottom. The tooltip has the full name.
 - When MusicBrainz, Discogs, Last.fm or a cover source fails, the message says what happened in plain words; before, it could show a technical text with a long address. That text is now behind "Show Details", without API keys. An own MusicBrainz server that turns a request down is no longer called unreachable.
 - Closing PsyTags while it still looks for an update no longer leaves an error in the log.
