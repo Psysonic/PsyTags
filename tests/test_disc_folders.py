@@ -1,8 +1,10 @@
 """Albums whose CDs lie in folders of their own: each folder is one CD of the release, and
 folders named only 1, 2, 3 belong together."""
 import os
+import tempfile
 import unittest
 
+from psytags import convert, namescheme
 from psytags.track import Track
 from psytags.websources import albumauto, albummatch
 from psytags.websources.base import Album
@@ -116,6 +118,73 @@ class NumberedFolderTests(unittest.TestCase):
         a = self._t("1")
         self.assertEqual(albumauto.group_albums([a]), [[a]])
         self.assertEqual(albumauto.album_folder([a]), a.folder)
+
+
+class RenamedNumberedFoldersTests(unittest.TestCase):
+    """The new album goes next to the old one, not into it, and the old one goes away."""
+    SCHEME = ["album", namescheme.FOLDER, "disc", "track"]
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.temp = os.path.join(d.name, "a", "b", "Temp")
+
+    def _files(self, *folders, album="New", root="Old"):
+        out = []
+        for folder in folders:
+            path = os.path.join(self.temp, root, folder, "01.mp3")
+            os.makedirs(os.path.dirname(path))
+            for name in (path, os.path.join(os.path.dirname(path), "cover.jpg")):
+                open(name, "wb").close()
+            t = Track(path)
+            for k, v in (("ALBUM", album), ("DISCNUMBER", folder), ("TRACK", "1")):
+                t.set(k, v)
+            out.append(t)
+        return out
+
+    def _targets(self, tracks, among=None):
+        return [os.path.relpath(os.path.dirname(new), self.temp)
+                for _t, new in namescheme.plan(tracks, self.SCHEME, None, among=among)]
+
+    def _emptied(self, tracks):
+        """The old folders that go after all files moved."""
+        discs = albumauto.numbered_discs(tracks)
+        moves = namescheme.plan(tracks, self.SCHEME, None)
+        for t, _new in moves:
+            os.remove(t.path)
+        return [os.path.relpath(f, self.temp)
+                for f in convert.emptied_album_folders([(t.path, new) for t, new in moves], discs)]
+
+    def test_the_new_album_goes_next_to_the_old_one(self):
+        self.assertEqual(self._targets(self._files("1", "2")), ["New", "New"])
+
+    def test_one_disc_picked_from_the_list_goes_there_too(self):
+        files = self._files("1", "2")
+        self.assertEqual(self._targets(files[:1], among=files), ["New"])
+
+    def test_the_whole_old_album_goes_away(self):
+        self.assertEqual(self._emptied(self._files("1", "2")), ["Old"])
+
+    def test_another_album_beside_them_keeps_the_parent(self):
+        files = self._files("1", "2")
+        self._files("Live", album="Other")
+        self.assertEqual(self._targets(files), [os.path.join("Old", "New")] * 2)
+        self.assertEqual(sorted(self._emptied(files)), [os.path.join("Old", "1"), os.path.join("Old", "2")])
+
+    def test_albums_called_by_numbers_stay_beside_each_other(self):
+        files = self._files("1", album="1") + self._files("2", album="2")
+        self.assertEqual(self._targets(files), [os.path.join("Old", "1"), os.path.join("Old", "2")])
+
+    def test_leftovers_go_when_the_album_keeps_its_folder(self):
+        files = self._files("1", "2", album="Old")
+        discs = albumauto.numbered_discs(files)
+        moves = []
+        for t, new in namescheme.plan(files, self.SCHEME, None):
+            moves.append((t.path, new))
+            os.replace(t.path, new)
+        left = convert.leftovers_in_renamed_albums(moves, discs)
+        self.assertEqual(sorted(os.path.relpath(f, self.temp) for f in left),
+                         [os.path.join("Old", "1"), os.path.join("Old", "2")])
 
 
 if __name__ == "__main__":

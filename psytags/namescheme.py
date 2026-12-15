@@ -91,9 +91,10 @@ def segments(track, tokens: list[str]) -> list[str]:
     return out
 
 
-def target_path(track, tokens: list[str], base: str = "") -> str:
-    """Where a file goes; ``base`` is the target folder, empty for next to the old album."""
-    return convert.place(track, segments(track, tokens), base)
+def target_path(track, tokens: list[str], base: str = "", discs=frozenset()) -> str:
+    """Where a file goes; ``base`` is the target folder, empty for next to the old album.
+    ``discs``: see ``convert.album_home``."""
+    return convert.place(track, segments(track, tokens), base, discs)
 
 
 def is_multi_disc(album: list) -> bool:
@@ -153,10 +154,12 @@ def plan(tracks: list, multi: list[str], single: list[str] | None, base: str = "
          among: list | None = None) -> list[tuple]:
     """(track, new path) for every file. With ``single``, albums with one CD use it and albums
     with several use ``multi``; without it ``multi`` is used for all, as before. ``among``: see ``kinds``."""
+    from .websources import albumauto
+    discs = albumauto.numbered_discs(list(among or []) + list(tracks))
     if single is None:
-        return [(t, target_path(t, multi, base)) for t in tracks]
+        return [(t, target_path(t, multi, base, discs)) for t in tracks]
     kind = kinds(tracks, among)
-    return [(t, target_path(t, single if kind[id(t)] == SINGLE else multi, base)) for t in tracks]
+    return [(t, target_path(t, single if kind[id(t)] == SINGLE else multi, base, discs)) for t in tracks]
 
 
 # ---------------------------------------------------------------------------

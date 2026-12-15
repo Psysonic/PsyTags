@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogBut
 
 from ... import convert, namescheme
 from ...i18n import tr
+from ...websources import albumauto
 from .. import theme
 from ..controls import Segmented, dialog_heading, primary, row_button
 from ..persist import remember
@@ -170,6 +171,7 @@ class SchemeEditor(QWidget):
         super().__init__(parent)
         self.tracks = tracks
         self._kind_of = namescheme.kinds(tracks, among)
+        self._discs = albumauto.numbered_discs(list(among or []) + list(tracks))
         # the two schemes: the one shown lives in the chips, the other one here
         self._lists = {namescheme.MULTI: namescheme.load(namescheme.MULTI),
                        namescheme.SINGLE: namescheme.load(namescheme.SINGLE)}
@@ -416,7 +418,7 @@ class SchemeEditor(QWidget):
         if typed:
             return typed
         if self.tracks and getattr(self.tracks[0], "folder", ""):
-            return os.path.dirname(convert.album_home(self.tracks[0].folder))
+            return os.path.dirname(convert.album_home(self.tracks[0].folder, discs=self._discs))
         return os.path.expanduser("~")
 
     def _choose_target(self) -> None:
@@ -477,7 +479,7 @@ class SchemeEditor(QWidget):
         missing = self.target_box.isChecked() and not self.target()
         self.usable.emit(named and not missing)
         if named and not missing:
-            self.preview.setText(_saved_as(namescheme.target_path(t, self.tokens(), self.target())))
+            self.preview.setText(_saved_as(namescheme.target_path(t, self.tokens(), self.target(), self._discs)))
         else:
             self.preview.setText(html.escape(tr("Zielordner fehlt.") if named else tr("Noch kein Name.")))
 
