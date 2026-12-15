@@ -166,10 +166,11 @@ class AlbumTest(unittest.TestCase):
         self.assertEqual(self._track_values("MUSICBRAINZ_TRACKID"), ["r1", "r2", "r3"])
         self.assertEqual(self.album.lengths, ["61000", "62000", ""])
 
-    def test_a_single_disc_has_no_disc_number(self):
+    def test_a_single_disc_clears_the_disc_number(self):
         one = dict(RELEASE, media=RELEASE["media"][:1])
         album, _ = album_from(one)
-        self.assertNotIn("DISCNUMBER", album.fields)
+        self.assertEqual(album.fields["DISCNUMBER"], [""])
+        self.assertNotIn("DISCNUMBER", album.per_track)      # else the empty value would be skipped
 
     def test_a_field_empty_on_every_track_is_left_out(self):
         one = dict(RELEASE, media=[dict(RELEASE["media"][1])])
@@ -310,7 +311,7 @@ class VideoMediaTest(unittest.TestCase):
         slim = album.audio_only
         self.assertEqual(slim.fields["TITLE"], ["One", "Two"])
         self.assertEqual(slim.fields["TRACK"], ["1/2", "2/2"])
-        self.assertNotIn("DISCNUMBER", slim.fields)          # one disc is left
+        self.assertEqual(slim.fields["DISCNUMBER"], [""])    # one disc is left
         self.assertEqual(slim.cover_url, album.cover_url)
         self.assertIsNone(slim.audio_only)
 
