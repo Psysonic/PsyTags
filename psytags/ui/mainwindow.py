@@ -1757,7 +1757,8 @@ class MainWindow(QMainWindow):
             try:
                 box["r"] = ma.analyze_files([t.path for t in tracks], lambda path: analyzer.moods(path, level),
                                             on_progress=lambda n, _total: progress.__setitem__(0, n),
-                                            should_stop=dlg.stop.is_set)
+                                            should_stop=dlg.stop.is_set,
+                                            workers=ma.song_threads(on_gpu=analyzer.on_gpu))
             except Exception as e:                  # reported in the UI thread
                 box["e"] = e
         th = threading.Thread(target=work, daemon=True)
