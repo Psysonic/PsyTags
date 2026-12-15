@@ -17,6 +17,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- On network shares, macOS keeps a hidden file such as "._01 Song.flac" beside every song. PsyTags took these for songs: they showed up in the list as files it cannot read, and an old album folder holding them was never cleaned up after renaming. They are now left out.
 - An error from MusicBrainz, such as "not found", was taken for a busy server when the address held the digits 503, as in some MusicBrainz IDs: PsyTags then waited almost two minutes and asked seven times before giving up. Only a real "server busy" answer is tried again now.
 - Files tagged as a set of several CDs become one CD when they are assigned to a release with a single disc, from MusicBrainz as well as Discogs. Before, the old disc numbers stayed and kept the album split.
 - In "Check the assignment", the title and length columns of the source can be resized, and long titles fit at first instead of being cut off. Reported by moldavia on Discord.

@@ -268,20 +268,20 @@ class Loader(QObject):
         files: list[str] = []
         for p in self.paths:
             if os.path.isfile(p):
-                if os.path.splitext(p)[1].lower().lstrip(".") in AUDIO_EXT:
+                if tags.is_audio_name(p):
                     files.append(p)
                 continue
             if self.subfolders:
                 for root, dirs, names in os.walk(p):
                     dirs.sort(key=str.lower)
                     for n in sorted(names, key=str.lower):
-                        if os.path.splitext(n)[1].lower().lstrip(".") in AUDIO_EXT:
+                        if tags.is_audio_name(n):
                             files.append(os.path.join(root, n))
             else:
                 try:
                     for n in sorted(os.listdir(p), key=str.lower):
                         full = os.path.join(p, n)
-                        if os.path.isfile(full) and os.path.splitext(n)[1].lower().lstrip(".") in AUDIO_EXT:
+                        if os.path.isfile(full) and tags.is_audio_name(n):
                             files.append(full)
                 except OSError:
                     pass
