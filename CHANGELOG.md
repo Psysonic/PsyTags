@@ -19,7 +19,7 @@ Every version has its own section. The section of the version in `psytags/__init
 - Folders on network drives load faster: when the first files answer slowly, PsyTags reads eight at a time. On a local disk it keeps reading one after the other, which is faster there. Contributed by @psyabit in #100.
 - Building the packages waits for a Mac once per architecture instead of twice: the macOS job brings its own FFmpeg.
 - Version 1.7.0 instead of 1.6.1, because this release adds features.
-- What's New has the highlights of 1.7.0, among them the own MusicBrainz server and the naming scheme for albums with one CD.
+- What's New has the highlights of 1.7.0, among them the own MusicBrainz server, the naming scheme for albums with one CD, the list of album types and the disc folders.
 - The automatic no longer fingerprints albums it cannot find by their tags. With a song missing on the disk, the fingerprint often found every song but no album, and the run spent minutes on one album. After a run, "Recognize open albums by fingerprint" in the summary tries the open albums by their sound; the right-click "Recognize by fingerprint" stays. The AcoustID switch in the options is gone, as the fingerprint only runs when asked for.
 
 ### Fixed
