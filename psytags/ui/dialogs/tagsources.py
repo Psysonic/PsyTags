@@ -14,7 +14,7 @@ from ... import config
 from ...i18n import tr
 from ...websources import albumauto
 from ...websources.albummatch import seconds as _seconds
-from ..controls import dialog_heading
+from ..controls import announce, dialog_heading
 from ..persist import remember
 
 
@@ -269,7 +269,7 @@ class AdjustDialog(QDialog):
         # Fewer files than tracks: empty slots ("(ohne Datei)") fill the rest. They
         # can be moved like files, e.g. to the top when the first song is missing.
         # Files are placed by their lengths when all of them fit, else by their titles;
-        # what has no track stands behind the last one.
+        # what has no track stands behind the last one, under a heading of its own.
         self.files = albumauto.initial_align(list(tracks), album)
         # Tags that name a larger edition ("4/18"): a hint when the chosen release is another one
         self.tag_total = albumauto.tag_total(list(tracks))
@@ -351,8 +351,8 @@ class AdjustDialog(QDialog):
             QShortcut(QKeySequence(key), self, lambda d=d: self._move(d))
         # Files whose names do not fit their sound: the playing time places them instead.
         for text, tip, by_length in (
-                (tr("Nach Länge"), tr("Ordnet die Dateien nach ihrer Spieldauer den Tracks zu"), True),
-                (tr("Nach Titel"), tr("Ordnet die Dateien wieder nach ihren Titeln zu"), False)):
+                (tr("Nach Länge zuordnen"), tr("Ordnet die Dateien nach ihrer Spieldauer den Tracks zu"), True),
+                (tr("Nach Titel zuordnen"), tr("Ordnet die Dateien wieder nach ihren Titeln zu"), False)):
             b = QPushButton(text)
             b.setToolTip(tip)
             b.clicked.connect(lambda _=False, v=by_length: self._realign(v))
@@ -373,6 +373,8 @@ class AdjustDialog(QDialog):
         self.hint.setStyleSheet(f"color: {theme.WARNING_TEXT};")
         row.addWidget(self.hint)
         rl.addLayout(row)
+        self.result = QLabel()                     # what the last click on one of the two did
+        rl.addWidget(self.result)
         split.addWidget(right)
         split.setStretchFactor(1, 3)
         split.setSizes([300, 860])
@@ -388,9 +390,13 @@ class AdjustDialog(QDialog):
         scrolled = self.table.verticalScrollBar().value()
         self.source_table.clear()
         self.table.clear()
-        n_src = max(1, self.album.tracks)
+        self.result.clear()                        # files moved since: no longer true
+        n_src = self._track_count()
+        self.files = self.files[:n_src] + [t for t in self.files[n_src:] if t is not None]
         mismatches = 0
         for i in range(max(n_src, len(self.files))):
+            if i == n_src:
+                self._add_aside_heading()
             src_len = _seconds(self.album.lengths[i]) if i < len(self.album.lengths) else None
             if i < n_src:
                 self.source_table.addTopLevelItem(QTreeWidgetItem([
@@ -406,6 +412,7 @@ class AdjustDialog(QDialog):
                 if t is None:
                     it.setForeground(1, QBrush(self.palette().color(self.palette().ColorRole.PlaceholderText)))
                 it.setData(0, Qt.ItemDataRole.UserRole, i)
+                it.setData(0, _EMPTY, t is None)
                 it.setFlags(it.flags() & ~Qt.ItemFlag.ItemIsDropEnabled)
                 self.table.addTopLevelItem(it)
                 # Lengths more than 3 s apart: this file probably belongs to another track.
@@ -428,12 +435,40 @@ class AdjustDialog(QDialog):
         self.table.verticalScrollBar().setValue(scrolled)
         rows = [r for r in selected if 0 <= r < len(self.files)]
         for n, r in enumerate(rows):               # the whole block stays marked
-            item = self.table.topLevelItem(r)
+            item = self.table.topLevelItem(self._row(r))
             if n == 0:
                 self.table.setCurrentItem(item, 0, QItemSelectionModel.SelectionFlag.NoUpdate)
             item.setSelected(True)
         if rows:
-            self.table.scrollToItem(self.table.topLevelItem(rows[0]))
+            self.table.scrollToItem(self.table.topLevelItem(self._row(rows[0])))
+
+    def _track_count(self) -> int:
+        return max(1, self.album.tracks)
+
+    def _row(self, i: int) -> int:
+        """The table row of file ``i``: the heading stands before the files without a track."""
+        return i + 1 if i >= self._track_count() else i
+
+    def _file_indexes(self, rows: list[int]) -> list[int]:
+        """The files of table ``rows``, without the heading."""
+        n = self._track_count()
+        found = (r - 1 if r > n else r for r in rows if r != n)
+        return [i for i in found if 0 <= i < len(self.files)]
+
+    def _add_aside_heading(self) -> None:
+        """The row between the tracks and the files that have none; the source gets an empty one,
+        so that both sides keep the same rows."""
+        blank, heading = QTreeWidgetItem(["", "", ""]), QTreeWidgetItem(
+            [tr("Ohne passenden Titel, bleiben unverändert")])
+        for item in (blank, heading):
+            item.setFlags(Qt.ItemFlag.ItemIsEnabled)          # cannot be marked, dragged or dropped on
+        font = heading.font(0)
+        font.setBold(True)
+        heading.setFont(0, font)
+        heading.setForeground(0, QBrush(QColor(theme.WARNING_TEXT)))
+        self.source_table.addTopLevelItem(blank)
+        self.table.addTopLevelItem(heading)
+        heading.setFirstColumnSpanned(True)
 
     def _show_dvd(self, on: bool) -> None:
         """Switch between the CD tracks alone and the whole release; the files are placed anew."""
@@ -443,9 +478,27 @@ class AdjustDialog(QDialog):
             self._fill()
 
     def _realign(self, by_length: bool) -> None:
-        files = [t for t in self.files if t is not None]
+        before = self.files
+        files = [t for t in before if t is not None]
         self.files = (albumauto.align_by_length if by_length else albumauto.prealign)(files, self.album)
         self._fill()
+        same = len(before) == len(self.files) and all(a is b for a, b in zip(before, self.files))
+        if by_length:
+            counts = self._length_fits(), len(files)
+            done = (tr("Nach Länge: {1} von {2} Dateien passen, Reihenfolge unverändert", *counts) if same
+                    else tr("Nach Länge: {1} von {2} Dateien passen", *counts))
+        else:
+            counts = albumauto.title_fits(files, self.album), len(files)
+            done = (tr("Nach Titel: {1} von {2} Dateien passen, Reihenfolge unverändert", *counts) if same
+                    else tr("Nach Titel: {1} von {2} Dateien passen", *counts))
+        self.result.setText(done)
+        announce(self.result, done)
+
+    def _length_fits(self) -> int:
+        """How many files are on a track of their length."""
+        pairs = zip(self.files, (_seconds(v) for v in self.album.lengths))
+        return sum(1 for t, secs in pairs if t is not None and secs is not None and t.data.info.length
+                   and abs(secs - t.data.info.length) <= 3)
 
     def _sync_current(self, src, dst, cur):
         r = src.indexOfTopLevelItem(cur) if cur is not None else -1
@@ -455,9 +508,37 @@ class AdjustDialog(QDialog):
             dst.blockSignals(False)
 
     def _place(self, rows: list, target: int) -> None:
-        """Put the files of ``rows`` together in front of row ``target``, in their order."""
-        rows = [r for r in rows if 0 <= r < len(self.files)]
+        """Put the files of ``rows`` together in front of row ``target``, in their order. A file
+        dropped on an empty track fills it, and one from below the tracks takes the next empty
+        track as its room: the files beside the right titles stay where they are."""
+        n = self._track_count()
+        aside = target > n
+        target = target - 1 if aside else target
+        rows = self._file_indexes(rows)
+        if not rows:
+            return
         moving = [self.files[r] for r in rows]
+        on_gap = target < min(n, len(self.files)) and self.files[target] is None
+        from_below = any(r >= n for r in rows)
+        if None not in moving and (aside or on_gap or from_below):
+            left = [None if i in rows and i < n else f for i, f in enumerate(self.files)
+                    if i < n or i not in rows]
+            if aside:
+                at = max(n, min(target, len(self.files)) - sum(1 for r in rows if n <= r < target))
+                left[at:at] = moving
+            else:
+                at = min(target, n)
+                for i, f in enumerate(moving, at):
+                    if i < n and left[i] is None:
+                        left[i] = f
+                        continue
+                    left.insert(i, f)
+                    gap = next((g for g in range(i + 1, n + 1) if g < len(left) and left[g] is None), None)
+                    if gap is not None:
+                        del left[gap]
+            self.files = left
+            self._fill(range(at, at + len(moving)))
+            return
         staying = [f for i, f in enumerate(self.files) if i not in set(rows)]
         at = max(0, min(target, len(self.files)) - sum(1 for r in rows if r < target))
         self.files = staying[:at] + moving + staying[at:]
@@ -465,7 +546,15 @@ class AdjustDialog(QDialog):
 
     def _move(self, d):
         """All marked files one row up or down; a file at the edge holds the ones behind it."""
-        rows = self.table.selected_rows()
+        rows = self._file_indexes(self.table.selected_rows())
+        n_src = self._track_count()
+        gaps = [i for i, f in enumerate(self.files[:n_src]) if f is None]
+        if d < 0 and rows and rows[0] >= n_src and len(gaps) >= len(rows):
+            into = gaps[-len(rows):]               # from below the tracks: into the nearest empty ones
+            for r, gap in zip(rows, into):
+                self.files[gap], self.files[r] = self.files[r], None
+            self._fill(into)
+            return
         marked = set(rows)
         for r in (rows if d < 0 else reversed(rows)):
             n = r + d
@@ -500,8 +589,11 @@ class AdjustDialog(QDialog):
         return out
 
     def leftovers(self) -> list:
-        """Files behind the last track: they get no tags."""
+        """Files behind the last track: they get no tags and are offered for the recycle bin.
+        None as long as a track has no file, since it may be the one of such a file."""
         n = self.album.tracks or len(self.files)
+        if any(t is None for t in self.files[:n]):
+            return []
         placed = [t for t in self.files[:n] if t is not None]
         folders = {t.folder for t in placed}
         albums = {tuple(t.get("ALBUM")) for t in placed}
@@ -510,6 +602,9 @@ class AdjustDialog(QDialog):
 
     def use_cover(self) -> bool:
         return bool(self.cover) and self.cover_box.isChecked()
+
+
+_EMPTY = Qt.ItemDataRole.UserRole + 1       # on a row of the files: the track has no file
 
 
 class _TrackTable(QTreeWidget):
@@ -555,8 +650,10 @@ class _TrackTable(QTreeWidget):
             return
         over = self.itemAt(e.position().toPoint())
         target = self.topLevelItemCount() if over is None else self.indexOfTopLevelItem(over)
-        if over is not None and self.dropIndicatorPosition() == QAbstractItemView.DropIndicatorPosition.BelowItem:
-            target += 1
+        heading = over is not None and not over.flags() & Qt.ItemFlag.ItemIsSelectable
+        below = self.dropIndicatorPosition() == QAbstractItemView.DropIndicatorPosition.BelowItem
+        if heading or (over is not None and below and not over.data(0, _EMPTY)):
+            target += 1                            # an empty track is filled wherever it is hit
         rows = self.selected_rows()
         e.setDropAction(Qt.DropAction.IgnoreAction)     # Qt must not remove the rows itself
         e.accept()

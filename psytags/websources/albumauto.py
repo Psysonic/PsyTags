@@ -382,9 +382,14 @@ def _title_pairs(tracks: list, album: Album) -> dict[int, int]:
 
 
 def prealign(tracks: list, album: Album) -> list:
-    """Files in the order of the source's tracks, as far as the titles tell; the rest fills the
-    free slots, and what is left over stands behind the last track."""
+    """Files in the order of the source's tracks, as far as the titles tell; the rest stands
+    behind the last track."""
     return _slots(tracks, max(album.tracks, 1), _title_pairs(tracks, album))
+
+
+def title_fits(tracks: list, album: Album) -> int:
+    """How many files have a title that fits a track of their own."""
+    return len(_title_pairs(tracks, album))
 
 
 _NO_PAIR = 1e6
@@ -448,14 +453,15 @@ def _length_pairs(tracks: list, album: Album, max_gap: float) -> dict[int, int]:
 
 
 def _slots(tracks: list, n: int, pairs: dict[int, int]) -> list:
+    """The file of each of the ``n`` tracks (None: no file), then the files without a pair: in a
+    free track they would be saved with the title of another song. Without any pair there is
+    nothing to go by, and the files keep their order."""
+    if not pairs:
+        return list(tracks) + [None] * (n - len(tracks))
     slots: list = [None] * n
     for f, t in pairs.items():
         slots[t] = tracks[f]
-    rest = [t for i, t in enumerate(tracks) if i not in pairs]
-    for i in range(n):
-        if slots[i] is None and rest:
-            slots[i] = rest.pop(0)
-    return slots + rest
+    return slots + [t for i, t in enumerate(tracks) if i not in pairs]
 
 
 # Seconds a file must gain to leave the track of its title for another one: a live recording
@@ -468,8 +474,8 @@ def align_by_length(tracks: list, album: Album, max_gap: float = 3.0) -> list:
     not fit their sound. A file whose title fits a track leaves it only for a track within
     ``max_gap`` seconds that is ``SHIFT_GAIN`` seconds closer, and only on the same medium when
     the release has the same songs on several; a file without a fitting title goes to the
-    closest length. The smallest total difference wins; files without any pair fill the free
-    slots in their order."""
+    closest length. The smallest total difference wins; files without any pair stand
+    behind the last track."""
     tracks = [t for t in tracks if t is not None]
     infos = file_infos(tracks)
     by_title = _title_pairs(tracks, album)

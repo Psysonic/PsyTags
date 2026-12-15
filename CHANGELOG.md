@@ -13,6 +13,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- "Check the assignment" no longer puts files without a matching title beside a free track, where saving gave them the title of another song. They stand below the tracks and stay unchanged; dropped on a free track, a file fills it and the others stay in place. While a track has no file, such files are not offered for the recycle bin. The buttons are now called "Match by length" and "Match by title" and say how many files match, also when the order stays the same.
 - When songs already have moods from PsyTags, the automatic run asks before it starts whether to keep them or analyze them again; before, it always analyzed them again after a restart. "Existing moods" under Options → Automatic → Moods sets a fixed answer. Missing moods and those from other programs are always analyzed. Contributed by @psyabit in #101.
 - Folders on network drives load faster: when the first files answer slowly, PsyTags reads eight at a time. On a local disk it keeps reading one after the other, which is faster there. Contributed by @psyabit in #100.
 - Building the packages waits for a Mac once per architecture instead of twice: the macOS job brings its own FFmpeg.
