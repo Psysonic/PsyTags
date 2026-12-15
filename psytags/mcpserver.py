@@ -41,7 +41,8 @@ LIVE_INSTRUCTIONS = (
 INSTRUCTIONS = (
     "PsyTags is a tag editor for music albums. These tools only read: they never change a file. "
     "Paths must lie inside the folders the server was started with (see allowed_folders). "
-    "check_album and check_folder ask MusicBrainz (one request per second) and the second sources "
+    "check_album and check_folder ask MusicBrainz (one request per second on musicbrainz.org, no limit on an "
+    "own server set in the options) and the second sources "
     "the app has set up, exactly as the app's 'Alle Alben automatisch' would, and say per album "
     "whether it would be done, to check (files without a track left over) or open, and why."
 )

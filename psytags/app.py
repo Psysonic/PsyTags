@@ -104,6 +104,9 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationName(config.APP)
     app.setOrganizationName(config.APP)
     app.setDesktopFileName("psytags")
+    from .ui.onscreen import KeepOnScreen
+    app._keep_on_screen = KeepOnScreen(app)
+    app.installEventFilter(app._keep_on_screen)
     opts = config.Options.load()
     config.settings().remove("beatport")               # the source is gone: no sign-in or token stays behind
     set_language(config.ui_language(opts))

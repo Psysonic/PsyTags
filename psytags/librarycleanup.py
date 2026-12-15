@@ -173,6 +173,8 @@ def remove_empty_folders(folders: list[str], stop: str) -> list[str]:
     for folder in folders:
         current = os.path.normpath(folder)
         while os.path.normcase(current) != stop_key and os.path.normcase(current).startswith(stop_key + os.sep):
+            from . import trash
+            trash.drop_if_only_system_files(current)     # .DS_Store alone keeps no folder
             try:
                 os.rmdir(current)                    # only when nothing is left in it
             except OSError:
