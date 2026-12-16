@@ -4,6 +4,10 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Fixed
+
+- Separators placed side by side in the naming scheme all end up in the name: "Track", ".", "Space", "Title" gives "01. Title". Before, only the longest of them was kept, so the space after the dot was missing. Reported by wadada on Discord.
+
 ## [1.7.0] - 2026-12-15
 
 ### Added

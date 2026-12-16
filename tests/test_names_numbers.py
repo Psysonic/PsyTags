@@ -69,6 +69,19 @@ class SchemeTests(unittest.TestCase):
     def test_year_is_only_the_year(self):
         self.assertEqual(names(["year"], year="2014-07-24"), ["2014"])
 
+    def test_separators_in_a_row_stay_as_built(self):
+        self.assertEqual(names(["track", ".", " ", "title"]), ["01. Heavenhell"])
+        self.assertEqual(names(["track", " ", "-", " ", "title"]), ["01 - Heavenhell"])
+        self.assertEqual(names(["track", " ", ".", "title"]), ["01 .Heavenhell"])
+
+    def test_spaces_in_a_row_become_one(self):
+        self.assertEqual(names(["track", " ", " - ", " ", "title"]), ["01 - Heavenhell"])
+
+    def test_an_empty_value_between_separators_in_a_row_leaves_the_longest(self):
+        self.assertEqual(names(["track", ".", " ", "disc", " - ", "title"], discnumber=""), ["01 - Heavenhell"])
+        self.assertEqual(names(["track", ".", " ", "disc", "-", "title"], discnumber=""), ["01. Heavenhell"])
+        self.assertEqual(names(["track", ".", " ", "title"], track=""), ["Heavenhell"])
+
     def test_only_separators_give_nothing(self):
         self.assertEqual(namescheme.segments(Fake(), [" - ", "(", ")"]), [])
 

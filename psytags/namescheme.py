@@ -49,9 +49,17 @@ def _is_sep(part: tuple[bool, str]) -> bool:
 
 
 def _join(tokens: list[str], track) -> str:
-    """Values and separators of one folder or file name. Separators around an empty value
-    disappear, so a missing year never leaves "()" or a doubled " - " behind."""
-    parts = [(True, value(track, t)) if t in DATA else (False, t) for t in tokens]
+    """Values and separators of one folder or file name. Separators in a row stay as built, with
+    one space where several meet. Separators around an empty value disappear, so a missing year
+    never leaves "()" or a doubled " - " behind."""
+    parts: list[tuple[bool, str]] = []
+    for token in tokens:
+        if token in DATA:
+            parts.append((True, value(track, token)))
+        elif token not in _BRACKETS and parts and _is_sep(parts[-1]) and parts[-1][1] not in _BRACKETS:
+            parts[-1] = (False, re.sub(" +", " ", parts[-1][1] + token))
+        else:
+            parts.append((False, token))
     keep = [True] * len(parts)
     for i, (is_value, text) in enumerate(parts):
         if is_value and not text:
@@ -61,7 +69,7 @@ def _join(tokens: list[str], track) -> str:
                 keep[i - 1] = keep[i + 1] = False
     parts = [p for p, k in zip(parts, keep) if k]
     collapsed: list[tuple[bool, str]] = []
-    for part in parts:                                  # of several separators in a row the longest stays
+    for part in parts:                                  # of the separators around an empty value the longest stays
         previous = collapsed[-1] if collapsed else None
         if previous and _is_sep(part) and _is_sep(previous) and part[1] not in _BRACKETS and previous[1] not in _BRACKETS:
             if len(part[1]) > len(previous[1]):
