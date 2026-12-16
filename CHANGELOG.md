@@ -4,6 +4,10 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Changed
+
+- New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
+
 ## [1.7.0] - 2026-12-15
 
 ### Added
