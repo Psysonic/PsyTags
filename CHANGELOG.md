@@ -4,6 +4,10 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Changed
+
+- New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
+
 ### Fixed
 
 - Separators placed side by side in the naming scheme all end up in the name: "Track", ".", "Space", "Title" gives "01. Title". Before, only the longest of them was kept, so the space after the dot was missing. Reported by wadada on Discord.
