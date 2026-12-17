@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayo
                                QLabel, QMainWindow, QMenu, QMessageBox, QProgressBar,
                                QDialog, QPushButton, QStatusBar, QToolButton, QVBoxLayout, QWidget)
 
-from .. import albumorder, config, convert, longpath, namescheme, numbering, tags, trash
+from .. import albumorder, config, convert, longpath, namescheme, numbering, player, tags, trash
 from ..config import Options
 from ..i18n import tr
 from ..track import Track, fmt_size
@@ -2517,17 +2517,7 @@ class MainWindow(QMainWindow):
             self._update_status()
 
     def play(self):
-        tracks = self.view.selected_tracks()
-        if not tracks:
-            return
-        if len(tracks) == 1:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(tracks[0].path))
-            return
-        import tempfile
-        fd, p = tempfile.mkstemp(suffix=".m3u8", prefix="psytags-")
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write("#EXTM3U\n" + "\n".join(t.path for t in tracks) + "\n")
-        QDesktopServices.openUrl(QUrl.fromLocalFile(p))
+        player.play([t.path for t in self.view.selected_tracks()])
 
     # ------------------------------------------------------------------ cover
     def _cover_command(self, cmd: str):

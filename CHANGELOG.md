@@ -11,6 +11,9 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Fixed
 
 - Separators placed side by side in the naming scheme all end up in the name: "Track", ".", "Space", "Title" gives "01. Title". Before, only the longest of them was kept, so the space after the dot was missing. Reported by wadada on Discord.
+- "Play" (F4) starts players that are built with Qt, such as Audacious. Before, they stopped with "no Qt platform plugin could be initialized", because PsyTags passed the path of its own Qt plugins on to them.
+- On Windows, "Play" (F4) opens an album or several songs in the same player as a single song. Before, they opened in the program set for playlists, often another one.
+- PsyTags starts again when a crash of the computer has damaged its file for columns or tag panel fields: it uses the defaults and keeps the damaged file beside it. Before, it stopped with "Unhandled exception in script". These files are now written completely before they replace the old ones.
 
 ## [1.7.0] - 2026-12-15
 
