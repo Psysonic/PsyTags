@@ -859,5 +859,8 @@
   "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Doar la cerere: cu clic dreapta sau în rezumat. Amprentele se creează pe acest computer; doar ele ajung la AcoustID.",
   "Main type": "Tip principal",
   "Additional types": "Tipuri suplimentare",
-  "Not a MusicBrainz type": "Nu este un tip MusicBrainz"
+  "Not a MusicBrainz type": "Nu este un tip MusicBrainz",
+  "Running on the graphics card": "Calculează placa video",
+  "Running on the processor": "Calculează procesorul",
+  "Graphics card unavailable, using the processor": "Placa video nu este disponibilă, calculează procesorul"
 }

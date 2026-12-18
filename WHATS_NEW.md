@@ -10,7 +10,7 @@ PsyTags 1.7.0 analyzes moods on the graphics card, works with your own MusicBrai
 
 ### Moods on the graphics card
 
-The mood analysis now runs on the graphics card and is about three to five times faster, on Windows, Linux and Macs with Apple silicon (macOS 14 or later). Without a suitable card, or if the card drops out during a run, the processor takes over and the run goes on. The switch is "Use graphics card" under Options → Automatic → Moods.
+The mood analysis can now run on the graphics card. On Windows it is about three times as fast. On Linux and on Macs with Apple silicon (macOS 14 or later) it is built in but not yet tested on a real graphics card. Without a suitable card, or if the card drops out during a run, the processor takes over and the run goes on. The switch is "Use graphics card" under Options → Automatic → Moods.
 
 ### Your own MusicBrainz server
 

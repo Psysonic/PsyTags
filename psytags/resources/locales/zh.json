@@ -827,5 +827,8 @@
   "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "仅在需要时：通过右键或在概览中。指纹在本机生成，只有指纹会发送到 AcoustID。",
   "Main type": "主要类型",
   "Additional types": "附加类型",
-  "Not a MusicBrainz type": "不是 MusicBrainz 类型"
+  "Not a MusicBrainz type": "不是 MusicBrainz 类型",
+  "Running on the graphics card": "正在使用显卡计算",
+  "Running on the processor": "正在使用处理器计算",
+  "Graphics card unavailable, using the processor": "显卡不可用，正在使用处理器计算"
 }

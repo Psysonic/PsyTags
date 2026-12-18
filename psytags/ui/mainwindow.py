@@ -1748,6 +1748,8 @@ class MainWindow(QMainWindow):
             return False
         dlg = _StayingProgress(tr("Moods analysieren …"), len(tracks), self)
         dlg.setWindowTitle("PsyTags")
+        device = analyzer.device_text()
+        dlg.set_hint(device)
         progress, box = [0], {}
         level = self.opts.mood_level
 
@@ -1762,6 +1764,9 @@ class MainWindow(QMainWindow):
         th.start()
         while th.is_alive():
             dlg.setValue(progress[0])
+            if (now := analyzer.device_text()) != device:
+                device = now
+                dlg.set_hint(device)
             QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
             th.join(0.02)
         canceled = dlg.stop.is_set()
