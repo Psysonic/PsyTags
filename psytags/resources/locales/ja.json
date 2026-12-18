@@ -827,5 +827,8 @@
   "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "必要なときだけ: 右クリックまたは概要から。フィンガープリントはこのコンピューターで作成され、AcoustID に送られるのはそれだけです。",
   "Main type": "メインの種類",
   "Additional types": "追加の種類",
-  "Not a MusicBrainz type": "MusicBrainz の種類ではありません"
+  "Not a MusicBrainz type": "MusicBrainz の種類ではありません",
+  "Running on the graphics card": "グラフィックカードで処理中",
+  "Running on the processor": "プロセッサーで処理中",
+  "Graphics card unavailable, using the processor": "グラフィックカードを使用できないため、プロセッサーで処理中"
 }

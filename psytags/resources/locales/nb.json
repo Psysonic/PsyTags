@@ -845,5 +845,8 @@
   "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Bare når du ber om det: med høyreklikk eller i oversikten. Fingeravtrykkene lages på denne datamaskinen; bare de sendes til AcoustID.",
   "Main type": "Hovedtype",
   "Additional types": "Tilleggstyper",
-  "Not a MusicBrainz type": "Ikke en MusicBrainz-type"
+  "Not a MusicBrainz type": "Ikke en MusicBrainz-type",
+  "Running on the graphics card": "Skjermkortet regner",
+  "Running on the processor": "Prosessoren regner",
+  "Graphics card unavailable, using the processor": "Skjermkortet er ikke tilgjengelig, prosessoren regner"
 }

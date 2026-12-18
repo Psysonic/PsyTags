@@ -862,5 +862,8 @@
   "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Только по запросу: правой кнопкой или в сводке. Отпечатки создаются на этом компьютере; в AcoustID уходят только они.",
   "Main type": "Основной тип",
   "Additional types": "Дополнительные типы",
-  "Not a MusicBrainz type": "Не тип MusicBrainz"
+  "Not a MusicBrainz type": "Не тип MusicBrainz",
+  "Running on the graphics card": "Считает видеокарта",
+  "Running on the processor": "Считает процессор",
+  "Graphics card unavailable, using the processor": "Видеокарта недоступна, считает процессор"
 }
