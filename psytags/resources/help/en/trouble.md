@@ -16,6 +16,7 @@ Why single albums stay open is explained under [The summary](help:summary).
 | Problem | What helps |
 |---|---|
 | Write errors | The file is read-only or open in a player. Close the player and try again. |
+| "The drive does not answer" in the status bar | A network drive keeps a file waiting. PsyTags stays usable: only the songs being written wait; other albums can be edited and saved. **Stop** in the status bar ends the run after the files being worked on; the waiting file may still be written later. |
 | A file cannot be read or tagged | It is probably damaged. Check whether it plays. |
 | Songs are missing from the album | PsyTags cannot add them. The album stays open, unless only the last track is missing. |
 | Images or cue files are gone after renaming | They are in the recycle bin if cleaning up old folders was on. On a drive without a recycle bin, as many network drives are, they are in the folder `_psytags_trash` at the top of that drive. |

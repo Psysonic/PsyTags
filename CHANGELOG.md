@@ -6,6 +6,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- Writing tags, renaming, cleaning up old folders, undo and redo run beside the window, several files at once when tags are written. PsyTags stays usable meanwhile: other songs can be selected, edited in the tag panel or the list and saved, while only the songs being written wait, together with what concerns the whole list (loading folders, undo, runs over all albums). A button in the status bar stops the run after the files being worked on. When a network drive leaves a file without an answer for 15 seconds, the status bar names it. Before, the window stood still until the drive answered, on a hanging NFS share for good.
 - New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
 - The progress window of the mood analysis shows whether the graphics card or the processor does the work, and when the graphics card cannot be used. The reason is in the log. Prompted by a report from moldavia on Discord.
 - Building the packages no longer stops on slow Macs: a test of the mood analysis waits for the progress window instead of a fixed time.
