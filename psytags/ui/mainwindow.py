@@ -798,7 +798,9 @@ class MainWindow(QMainWindow):
         else:
             self.model.set_tracks(tracks)
         self.view.apply_widths()
-        self.message("")
+        silent = sum(t.error == tags.no_sound_text() for t in tracks)
+        self.message(tr("{1} Dateien ohne Ton, in der Liste rot; PsyTags schreibt keine Tags hinein", silent)
+                     if silent else "", 15000)
         self._selection_changed()
 
     def choose_directory(self):
