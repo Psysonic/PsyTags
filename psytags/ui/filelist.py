@@ -17,6 +17,7 @@ from ..i18n import tr
 from ..config import Column
 from ..albumorder import natural_key as _natural_key, sort_key
 from ..track import Track
+from ..websources.base import MARKS, MUSICBRAINZ_MARK
 
 ICON_COL = 0
 ROW_HEIGHT = 28
@@ -59,15 +60,12 @@ def disc_lines(bands: dict[int, AlbumBand]) -> dict[int, DiscLine]:
     return out
 
 
-DISCOGS = "discogs"         # status of an album tagged from Discogs: done, but not from MusicBrainz
+ELSEWHERE = "elsewhere"     # status of an album tagged from another source: done, but not from MusicBrainz
 
 
 def _status(tracks: list) -> list[tuple[str, bool | str]]:
-    second = not all(t.get("MUSICBRAINZ_ALBUMID") for t in tracks)
-    if second and all(t.get("DISCOGS_RELEASE_ID") for t in tracks):
-        album = ("Discogs", DISCOGS)
-    else:
-        album = ("Album", all(t.get("MUSICBRAINZ_ALBUMID") for t in tracks))
+    mark = next((m for m in MARKS if all(t.get(m) for t in tracks)), "")
+    album = ("Album", mark == MUSICBRAINZ_MARK) if mark in ("", MUSICBRAINZ_MARK) else (MARKS[mark], ELSEWHERE)
     return [album,
             ("Cover", all(getattr(t.data, "covers", None) for t in tracks)),
             ("Genres", all(t.get("GENRE") for t in tracks)),
@@ -661,7 +659,7 @@ class FileListView(QTableView):
             text = tr(name)
             width = p.fontMetrics().horizontalAdvance(text) + 32
             chip = QRectF(x - width, rect.center().y() - 10, width, 20)
-            if ok == DISCOGS:
+            if ok == ELSEWHERE:
                 back, ink = theme.WARNING_BACKGROUND, theme.WARNING_TEXT
             else:
                 back, ink = (theme.OK_BACKGROUND, theme.OK_TEXT) if ok else (theme.BAD_BACKGROUND, theme.BAD_TEXT)
@@ -671,7 +669,7 @@ class FileListView(QTableView):
             ink = QColor(ink)
             p.setPen(QPen(ink, 1.6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
             mx, my = chip.left() + 13, chip.center().y()
-            if ok == DISCOGS:                   # a ring: tagged, but not from MusicBrainz
+            if ok == ELSEWHERE:                   # a ring: tagged, but not from MusicBrainz
                 p.drawEllipse(QRectF(mx - 3.5, my - 3.5, 7, 7))
             elif ok:
                 p.drawPolyline([QPoint(int(mx - 4), int(my)), QPoint(int(mx - 1), int(my + 3)), QPoint(int(mx + 4), int(my - 3))])

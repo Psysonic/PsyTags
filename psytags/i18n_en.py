@@ -812,4 +812,30 @@ EN_MORE: dict[str, str] = {
     'Haupttyp': 'Main type',
     'Zusätze': 'Additional types',
     'Kein Typ von MusicBrainz': 'Not a MusicBrainz type',
+    # Apple Music and pasted track lists
+    'Apple Music: kurze Pause, höchstens 20 Anfragen pro Minute': 'Apple Music: short pause, at most 20 requests a minute',
+    'Apple Music hat keine lesbare Antwort geliefert': 'Apple Music did not send a readable answer',
+    'Apple Music: Suche': 'Apple Music: search',
+    'Apple Music: Album-Daten': 'Apple Music: album data',
+    'Adresse einer Albumseite von Apple Music': 'Address of an album page on Apple Music',
+    'Albumseite von Apple Music einfügen, dann lädt PsyTags genau dieses Album.':
+        'Paste an album page of Apple Music and PsyTags loads exactly this album.',
+    'Suche nur von Hand, für Alben, die sonst keine Quelle kennt': 'Search by hand only, for albums no other source knows',
+    'Von Apple kommen nur Texte, keine Cover.': 'Apple provides text only, no covers.',
+    'Titelliste': 'Track list',
+    'Apple Music': 'Apple Music',
+    'Apple-Music-Album': 'Apple Music album',
+    'Das Album auf Apple Music': 'The album on Apple Music',
+    'Titelliste einfügen …': 'Paste track list …',
+    'Titelliste einfügen': 'Paste track list',
+    'Markieren Sie auf der Webseite alles vom Titel des Albums oder Songs bis zur Zeile „released …“ '
+    'und fügen Sie es hier ein. Die Titelliste allein geht auch. PsyTags ruft die Seite nicht selbst ab. '
+    'Geschrieben wird erst nach dem nächsten Fenster.':
+        'On the web page, select everything from the title of the album or song to the line “released …” '
+        'and paste it here. The track list alone works too. PsyTags does not load the page itself. '
+        'Nothing is written before the next window.',
+    'Kopierte Titelliste': 'Copied track list',
+    'Erkannte Titel': 'Recognized titles',
+    'Zeilen lauten „Interpret - Titel“': 'Lines read “artist - title”',
+    '{1} Titel erkannt, {2} Dateien markiert': '{1} titles recognized, {2} files selected',
 }

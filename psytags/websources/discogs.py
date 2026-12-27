@@ -14,7 +14,7 @@ from typing import Callable
 from .. import config
 from ..i18n import tr
 from . import http
-from .base import Album
+from .base import APPLE_MARK, LIST_MARK, Album
 
 API = "https://api.discogs.com"
 SETTING = "discogs/token"
@@ -203,7 +203,7 @@ def _parse_album(release: dict, first_year: str) -> Album:
     }
     album = Album(tracks=len(tracks), lengths=[_text(t.get("duration")).strip() for t in tracks])
     album.fields = {k: [v] for k, v in common.items() if v}
-    album.fields.update({name: [""] for name in _MUSICBRAINZ_FIELDS})     # IDs of an earlier tagging would now be wrong
+    album.fields.update({name: [""] for name in (*_MUSICBRAINZ_FIELDS, APPLE_MARK, LIST_MARK)})     # IDs of an earlier tagging would now be wrong
     for name, values in rows.items():
         if any(values):
             album.fields[name] = values

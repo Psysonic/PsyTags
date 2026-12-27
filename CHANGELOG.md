@@ -4,6 +4,10 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Added
+
+- Two ways to tag albums that neither MusicBrainz nor Discogs knows, both under "Search manually" in the right-click menu. "Apple Music …" searches Apple's catalog, by the album title and, if that finds nothing, by the songs and their lengths; it gives text only, no covers, and the automatic never asks it. "Paste track list …" reads a track list you copied from a web page, shows what it understood and matches it to your files; from a whole album page, or the page of a single song without a list, it also takes title, artist and release date. Both show the result in the usual window before anything is written.
+
 ### Changed
 
 - New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
@@ -12,6 +16,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- An album tagged from Apple Music or from a pasted track list counts as tagged: its row in the list shows a yellow "Apple Music" or "Track list" instead of the red "Album", also after loading the folder again. The files keep a mark for it (APPLE_ALBUM_ID, TRACKLIST_SOURCE).
 - The Linux packages no longer bring an old libstdc++ along. On newer systems, such as Ubuntu 24.04, it kept graphics drivers like Mesa's for AMD cards from loading, and the mood analysis stayed on the processor without saying so. Not tested on a real graphics card yet.
 - Separators placed side by side in the naming scheme all end up in the name: "Track", ".", "Space", "Title" gives "01. Title". Before, only the longest of them was kept, so the space after the dot was missing. Reported by wadada on Discord.
 - "Play" (F4) starts players that are built with Qt, such as Audacious. Before, they stopped with "no Qt platform plugin could be initialized", because PsyTags passed the path of its own Qt plugins on to them.

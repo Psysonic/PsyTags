@@ -133,7 +133,7 @@ def digital_first(rows: list[dict], n_files: int, prefer_digital: bool = True,
 
 
 # the tag in which a source keeps the release it was tagged from; only its own ID is a candidate
-RELEASE_FIELD = {"MusicBrainz": "MUSICBRAINZ_ALBUMID", "Discogs": "DISCOGS_RELEASE_ID"}
+RELEASE_FIELD = {"MusicBrainz": "MUSICBRAINZ_ALBUMID", "Discogs": "DISCOGS_RELEASE_ID", "Apple Music": "APPLE_ALBUM_ID"}
 
 
 def own_release_id(src: TagSource, track) -> str:

@@ -100,7 +100,8 @@ def _service(url: str) -> str:
     host = _host(url)
     if _is_musicbrainz(url):
         return "MusicBrainz"
-    for end, name in (("discogs.com", "Discogs"), ("coverartarchive.org", "Cover Art Archive"), ("last.fm", "Last.fm")):
+    for end, name in (("discogs.com", "Discogs"), ("coverartarchive.org", "Cover Art Archive"), ("last.fm", "Last.fm"),
+                      ("itunes.apple.com", "Apple Music")):
         if host.endswith(end):
             return name
     return host
@@ -146,6 +147,8 @@ def describe(url: str) -> str:
         return tr("GitHub: Update laden")
     if host.endswith("discogs.com"):
         return tr("Discogs: Suche") if "/search" in parts.path else tr("Discogs: Album-Daten")
+    if host == "itunes.apple.com":
+        return tr("Apple Music: Suche") if "/search" in parts.path else tr("Apple Music: Album-Daten")
     return host
 
 

@@ -31,4 +31,4 @@ Jeder Schritt lässt sich auch allein ausführen, über die Leiste oben oder die
 
 **Alle** bei **Tags** lässt nur Alben aus, die in dieser Sitzung schon gelaufen sind; nach einem Neustart sind wieder alle dran. Haben Alben schon Tags aus MusicBrainz oder Discogs, fragt PsyTags vorher, ob sie neu abgerufen werden sollen. Moods analysiert dieser Schritt nicht. Wie beim automatischen Lauf werden nur eindeutige Treffer getaggt, danach zeigt die Übersicht das Ergebnis.
 
-In der Dateiliste zeigt jede Album-Zeile rechts den Stand von Album, Cover, Genres und Moods. Ein gelbes **Discogs** heißt: getaggt, aber von dort statt von MusicBrainz.
+In der Dateiliste zeigt jede Album-Zeile rechts den Stand von Album, Cover, Genres und Moods. Ein gelbes **Discogs**, **Apple Music** oder **Titelliste** heißt: getaggt, aber von dort statt von MusicBrainz.

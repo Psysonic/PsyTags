@@ -13,7 +13,7 @@ from typing import Callable
 from .. import config
 from ..i18n import tr
 from . import coverart, http
-from .base import Album
+from .base import APPLE_MARK, DISCOGS_MARK, LIST_MARK, Album
 
 OFFICIAL = "https://musicbrainz.org"
 API = f"{OFFICIAL}/ws/2/release/"
@@ -292,7 +292,8 @@ def _parse_album(release: dict, audio_only: bool = False) -> Album:
             lengths.append(_text(recording.get("length")))
     album = Album(tracks=len(rows["TITLE"]), lengths=lengths, video_tracks=video)
     album.fields = {k: [v] for k, v in common.items() if v}
-    album.fields["DISCOGS_RELEASE_ID"] = [""]       # an earlier tagging from Discogs no longer applies
+    for mark in (DISCOGS_MARK, APPLE_MARK, LIST_MARK):     # an earlier tagging from elsewhere no longer applies
+        album.fields[mark] = [""]
     for name, values in rows.items():
         if any(values):
             album.fields[name] = values
