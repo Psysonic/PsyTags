@@ -360,11 +360,18 @@ class ProgressTests(unittest.TestCase):
     def test_the_hint_follows_the_device(self):
         from psytags.ui import mainwindow
         shown, texts = [], ["card", "card", "processor"]
+        changed = threading.Event()
+
+        def set_hint(text):
+            shown.append(text)
+            if text == "processor":
+                changed.set()
         dlg = mock.MagicMock()
         dlg.stop.is_set.return_value = False
-        dlg.set_hint.side_effect = shown.append
+        dlg.set_hint.side_effect = set_hint
         analyzer = mock.MagicMock()
-        analyzer.moods.side_effect = lambda *_a: time.sleep(0.15)
+        # the song lasts until the window has followed, however slow the machine is
+        analyzer.moods.side_effect = lambda *_a: changed.wait(30) and None
         analyzer.device_text.side_effect = lambda: texts.pop(0) if len(texts) > 1 else texts[0]
         win = mock.MagicMock()
         win._background.side_effect = lambda _text, job: job()

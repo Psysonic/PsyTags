@@ -8,6 +8,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 - New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
 - The progress window of the mood analysis shows whether the graphics card or the processor does the work, and when the graphics card cannot be used. The reason is in the log. Prompted by a report from moldavia on Discord.
+- Building the packages no longer stops on slow Macs: a test of the mood analysis waits for the progress window instead of a fixed time.
 
 ### Fixed
 
