@@ -61,13 +61,19 @@ class EachTests(unittest.TestCase):
     def test_the_window_answers_while_the_files_are_worked_on(self):
         w = _Window()
         seen = []
+        answered = threading.Event()
+
+        def tick():
+            seen.append(1)
+            if len(seen) > 3:
+                answered.set()
         timer = QTimer()
         timer.setInterval(10)
-        timer.timeout.connect(lambda: seen.append(1))
+        timer.timeout.connect(tick)
         timer.start()
-        w.busy.each("Work", [1], lambda _n: time.sleep(0.3))
+        w.busy.each("Work", [1], lambda _n: answered.wait(10))      # however slow the computer is
         timer.stop()
-        self.assertGreater(len(seen), 3)
+        self.assertTrue(answered.is_set())
 
     def test_only_the_songs_being_written_are_held(self):
         w = _Window()
