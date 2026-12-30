@@ -22,6 +22,7 @@ from PySide6.QtCore import QEventLoop, QTimer
 from PySide6.QtWidgets import QApplication, QToolButton
 
 from ..i18n import tr
+from .garbage import collect_on_window_thread
 
 log = logging.getLogger(__name__)
 
@@ -54,6 +55,7 @@ class Busy:
     inside the first one and the first one finishes after it."""
 
     def __init__(self, window, progress, message, view=None, on_change=None):
+        collect_on_window_thread()              # before any thread of a window starts
         self.window = window
         self.progress = progress
         self.message = message                  # message(text) of the window
