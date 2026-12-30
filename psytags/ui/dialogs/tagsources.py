@@ -112,9 +112,10 @@ class SearchDialog(QDialog):
         address = getattr(source, "address_field", "")
         if address:                                 # or straight to one release by its page
             self.address = QLineEdit()
-            self.address.setPlaceholderText("https://www.discogs.com/release/…")
+            self.address.setPlaceholderText(getattr(source, "address_example", "https://www.discogs.com/release/…"))
             self.address.setClearButtonEnabled(True)
-            self.address.setToolTip(tr("Release- oder Master-Seite einfügen, dann lädt PsyTags genau diese Ausgabe."))
+            self.address.setToolTip(tr(getattr(source, "address_tip", "") or
+                                       "Release- oder Master-Seite einfügen, dann lädt PsyTags genau diese Ausgabe."))
             either = QLabel(tr("oder"))
             either.setObjectName("FieldLabel")
             either.setAlignment(Qt.AlignmentFlag.AlignCenter)

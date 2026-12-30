@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace as NS
 
 from psytags import config
 from psytags.track import Track
@@ -85,6 +86,15 @@ class AlbumBandTests(unittest.TestCase):
     def test_single_file_still_gets_its_band(self):
         self.assertEqual(sorted(album_bands([_track("A", 1, 1)])), [0])
 
+    def test_an_album_from_apple_or_a_pasted_list_is_done(self):
+        from psytags.ui.filelist import ELSEWHERE, _status
+        for mark, name in (("APPLE_ALBUM_ID", "Apple Music"), ("TRACKLIST_SOURCE", "Titelliste")):
+            with self.subTest(name):
+                files = [NS(get=lambda n, m=mark: ["1"] if n == m else [], data=NS(covers=[])) for _ in range(2)]
+                self.assertEqual(_status(files)[0], (name, ELSEWHERE))
+                files.append(NS(get=lambda n: [], data=NS(covers=[])))
+                self.assertEqual(_status(files)[0], ("Album", False))
+
     def test_status_of_an_album(self):
         a1, a2 = _track("A", 1, 1), _track("A", 1, 2)
         for t in (a1, a2):
@@ -96,11 +106,11 @@ class AlbumBandTests(unittest.TestCase):
         self.assertEqual(status, {"Album": True, "Cover": True, "Genres": False, "Moods": True})
 
     def test_an_album_from_discogs_is_marked_as_such(self):
-        from psytags.ui.filelist import DISCOGS
+        from psytags.ui.filelist import ELSEWHERE
         a1, a2 = _track("A", 1, 1), _track("A", 1, 2)
         for t in (a1, a2):
             t.set("DISCOGS_RELEASE_ID", "77")
-        self.assertEqual(album_bands([a1, a2])[0].status[0], ("Discogs", DISCOGS))
+        self.assertEqual(album_bands([a1, a2])[0].status[0], ("Discogs", ELSEWHERE))
         a1.set("MUSICBRAINZ_ALBUMID", "x")             # MusicBrainz clears the Discogs ID of its files
         a1.set("DISCOGS_RELEASE_ID", [])
         self.assertEqual(album_bands([a1, a2])[0].status[0], ("Album", False))

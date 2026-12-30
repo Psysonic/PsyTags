@@ -4,6 +4,10 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Added
+
+- Two ways to tag albums that neither MusicBrainz nor Discogs knows, both under "Search manually" in the right-click menu. "Apple Music …" searches Apple's catalog, by the album title and, if that finds nothing, by the songs and their lengths; it gives text only, no covers, and the automatic never asks it. "Paste track list …" reads a track list you copied from a web page, shows what it understood and matches it to your files; from a whole album page, or the page of a single song without a list, it also takes title, artist and release date. Both show the result in the usual window before anything is written. Contributed by @psyabit in #128.
+
 ### Changed
 
 - Writing tags, renaming, cleaning up old folders, undo and redo run beside the window, several files at once when tags are written. PsyTags stays usable meanwhile: other songs can be selected, edited in the tag panel or the list and saved, while only the songs being written wait, together with what concerns the whole list (loading folders, undo, runs over all albums). A button in the status bar stops the run after the files being worked on. When a network drive leaves a file without an answer for 15 seconds, the status bar names it. Before, the window stood still until the drive answered, on a hanging NFS share for good. Contributed by @psyabit in #125.
@@ -15,6 +19,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- An album tagged from Apple Music or from a pasted track list counts as tagged: its row in the list shows a yellow "Apple Music" or "Track list" instead of the red "Album", also after loading the folder again. The files keep a mark for it (APPLE_ALBUM_ID, TRACKLIST_SOURCE). Contributed by @psyabit in #128.
 - PsyTags no longer writes tags to files without sound, such as empty ones left behind by a copy that broke off: with tags they looked like real songs. They are red in the list with the reason as a tooltip, and after loading a folder the status bar says how many there are. Contributed by @psyabit in #126.
 - PsyTags could crash on macOS when the search results were sorted by a click on a column heading while a program that reads the screen was running, such as a screen reader or a window manager. This was a crash inside Qt; the results are now sorted with its accessibility updates paused. Contributed by @psyabit in #123.
 - The Linux packages no longer bring an old libstdc++ along. On newer systems, such as Ubuntu 24.04, it kept graphics drivers like Mesa's for AMD cards from loading, and the mood analysis stayed on the processor without saying so. Not tested on a real graphics card yet.

@@ -411,7 +411,7 @@ class TagPanel(QWidget):
 
     def _link_button(self, entry, combo: FieldCombo) -> QToolButton:
         """Opens the page of the ID in the field; off while the field holds no single ID."""
-        site = "Discogs" if "discogs" in entry.link else "MusicBrainz"
+        site = "Discogs" if "discogs" in entry.link else "Apple Music" if "apple" in entry.link else "MusicBrainz"
         b = QToolButton()
         b.setObjectName("FieldLink")
         b.setIcon(icon("external-link"))

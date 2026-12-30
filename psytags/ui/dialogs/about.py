@@ -106,6 +106,8 @@ def sections() -> list[tuple[str, str, list[Entry]]]:
                   tr("Die Bedingungen von Last.fm erlauben nur nicht kommerzielle Nutzung."), "https://www.last.fm"),
             Entry("Discogs", "", tr("Zweite Quelle für offene Alben, mit eigenem Token"), tr("Hinweis"),
                   tr("Von Discogs kommen nur Texte, keine Cover."), "https://www.discogs.com"),
+            Entry("Apple Music", "", tr("Suche nur von Hand, für Alben, die sonst keine Quelle kennt"), tr("Hinweis"),
+                  tr("Von Apple kommen nur Texte, keine Cover."), "https://performance-partners.apple.com/search-api"),
             Entry("Catppuccin", "", tr("Farben Mocha und Latte"), "MIT", license_text("catppuccin.txt"),
                   "https://catppuccin.com")]),
     ]

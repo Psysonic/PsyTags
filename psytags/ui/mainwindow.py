@@ -104,8 +104,9 @@ def statusbox_setting() -> str:
 
 
 def _from_database(track) -> bool:
-    """Tagged from MusicBrainz or Discogs: the release is written into the file."""
-    return bool(track.get("MUSICBRAINZ_ALBUMID") or track.get("DISCOGS_RELEASE_ID"))
+    """Tagged from a source or a pasted track list: the mark of it is written into the file."""
+    from ..websources.base import MARKS
+    return any(track.get(mark) for mark in MARKS)
 
 
 def duration_text(seconds: float) -> str:
@@ -340,6 +341,19 @@ class Loader(QObject):
 
 
 # ---------------------------------------------------------------------------
+
+def _import_adjusted(win, name: str, d, cover: bytes | None = None):
+    """What the user confirmed in the adjust dialog ``d`` goes into the files."""
+    from ..websources import coverart
+    plan = d.plan()
+    # the cover comes from the cover sources in their order, as in the automatic, unless
+    # the user unticked the one shown; that one is taken only when the cover step is off
+    declined = bool(cover) and not d.use_cover()
+    chain = not declined and win.opts.auto_cover
+    return win._finish_source_import(name, plan, cover if d.use_cover() and not chain else None,
+                                     d.leftovers(), complete=len(plan) == d.album.tracks,
+                                     archive=(coverart.ids_of(d.album) or ("", "")) if chain else ())
+
 
 class MainWindow(QMainWindow):
     current: "MainWindow | None" = None      # the window of the moment; a change of language or theme replaces it
@@ -1625,12 +1639,16 @@ class MainWindow(QMainWindow):
         selected = bool(self.view.selected_tracks())
         a = m.addAction("MusicBrainz …", lambda _=False: self.run_source())
         a.setEnabled(selected)
-        from ..websources import discogs
+        from ..websources import apple, discogs
         for source, missing in ((discogs.from_settings(), tr("Discogs (kein Token eingetragen)")),):
             if source is None:
                 m.addAction(missing).setEnabled(False)
             else:
                 m.addAction(f"{source.name} …", lambda _=False, s=source: self.run_source(src=s)).setEnabled(selected)
+        # after the others: asked by hand only, for albums they do not know
+        m.addAction(f"{apple.NAME} …", lambda _=False: self.run_source(src=apple.Source())).setEnabled(selected)
+        m.addSeparator()
+        m.addAction(tr("Titelliste einfügen …"), lambda _=False: self.paste_track_list()).setEnabled(selected)
 
     def _add_cover_entries(self, m: QMenu) -> None:
         """The cover sources: all in their order, or one of them."""
@@ -1672,7 +1690,7 @@ class MainWindow(QMainWindow):
     def run_source(self, quick: bool = False, note: str = "", src=None):
         """Search a tag source by hand, MusicBrainz unless ``src`` says otherwise:
         search form, result list, adjust dialog."""
-        from ..websources import albumauto, coverart, musicbrainz
+        from ..websources import albumauto, musicbrainz
         from ..websources import http as wshttp
         from .dialogs.tagsources import AdjustDialog, ResultsDialog, SearchDialog
         tracks = self.view.selected_tracks()
@@ -1753,14 +1771,27 @@ class MainWindow(QMainWindow):
                     continue
                 if not r:
                     return
-                plan = d.plan()
-                # the cover comes from the cover sources in their order, as in the automatic, unless
-                # the user unticked the one shown; that one is taken only when the cover step is off
-                declined = bool(cover) and not d.use_cover()
-                chain = not declined and self.opts.auto_cover
-                return self._finish_source_import(name, plan, cover if d.use_cover() and not chain else None,
-                                                  d.leftovers(), complete=len(plan) == d.album.tracks,
-                                                  archive=(coverart.ids_of(album) or ("", "")) if chain else ())
+                return _import_adjusted(self, name, d, cover)
+
+    def paste_track_list(self):
+        """Tags from a track list the user copied, for albums no source knows; nothing is fetched."""
+        from ..websources import albumauto
+        from .dialogs.pastelist import PasteListDialog
+        from .dialogs.tagsources import AdjustDialog
+        tracks = self.view.selected_tracks()
+        if not tracks:
+            return
+        paste = PasteListDialog(tracks, self)
+        while paste.exec():
+            album = paste.album()
+            d = AdjustDialog(albumauto.for_files(album, len(tracks)), self.view.selected_tracks() or tracks, None, self,
+                             whole=album)
+            r = d.exec()
+            if r == 2:                              # back to the text
+                continue
+            if r:
+                _import_adjusted(self, tr("Titelliste"), d)
+            return
 
     # ------------------------------------------------------------------ views
     def _fill_columns_menu(self):
