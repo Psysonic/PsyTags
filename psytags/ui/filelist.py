@@ -162,6 +162,8 @@ class FileListModel(QAbstractTableModel):
                     self._file_icon = self._icon.icon(QFileIconProvider.IconType.File)
                 return self._file_icon
             return None
+        if role == Qt.ItemDataRole.ToolTipRole and t.error:
+            return t.error
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             return self.text(r, c)
         if role == Qt.ItemDataRole.EditRole:

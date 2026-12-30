@@ -48,7 +48,8 @@ class Track:
             self.size, self.mtime, self.ctime = st.st_size, st.st_mtime, st.st_ctime
             self.data = tags.read(self.path)
             self.data.covers = [tags.shared(c) for c in self.data.covers]
-            self.error = ""
+            silent = not self.data.info.length and tags.without_sound(self.path)
+            self.error = tags.no_sound_text() if silent else ""
         except Exception as e:      # unreadable/corrupt files still appear in the list
             self.data = tags.TagData()
             self.error = str(e)
