@@ -6,7 +6,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
-- The mood analysis computes the spectrum of several songs without them waiting for each other. On an Apple M3 Max, 24 local songs take 2.8 instead of 4.5 seconds with the same moods and styles; from a network drive the reading limits the gain.
+- The mood analysis computes the spectrum of several songs without them waiting for each other. On an Apple M3 Max, 24 local songs take 2.8 instead of 4.5 seconds with the same moods and styles; from a network drive the reading limits the gain. Contributed by @psyabit in #127.
 - New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
 - The progress window of the mood analysis shows whether the graphics card or the processor does the work, and when the graphics card cannot be used. The reason is in the log. Prompted by a report from moldavia on Discord.
 - Building the packages no longer stops on slow Macs: a test of the mood analysis waits for the progress window instead of a fixed time.
