@@ -8,28 +8,28 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from psytags.websources import albumauto, apple, http
 
-HEAD = {"wrapperType": "collection", "collectionId": 9, "artistName": "Dust", "collectionName": "Loud Words - Single",
-        "trackCount": 2, "releaseDate": "2014-08-15T07:00:00Z", "copyright": "℗ 2014 Moon Records",
+HEAD = {"wrapperType": "collection", "collectionId": 9, "artistName": "Band", "collectionName": "Test Album - Single",
+        "trackCount": 2, "releaseDate": "2014-08-15T07:00:00Z", "copyright": "℗ 2014 Label Records",
         "collectionViewUrl": "https://music.apple.com/ch/album/x/9"}
 
 
 def song(number, title, ms, **more):
-    return {"wrapperType": "track", "kind": "song", "collectionId": 9, "artistName": "Dust", "trackName": title,
-            "collectionName": "Loud Words - Single", "trackNumber": number, "trackCount": 2, "discNumber": 1,
+    return {"wrapperType": "track", "kind": "song", "collectionId": 9, "artistName": "Band", "trackName": title,
+            "collectionName": "Test Album - Single", "trackNumber": number, "trackCount": 2, "discNumber": 1,
             "discCount": 1, "trackTimeMillis": ms, "releaseDate": "2014-08-01T07:00:00Z", **more}
 
 
-SONGS = [song(1, "Low Latency", 396534), song(2, "River Streets", 387172)]
+SONGS = [song(1, "Morning Light", 396534), song(2, "Evening Rain", 387172)]
 
 
-def track(filename, title, length, album="Loud Words EP", artist="DUST"):
-    fields = {"TITLE": [title], "ALBUM": [album], "ALBUMARTIST": ["DUST"], "ARTIST": [artist]}
+def track(filename, title, length, album="Test Album EP", artist="BAND"):
+    fields = {"TITLE": [title], "ALBUM": [album], "ALBUMARTIST": ["BAND"], "ARTIST": [artist]}
     return NS(filename=filename, folder="/m", field=lambda n: fields.get(n, []), get=lambda n: fields.get(n, []),
               data=NS(info=NS(length=length)))
 
 
-FILES = [track("01. DUST - Low Latency.flac", "Loud Words", 396.5, artist="Someone Else"),
-         track("02. DUST - River Streets.flac", "River Streets", 387.2)]
+FILES = [track("01. BAND - Morning Light.flac", "Test Album", 396.5, artist="Someone Else"),
+         track("02. BAND - Evening Rain.flac", "Evening Rain", 387.2)]
 
 
 class Base(unittest.TestCase):
@@ -56,7 +56,7 @@ class SearchTests(Base):
     def test_an_album_found_by_its_title_needs_no_song_search(self):
         rows = self._search(albums=[HEAD])
         self.assertEqual([(r["Album"], r["Artist"], r["Year"], r["Publisher"]) for r in rows],
-                         [("Loud Words", "Dust", "2014", "Moon Records")])
+                         [("Test Album", "Band", "2014", "Label Records")])
         self.assertEqual(len(self.asked), 1)
 
     def test_an_album_unknown_by_title_is_found_by_its_songs(self):
@@ -64,7 +64,7 @@ class SearchTests(Base):
         self.assertEqual([r["_url"] for r in rows], ["9"])
 
     def test_a_song_of_another_length_is_another_recording(self):
-        self.assertEqual(self._search(songs=[song(2, "River Streets", 200000)]), [])
+        self.assertEqual(self._search(songs=[song(2, "Evening Rain", 200000)]), [])
 
     def test_the_file_name_counts_beside_a_wrong_tag(self):
         self.assertEqual(self._search(files=FILES[:1], songs=SONGS[:1])[0]["_url"], "9")
@@ -74,7 +74,7 @@ class SearchTests(Base):
         self.assertTrue(any("country=CH" in u for u in self.asked) and any("country=US" in u for u in self.asked))
 
     def test_an_album_page_loads_that_album_from_its_store(self):
-        rows = self._search(values=["", "", "https://music.apple.com/de/album/loud-words-single/9?i=3"], lookup=[HEAD])
+        rows = self._search(values=["", "", "https://music.apple.com/de/album/test-album-single/9?i=3"], lookup=[HEAD])
         self.assertEqual((rows[0]["_url"], rows[0]["_store"]), ("9", "DE"))
 
     def test_another_address_finds_nothing_and_asks_nobody(self):
@@ -92,9 +92,9 @@ class AlbumTests(Base):
 
     def test_tracks_lengths_and_label(self):
         album = self._album(HEAD, *reversed(SONGS))
-        self.assertEqual(album.fields["TITLE"], ["Low Latency", "River Streets"])
+        self.assertEqual(album.fields["TITLE"], ["Morning Light", "Evening Rain"])
         self.assertEqual(album.fields["TRACK"], ["1/2", "2/2"])
-        self.assertEqual([album.value(n, 0) for n in ("ALBUM", "YEAR", "PUBLISHER")], ["Loud Words", "2014-08-15", "Moon Records"])
+        self.assertEqual([album.value(n, 0) for n in ("ALBUM", "YEAR", "PUBLISHER")], ["Test Album", "2014-08-15", "Label Records"])
         self.assertEqual([t.filename for t in albumauto.initial_align(list(reversed(FILES)), album)],
                          [t.filename for t in FILES])
 
@@ -123,7 +123,7 @@ class AlbumTests(Base):
 
 class TextTests(unittest.TestCase):
     def test_the_label_in_the_rights_line(self):
-        for line, label in (("℗ 2014 Moon Records", "Moon Records"), ("2020 Iono Music", "Iono Music"),
+        for line, label in (("℗ 2014 Label Records", "Label Records"), ("2020 Other Music", "Other Music"),
                             ("℗ 2019 Tiny under exclusive license to Big", "Tiny"), (None, "")):
             with self.subTest(line):
                 self.assertEqual(apple.label_of(line), label)

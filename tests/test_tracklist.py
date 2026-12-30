@@ -14,21 +14,21 @@ def read(text):
 
 
 class ParseTests(unittest.TestCase):
-    WANTED = [("Low Latency", "06:36"), ("River Streets", "06:27")]
+    WANTED = [("Morning Light", "06:36"), ("Evening Rain", "06:27")]
 
     def test_the_shapes_a_browser_copies(self):
-        for text in ("1. Low Latency 06:36\n2. River Streets 06:27",
-                     "1.\nLow Latency 06:36\n2.\nRiver Streets 06:27",
-                     "1.\t\nLow Latency\n06:36\nbuy track\n\n2.\t\nRiver Streets\n06:27\nlyrics\nbuy track",
-                     "1.\tLow Latency 06:36 lyrics buy track\n2.\tRiver Streets 06:27 info",
-                     "01 - Low Latency (06:36)\n02 - River Streets [06:27]",
-                     "Low Latency - 06:36\nRiver Streets - 06:27",
-                     "Low Latency 06:36\r\nRiver Streets 06:27\r\n"):
+        for text in ("1. Morning Light 06:36\n2. Evening Rain 06:27",
+                     "1.\nMorning Light 06:36\n2.\nEvening Rain 06:27",
+                     "1.\t\nMorning Light\n06:36\nbuy track\n\n2.\t\nEvening Rain\n06:27\nlyrics\nbuy track",
+                     "1.\tMorning Light 06:36 lyrics buy track\n2.\tEvening Rain 06:27 info",
+                     "01 - Morning Light (06:36)\n02 - Evening Rain [06:27]",
+                     "Morning Light - 06:36\nEvening Rain - 06:27",
+                     "Morning Light 06:36\r\nEvening Rain 06:27\r\n"):
             with self.subTest(text):
                 self.assertEqual(read(text), self.WANTED)
 
     def test_lines_around_a_numbered_list_are_no_tracks(self):
-        self.assertEqual(read("Loud Words\n1. A 1:00\n2. B 2:00\n3. C 3:00\nreleased August 15, 2014"),
+        self.assertEqual(read("Test Album\n1. A 1:00\n2. B 2:00\n3. C 3:00\nreleased August 15, 2014"),
                          [("A", "1:00"), ("B", "2:00"), ("C", "3:00")])
 
     def test_a_number_that_belongs_to_the_title_stays(self):
@@ -52,8 +52,8 @@ class ParseTests(unittest.TestCase):
         self.assertFalse(tracklist.names_artists(tracklist.parse("1. Ann - One\n2. Two")))
 
 
-SONG = """Fukk That
-by JUMPSTREET & ART MATERIALS
+SONG = """Long Song
+by BAND & OTHERS
 
 00:00 / 06:45
 
@@ -74,10 +74,10 @@ released August 28, 2023
 
 all rights reserved
 """
-ALBUM = """Loud Words
-by DUST
+ALBUM = """Test Album
+by BAND
 
-Low Latency
+Morning Light
 00:00 / 06:36
 
 Digital Album
@@ -85,10 +85,10 @@ Streaming + Download
 Buy Digital Album  €3 EUR  or more
 
 1.\t
-Low Latency 06:36
+Morning Light 06:36
 buy track
 2.\t
-River Streets 06:27
+Evening Rain 06:27
 lyrics
 buy track
 """ + "3 tracks would have been too many\nA line about it\n" * 5 + """
@@ -100,47 +100,48 @@ released August 15, 2014
 class PageTests(unittest.TestCase):
     def test_the_page_of_a_single_song(self):
         page = tracklist.read(SONG)
-        self.assertEqual([(line.title, line.length) for line in page.lines], [("Fukk That", "06:45")])
+        self.assertEqual([(line.title, line.length) for line in page.lines], [("Long Song", "06:45")])
         self.assertEqual((page.artist, page.date, page.album, page.single),
-                         ("JUMPSTREET & ART MATERIALS", "2023-08-28", "", "Fukk That"))
+                         ("BAND & OTHERS", "2023-08-28", "", "Long Song"))
 
     def test_the_selection_may_be_shorter_or_longer(self):
         for text in ("Menu\nLog in\n" + SONG, SONG.split("Digital Track")[0], SONG.replace("00:00 /", "01:23 /"),
                      SONG.split("released")[0], SONG.replace("\n", "\r\n")):
             with self.subTest(text):
                 page = tracklist.read(text)
-                self.assertEqual([(line.title, line.length) for line in page.lines], [("Fukk That", "06:45")])
-                self.assertEqual(page.artist, "JUMPSTREET & ART MATERIALS")
+                self.assertEqual([(line.title, line.length) for line in page.lines], [("Long Song", "06:45")])
+                self.assertEqual(page.artist, "BAND & OTHERS")
 
     def test_a_player_that_has_not_loaded_tells_no_length(self):
         self.assertEqual(tracklist.read(SONG.replace("06:45", "00:00")).lines[0].length, "")
 
     def test_a_song_of_an_album_names_the_album(self):
-        page = tracklist.read(SONG.replace("by JUMP", "from Stand by Me by JUMP"))
-        self.assertEqual((page.album, page.artist), ("Stand by Me", "JUMPSTREET & ART MATERIALS"))
+        page = tracklist.read(SONG.replace("by BAND", "from Stand by Me by BAND"))
+        self.assertEqual((page.album, page.artist), ("Stand by Me", "BAND & OTHERS"))
 
     def test_a_whole_album_page(self):
         page = tracklist.read(ALBUM)
         self.assertEqual([(line.title, line.length) for line in page.lines], ParseTests.WANTED)
-        self.assertEqual((page.album, page.artist, page.date, page.single), ("Loud Words", "DUST", "2014-08-15", ""))
+        self.assertEqual((page.album, page.artist, page.date, page.single), ("Test Album", "BAND", "2014-08-15", ""))
 
     def test_an_album_page_without_its_list_is_no_single(self):
         self.assertEqual(tracklist.read(ALBUM.split("1.")[0]).lines, [])
 
     def test_a_list_alone_reads_as_before(self):
-        for text in ("1. Fukk That 06:45", "Fukk That 06:45"):
-            self.assertEqual([(line.title, line.length) for line in tracklist.read(text).lines], [("Fukk That", "06:45")])
-        page = tracklist.read("Low Latency 06:36\nby the River 06:27\nreleased 15. August 2014")
-        self.assertEqual([line.title for line in page.lines], ["Low Latency", "by the River"])
+        for text in ("1. Long Song 06:45", "Long Song 06:45"):
+            self.assertEqual([(line.title, line.length) for line in tracklist.read(text).lines], [("Long Song", "06:45")])
+        page = tracklist.read("Morning Light 06:36\nby the River 06:27\nreleased 15. August 2014")
+        self.assertEqual([line.title for line in page.lines], ["Morning Light", "by the River"])
         self.assertEqual((page.artist, page.date), ("", "2014-08-15"))
 
 
 class AlbumTests(unittest.TestCase):
     def test_empty_fields_leave_the_files_alone(self):
-        album = tracklist.to_album(tracklist.parse("1. A 1:00\n2. B 2:00"), "Loud Words")
-        self.assertEqual(album.fields["ALBUM"], ["Loud Words"])
+        album = tracklist.to_album(tracklist.parse("1. A 1:00\n2. B 2:00"), "Test Album")
+        self.assertEqual(album.fields["ALBUM"], ["Test Album"])
         self.assertEqual(album.fields["TRACK"], ["1/2", "2/2"])
         self.assertTrue(album.value("TRACKLIST_SOURCE", 0))         # the list shows the album as tagged
+        self.assertEqual(album.fields["MUSICBRAINZ_ALBUMTYPE"], [""])     # the type of another release goes with its IDs
         for name in ("YEAR", "ALBUMARTIST", "ARTIST", "PUBLISHER"):
             self.assertNotIn(name, album.fields)
 
@@ -159,7 +160,7 @@ class WindowTests(unittest.TestCase):
 
     @staticmethod
     def _track():
-        fields = {"ALBUM": ["Loud Words"], "ALBUMARTIST": ["DUST"], "YEAR": ["2014"]}
+        fields = {"ALBUM": ["Test Album"], "ALBUMARTIST": ["BAND"], "YEAR": ["2014"]}
         return NS(field=lambda n: fields.get(n, []))
 
     def test_the_window_shows_what_it_reads(self):
@@ -171,7 +172,7 @@ class WindowTests(unittest.TestCase):
         self.assertTrue(d.ok.isEnabled() and d.split_box.isChecked())
         self.assertEqual(d.tree.topLevelItem(1).text(2), "Two")
         album = d.album()
-        self.assertEqual((album.value("ALBUM", 0), album.value("ARTIST", 1), album.value("YEAR", 0)), ("Loud Words", "Bob", "2014"))
+        self.assertEqual((album.value("ALBUM", 0), album.value("ARTIST", 1), album.value("YEAR", 0)), ("Test Album", "Bob", "2014"))
         d.split_box.setChecked(False)
         self.assertEqual(d.album().value("TITLE", 0), "Ann - One")
 
@@ -180,7 +181,7 @@ class WindowTests(unittest.TestCase):
         wrong = NS(field=lambda n: {"ALBUM": ["Other"], "YEAR": ["2020"]}.get(n, []))
         d = PasteListDialog([wrong, self._track(), self._track()])
         self.addCleanup(d.deleteLater)
-        self.assertEqual((d.album_edit.text(), d.date_edit.text()), ("Loud Words", "2014"))
+        self.assertEqual((d.album_edit.text(), d.date_edit.text()), ("Test Album", "2014"))
 
     def test_a_page_fills_the_form_but_not_over_typed_words(self):
         from psytags.ui.dialogs.pastelist import PasteListDialog
@@ -189,11 +190,11 @@ class WindowTests(unittest.TestCase):
         d.text.setPlainText(SONG)
         album = d.album()
         self.assertEqual([album.value(n, 0) for n in ("TITLE", "ARTIST", "ALBUM", "ALBUMARTIST", "YEAR")],
-                         ["Fukk That", "JUMPSTREET & ART MATERIALS", "Fukk That", "JUMPSTREET & ART MATERIALS", "2023-08-28"])
+                         ["Long Song", "BAND & OTHERS", "Long Song", "BAND & OTHERS", "2023-08-28"])
         d.artist_edit.selectAll()
-        d.artist_edit.insert("Jumpstreet")
+        d.artist_edit.insert("Typed Band")
         d.text.setPlainText(ALBUM)
-        self.assertEqual((d.album_edit.text(), d.artist_edit.text(), d.date_edit.text()), ("Loud Words", "Jumpstreet", "2014-08-15"))
+        self.assertEqual((d.album_edit.text(), d.artist_edit.text(), d.date_edit.text()), ("Test Album", "Typed Band", "2014-08-15"))
         d.text.clear()
         self.assertEqual((d.album_edit.text(), d.date_edit.text()), ("", ""))
 
@@ -202,7 +203,7 @@ class WindowTests(unittest.TestCase):
         d = PasteListDialog([self._track()])
         self.addCleanup(d.deleteLater)
         d.text.setPlainText(SONG)
-        self.assertEqual((d.album_edit.text(), d.artist_edit.text()), ("Loud Words", "JUMPSTREET & ART MATERIALS"))
+        self.assertEqual((d.album_edit.text(), d.artist_edit.text()), ("Test Album", "BAND & OTHERS"))
 
     def _paste(self, *answers):
         from psytags.ui import mainwindow as mw

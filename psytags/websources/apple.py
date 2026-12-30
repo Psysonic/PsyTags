@@ -72,7 +72,7 @@ def album_title(name) -> str:
 
 
 def label_of(rights) -> str:
-    """The label in a line like "℗ 2014 Looney Moon Records"."""
+    """The label in a line like "℗ 2014 Label Records"."""
     return _LICENSE.sub("", _RIGHTS_YEAR.sub("", _text(rights), count=1)).strip(" ,.")
 
 

@@ -35,7 +35,7 @@ _MONTHS = {name: number for number, names in enumerate((
     "january januar", "february februar", "march märz", "april", "may mai", "june juni", "july juli", "august",
     "september", "october oktober", "november", "december dezember"), 1) for name in names.split()}
 # IDs of an earlier tagging would belong to another release
-_OTHER_IDS = ("MUSICBRAINZ_ALBUMID", "MUSICBRAINZ_RELEASEGROUPID", "MUSICBRAINZ_ALBUMARTISTID",
+_OTHER_IDS = ("MUSICBRAINZ_ALBUMID", "MUSICBRAINZ_RELEASEGROUPID", "MUSICBRAINZ_ALBUMARTISTID", "MUSICBRAINZ_ALBUMTYPE",
               "MUSICBRAINZ_ALBUMRELEASECOUNTRY", "MUSICBRAINZ_TRACKID", "MUSICBRAINZ_ARTISTID", DISCOGS_MARK, APPLE_MARK)
 
 

@@ -53,7 +53,7 @@ class PasteListDialog(QDialog):
         split.setHandleWidth(14)
         self.text = QPlainTextEdit()
         self.text.setAccessibleName(tr("Kopierte Titelliste"))
-        self.text.setPlaceholderText("1. Low Latency 06:36\n2. Varanasi Streets 06:27")
+        self.text.setPlaceholderText("1. Morning Light 06:36\n2. Evening Rain 06:27")
         split.addWidget(self.text)
         right = QWidget()
         rl = QVBoxLayout(right)
