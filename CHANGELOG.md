@@ -4,6 +4,10 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+### Fixed
+
+- The macOS packages state the version they need: macOS 14.4 or newer, the minimum of Qt 6.12, instead of macOS 13. On an older macOS the system now says so when PsyTags is opened.
+
 ## [1.8.0] - 2026-12-30
 
 ### Added
