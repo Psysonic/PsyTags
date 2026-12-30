@@ -155,8 +155,10 @@ EN_MORE: dict[str, str] = {
     "Erst wenn die Dateien geschrieben sind": "Only once the files are written",
     "Diese Songs werden gerade geschrieben – einen Moment": "These songs are being written – one moment",
     "abgebrochen": "stopped",
-    "Das Laufwerk hat nicht geantwortet": "The drive did not answer",
-    "Hört nach der Datei auf, die gerade bearbeitet wird": "Stops after the file being worked on",
+    "Das Laufwerk hat noch nicht geantwortet, vielleicht wird die Datei später fertig":
+        "The drive has not answered yet, the file may still be finished later",
+    "Hört nach den Dateien auf, die gerade bearbeitet werden": "Stops after the files being worked on",
+    "Das Laufwerk antwortet nicht: {1}": "The drive does not answer: {1}",
     "{1} … {2} von {3}": "{1} … {2} of {3}",
     "Das Laufwerk antwortet nicht: {1} – warten oder abbrechen": "The drive does not answer: {1} – wait or stop",
     "Sollen die vorhandenen Cover bleiben?": "Keep the covers that are already there?",

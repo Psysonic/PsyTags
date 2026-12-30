@@ -193,7 +193,7 @@ class WriteTests(unittest.TestCase):
             MainWindow._write(win, "Tags", [first, *rest], lambda t: None)
         self.assertTrue(all(t.reverted for t in rest))
         self.assertFalse(any(t.saved.is_set() for t in rest))
-        box.warning.assert_called_once()                        # only the file that was waiting
+        box.warning.assert_not_called()                         # the file being written was finished
         self.assertIn("4", win.message.call_args.args[0])
 
     def test_a_file_the_drive_never_answers_is_left_alone(self):

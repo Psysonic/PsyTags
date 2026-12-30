@@ -157,7 +157,7 @@ def _store_front_cover(window, tracks, data: bytes, label: str, ask: bool, keep:
             return False
         t.data.covers = [new] + [c for c in t.data.covers if c.type != 3]
     window._write(tr("Cover von {1}", label), tracks, apply)
-    window.panel.load(window.view.selected_tracks())
+    window._show_written(tracks)
     return ""
 
 
@@ -759,7 +759,8 @@ class MainWindow(QMainWindow):
         wait; everything else stays usable (see busy.py)."""
         busy = getattr(self, "busy", None)
         active = busy is not None and busy.active
-        held = active and busy.holds_any(selected)
+        # after a click on another song the panel shows the old ones until they are saved
+        held = busy is not None and (busy.holds_any(selected) or busy.holds_any(self._panel_tracks))
         for a in (self.act_dir, self.act_add_dir, self.act_refresh, self.act_setup, self.act_cleanup):
             a.setEnabled(not active)
         self.act_paste.setEnabled(not held)
@@ -875,16 +876,25 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ selection
     def _selection_changed(self, *_):
-        new = self.view.selected_tracks()
-        if self.panel.dirty and self._panel_tracks and self.opts.save_on_selection_change \
-                and [id(t) for t in new] != [id(t) for t in self._panel_tracks] \
-                and not self._save_or_drop(self._panel_tracks):
-            sm = self.view.selectionModel()          # stay where the inputs belong
-            blocked = sm.blockSignals(True)
-            self.view.select_tracks(self._panel_tracks, scroll=False)
-            sm.blockSignals(blocked)
-            self.view.viewport().update()
+        new, shown = self.view.selected_tracks(), self._panel_tracks
+        same = [id(t) for t in new] == [id(t) for t in shown]
+        if self.panel.dirty and shown and same:      # the list was sorted, say: the inputs stay
+            self._panel_tracks = new
+            self._update_status()
+            self._update_actions()
             return
+        if self.panel.dirty and shown and self.opts.save_on_selection_change:
+            saved = self._save_or_drop(shown)
+            if self._panel_tracks is not shown:      # the user went on while the files were written
+                return
+            if not saved:
+                sm = self.view.selectionModel()      # stay where the inputs belong
+                blocked = sm.blockSignals(True)
+                self.view.select_tracks(shown, scroll=False)
+                sm.blockSignals(blocked)
+                self.view.viewport().update()
+                return
+            new = self.view.selected_tracks()
         self._panel_tracks = new
         self.panel.load(new)
         self._update_status()
@@ -928,9 +938,15 @@ class MainWindow(QMainWindow):
                 errors.append(f"{t.filename}: {e}")
         opts = self.opts
         stopped = 0
+        waiting = {}                            # files left to the drive get an undo step of their own
+
+        def late(t: Track, e: BaseException | None) -> None:
+            if e is not None:
+                t.revert()
+            self._finish_late(t, e, waiting[id(t)])
         for t, e in self.busy.each(tr("Tags schreiben"), changed,
                                    lambda t: t.save(opts.id3_version, opts.write_id3v1, opts.keep_mtime),
-                                   workers=SAVE_WORKERS, tracks=tracks):
+                                   workers=SAVE_WORKERS, tracks=tracks, late=late):
             if e is None:
                 continue
             if isinstance(e, busy.Stopped):
@@ -939,6 +955,7 @@ class MainWindow(QMainWindow):
                 continue
             if isinstance(e, busy.NoAnswer):
                 log.warning("No answer while writing %s", t.path)          # may still be written
+                waiting[id(t)] = rec.split(t)
             else:
                 log.error("Cannot write %s", t.path, exc_info=e)
                 t.revert()
@@ -948,27 +965,42 @@ class MainWindow(QMainWindow):
         self.model.refresh_tracks(tracks)
         self.message(tr("Abgebrochen: {1} Dateien nicht geschrieben", stopped) if stopped else "", 10000)
         if errors and grouped:
-            self._group_errors += errors
+            rec.errors += errors
+            self._group_errors = rec.errors
         elif errors:
             QMessageBox.warning(self, tr("Fehler"), "\n".join(errors[:30]))
         self._update_actions()
-        return n - len(errors)
+        return n - len(errors) - stopped
+
+    def _finish_late(self, track: Track, error: BaseException | None, rec: Recorder) -> None:
+        """The drive is done with a file that a stopped run had left to it."""
+        if error is not None:
+            log.warning("Cannot finish %s: %s", track.path, error)
+            self.message(f"{track.filename}: {error}", 10000)
+        self.undo.push(rec.finish())
+        self.model.refresh_tracks([track])
 
     @contextlib.contextmanager
     def _undo_group(self, label: str):
-        """All writes inside form one undo step; write errors are collected, not shown."""
-        self._group_rec, self._group_errors = Recorder(label), []
+        """All writes inside form one undo step; write errors are collected, not shown. Afterwards
+        ``_group_errors`` holds those of this group. A group started by hand while another one
+        waits for its files is a step of its own."""
+        outer = self._group_rec, getattr(self, "_group_depth", 0)
+        rec = self._group_rec = Recorder(label)
+        self._group_errors = rec.errors
         self._group_depth = self.busy.depth if getattr(self, "busy", None) is not None else 0
         try:
             yield
         finally:
-            rec, self._group_rec = self._group_rec, None
+            self._group_rec, self._group_depth = outer
+            self._group_errors = rec.errors
             self.undo.push(rec.finish())
             self._update_actions()
 
     def _write_panel(self, tracks: list[Track], with_preset: bool = False) -> bool:
-        """Write the panel inputs to ``tracks``. Returns False if a file failed;
-        the inputs then stay dirty so they are not lost."""
+        """Write the panel inputs to ``tracks``. Returns False if a file failed or the run was
+        stopped; the inputs then stay dirty so they are not lost. While the files are written
+        the panel may move on to other songs and take new inputs."""
         from ..websources import albummatch
         pending = self.panel.pending(with_preset)
         covers = self.panel.cover.covers if self.panel.covers_dirty else None
@@ -982,10 +1014,19 @@ class MainWindow(QMainWindow):
                 albummatch.drop_comments(t)
             if covers is not None:
                 t.data.covers = list(covers)
+        shown, taken = self.panel.tracks, self.panel.take_inputs()
         ok = self._write(tr("Tag speichern"), tracks, apply) == len(tracks)
-        if ok:
-            self.panel.clear_dirty()
+        if not ok and self.panel.tracks is shown:
+            self.panel.give_back(taken)
         return ok
+
+    def _show_written(self, tracks: list[Track]) -> None:
+        """Load the panel again if it shows one of the songs just written. Words typed meanwhile
+        for other songs stay."""
+        written = {id(t) for t in tracks}
+        selected = self.view.selected_tracks()
+        if any(id(t) in written for t in selected):
+            self.panel.load(selected)
 
     def _save_or_drop(self, tracks: list[Track]) -> bool:
         """Save the panel inputs before the panel shows something else. True if it
@@ -997,7 +1038,7 @@ class MainWindow(QMainWindow):
         answer = QMessageBox.question(
             self, tr("Fehler"),
             tr("Die Eingaben ließen sich nicht speichern:") + "\n\n"
-            + "\n".join(self._group_errors[:10]) + "\n\n" + tr("Eingaben verwerfen?"),
+            + "\n".join(self._group_errors[:10] or [tr("abgebrochen")]) + "\n\n" + tr("Eingaben verwerfen?"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel)
         return answer == QMessageBox.StandardButton.Discard
@@ -1011,7 +1052,7 @@ class MainWindow(QMainWindow):
         if not tracks:
             return
         if self._write_panel(tracks, with_preset):
-            self.panel.load(tracks)
+            self._show_written(tracks)
             self.message(tr("Tag-Informationen gespeichert"), 3000)
 
     def remove_tags(self):
@@ -1040,20 +1081,23 @@ class MainWindow(QMainWindow):
             self._rename([(t, os.path.join(t.folder, new))], tr("Umbenennen"))
             return
         self._write(tr("Bearbeiten"), [t], lambda tr_: tr_.set(name, new))
-        self.panel.load(self.view.selected_tracks())
+        self._show_written([t])
 
     # ------------------------------------------------------------------ undo
     def _run_undo(self, fn):
         ops = self.undo.undo_ops if fn == self.undo.undo else self.undo.redo_ops
         op = ops[-1] if ops else None
+        tracks = [c.track for c in op.changes] if op else []
+        if self._held(tracks):
+            return
         label = tr("Rückgängig machen") if fn == self.undo.undo else tr("Wiederherstellen")
         try:
-            self.busy.call(label, lambda: fn(self.opts))
+            self.busy.call(label, lambda: fn(self.opts), tracks=tracks)
         except Exception as e:
             QMessageBox.warning(self, tr("Fehler"), str(e))
         if op:
-            self.model.refresh_tracks([c.track for c in op.changes])
-            self.panel.load(self.view.selected_tracks())
+            self.model.refresh_tracks(tracks)
+            self._show_written(tracks)
 
     def do_undo(self):
         self._run_undo(self.undo.undo)
@@ -1101,7 +1145,7 @@ class MainWindow(QMainWindow):
             t.data.fields = copy.deepcopy(fields)
             t.data.covers = list(covers)
         self._write(tr("Einfügen"), tracks, apply)
-        self.panel.load(tracks)
+        self._show_written(tracks)
 
     # ------------------------------------------------------------------ converters
     def _rename(self, pairs: list[tuple[Track, str]], label: str, remove_old_albums: bool = False,
@@ -1118,15 +1162,20 @@ class MainWindow(QMainWindow):
             rec.before(t)
         olds = {id(t): t.path for t, _new in pairs}
         stopped = 0
+        waiting = {}                            # files left to the drive get an undo step of their own
         # one after the other: two songs may want the same name or create the same folder
         for (t, _new), e in self.busy.each(tr("Umbenennen"), pairs, lambda pair: convert.rename(*pair),
-                                           name=lambda pair: pair[0].filename, tracks=[t for t, _n in pairs]):
+                                           name=lambda pair: pair[0].filename, tracks=[t for t, _n in pairs],
+                                           track=lambda pair: pair[0],
+                                           late=lambda pair, e: self._finish_late(pair[0], e, waiting[id(pair[0])])):
             if e is None:
                 moves.append((olds[id(t)], t.path))
             elif isinstance(e, busy.Stopped):
                 stopped += 1
             else:
                 log.warning("Cannot rename %s: %s", olds[id(t)], e)
+                if isinstance(e, busy.NoAnswer):
+                    waiting[id(t)] = rec.split(t)
                 errors.append(f"{t.filename}: {e}")
         self.undo.push(rec.finish())
         self.model.refresh_tracks([t for t, _ in pairs])
@@ -1134,6 +1183,9 @@ class MainWindow(QMainWindow):
             self.message(tr("Abgebrochen: {1} Dateien nicht umbenannt", stopped), 10000)
         if errors:
             QMessageBox.warning(self, tr("Fehler"), "\n".join(errors[:30]))
+        if waiting:                             # a file is still on its way: the folders stay as they are
+            self._update_actions()
+            return
 
         def tidy():
             convert.fix_folder_case(moves)
@@ -1563,7 +1615,7 @@ class MainWindow(QMainWindow):
         def apply(t):
             t.data.covers = [new] + [c for c in t.data.covers if c.type != 3]
         self._write(tr("Cover von {1}", label), tracks, apply)
-        self.panel.load(self.view.selected_tracks())
+        self._show_written(tracks)
         from PySide6.QtGui import QImage
         img = QImage.fromData(data)
         self.message(tr("Cover von {1}: {2}x{3}", label, img.width(), img.height()), 6000)
@@ -1797,7 +1849,7 @@ class MainWindow(QMainWindow):
                 return False
             t.set("GENRE", genres)
         n = self._write(tr("Genres von Last.fm"), tracks, apply)
-        self.panel.load(self.view.selected_tracks())
+        self._show_written(tracks)
         self.message(tr("Last.fm: Genres für {1} von {2} Dateien", n, len(tracks)) if any(found.values())
                      else tr("Last.fm: keine passenden Genres gefunden"), 6000)
         return "" if any(found.values()) else tr("Last.fm: keine passenden Genres gefunden")
@@ -1864,7 +1916,7 @@ class MainWindow(QMainWindow):
         hits = [t for t in tracks if t.path in result.found]
         if hits:
             self._write(tr("Moods analysieren"), hits, lambda t: t.set("MOOD", result.found[t.path]))
-            self.panel.load(self.view.selected_tracks())
+            self._show_written(hits)
         self.message(tr("Moods: {1} Dateien mit Moods, {2} ohne Ergebnis, {3} nicht lesbar",
                         len(hits), len(result.empty), len(result.failed)), 10000)
         return not canceled
@@ -1949,13 +2001,13 @@ class MainWindow(QMainWindow):
             if use_cover and (not keep or id(t) in bare):     # the source's cover replaces the existing ones
                 t.data.covers = [tags.Cover(cover, mime, 3, name)]
         saved = self._write(name, written, apply)
-        self.panel.clear_dirty()                # the import replaces what was typed into the panel
+        self._show_written(written)             # the import replaces what was typed into the panel
         selection = self.view.selected_tracks()
         self.model.sort_album(written, last=leftovers)
         if self.opts.auto_numbers:
             self._renumber(written, counted=complete)
         self.view.select_tracks(selection, scroll=interactive)     # a batch must not move the user's view
-        self.panel.load(selection)
+        self._show_written(written)
         if interactive and leftovers:
             self._offer_trash(leftovers)
             self.view.select_tracks([t for t in selection if os.path.exists(t.path)])
@@ -2075,7 +2127,9 @@ class MainWindow(QMainWindow):
         empty above them are removed. Returns moved files, removed folders, errors."""
         from .. import librarycleanup
         from ..websources import albumauto
+        from . import busy
         rec = Recorder(tr("Bibliothek aufräumen"))
+        waiting = {}                            # files left to the drive get an undo step of their own
         moves, errors, touched = [], [], []
         discs = albumauto.numbered_discs([t for split in splits for t in split.tracks])      # before they move
         pairs = []
@@ -2086,9 +2140,13 @@ class MainWindow(QMainWindow):
                 pairs.append((t, new, t.path))
         for (t, _new, old), e in self.busy.each(tr("Alben zusammenführen"), pairs,
                                                 lambda p: convert.rename(p[0], p[1]),
-                                                name=lambda p: p[0].filename, tracks=[p[0] for p in pairs]):
+                                                name=lambda p: p[0].filename, tracks=[p[0] for p in pairs],
+                                                track=lambda p: p[0],
+                                                late=lambda p, e: self._finish_late(p[0], e, waiting[id(p[0])])):
             if e is not None:                       # the file stays where it is
                 errors.append(f"{t.filename}: {e}")
+                if isinstance(e, busy.NoAnswer):
+                    waiting[id(t)] = rec.split(t)
                 continue
             moves.append((old, t.path))
             touched.append(t)
@@ -2101,7 +2159,8 @@ class MainWindow(QMainWindow):
             trashed = [f for f in old_folders if trash.discard(f)]
             parents = [os.path.dirname(f) for f in trashed]
             return len(trashed) + len(librarycleanup.remove_empty_folders(parents, library))
-        removed = self.busy.call(tr("Alte Ordner aufräumen"), clean)
+        # while a file is still on its way the old folders stay as they are
+        removed = 0 if waiting else self.busy.call(tr("Alte Ordner aufräumen"), clean)
         self._show_for_check([t for split in splits
                               for t in sorted(self._loaded(split.tracks), key=albumorder.sort_key)])
         self._update_actions()
@@ -2583,7 +2642,7 @@ class MainWindow(QMainWindow):
         d = ExtendedTagsDialog(tracks, self)
         if d.exec():
             self._write(tr("Alle Felder"), tracks, d.apply_to)
-            self.panel.load(tracks)
+            self._show_written(tracks)
 
     def apply_filter(self):
         sel = self.view.selected_tracks()
