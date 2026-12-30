@@ -13,6 +13,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- PsyTags no longer writes tags to files without sound, such as empty ones left behind by a copy that broke off: with tags they looked like real songs. They are red in the list with the reason as a tooltip, and after loading a folder the status bar says how many there are. Contributed by @psyabit in #126.
 - PsyTags could crash on macOS when the search results were sorted by a click on a column heading while a program that reads the screen was running, such as a screen reader or a window manager. This was a crash inside Qt; the results are now sorted with its accessibility updates paused. Contributed by @psyabit in #123.
 - The Linux packages no longer bring an old libstdc++ along. On newer systems, such as Ubuntu 24.04, it kept graphics drivers like Mesa's for AMD cards from loading, and the mood analysis stayed on the processor without saying so. Not tested on a real graphics card yet.
 - Separators placed side by side in the naming scheme all end up in the name: "Track", ".", "Space", "Title" gives "01. Title". Before, only the longest of them was kept, so the space after the dot was missing. Reported by wadada on Discord.
