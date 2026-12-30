@@ -271,11 +271,45 @@ def decode(path: str) -> np.ndarray:
     return np.frombuffer(p.stdout, dtype=np.float32)
 
 
-def song_threads(cpus: int | None = None) -> int:
-    """Songs analyzed at once. Each one holds about 600 MB while it runs, so a small
-    computer analyzes two at a time and a large one four."""
+GPU_SONGS = 8                    # songs at once when the model runs on the graphics card
+SONG_MEMORY_GB = 0.6             # what a song holds while the model runs on the processor
+
+
+def _memory_gb() -> float | None:
+    """The memory of the computer, or None where the system does not tell it."""
+    if sys.platform == "win32":
+        import ctypes
+
+        class Status(ctypes.Structure):         # MEMORYSTATUSEX
+            _fields_ = [("length", ctypes.c_uint32), ("load", ctypes.c_uint32), ("total", ctypes.c_uint64),
+                        ("others", ctypes.c_uint64 * 6)]
+        status = Status(length=ctypes.sizeof(Status))
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return None
+        return status.total / 2 ** 30
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2 ** 30
+    except (AttributeError, ValueError, OSError):
+        return None
+
+
+def song_threads(cpus: int | None = None, on_gpu: bool = False, memory_gb: float | None = None) -> int:
+    """Songs analyzed at once. On the processor each one holds about 600 MB while it runs,
+    so a small computer analyzes two at a time and a large one four. On the graphics card
+    the model takes one song after the other and is quick; reading, decoding and the
+    spectrum take the time, so more songs run at once: up to one per core but one, at most
+    eight. As the processor takes over when the graphics card fails, the memory still has
+    to hold all of them there, with room to spare."""
     cpus = cpus or os.cpu_count() or 2
-    return 1 if cpus < 2 else min(4, max(2, cpus // 2))
+    if cpus < 2:
+        return 1
+    if not on_gpu:
+        return min(4, max(2, cpus // 2))
+    songs = min(GPU_SONGS, max(2, cpus - 1))
+    memory_gb = memory_gb if memory_gb is not None else _memory_gb()
+    if memory_gb:
+        songs = min(songs, max(2, int(memory_gb / 2 / SONG_MEMORY_GB)))
+    return songs
 
 
 def model_threads(cpus: int | None = None) -> int:
@@ -449,6 +483,7 @@ def analyze_files(paths: Sequence[str], moods_of: Callable[[str], list[str] | No
     after ``should_stop`` the songs already finished are still returned."""
     workers = workers or song_threads()
     result = AnalysisResult()
+    started = time.monotonic()
     lock = threading.Lock()
     done = [0]
 
@@ -474,4 +509,5 @@ def analyze_files(paths: Sequence[str], moods_of: Callable[[str], list[str] | No
 
     with ThreadPoolExecutor(workers) as ex:
         list(ex.map(work, paths))
+    log.info("Moods: %d songs in %.1f s, %d at once", done[0], time.monotonic() - started, workers)
     return result
