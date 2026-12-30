@@ -128,6 +128,26 @@ class TextTests(unittest.TestCase):
             with self.subTest(line):
                 self.assertEqual(apple.label_of(line), label)
 
+    def test_additions_around_the_label_are_left_out(self):
+        for line, label in (("℗ 2019 Tiny Limited (a Division of Big Group) / Other Limited", "Tiny Limited / Other Limited"),
+                            ("This Compilation ℗ 2009 Tiny Limited (a division of Big Group)", "Tiny Limited"),
+                            ("An ABC release; ℗ 2020 Big Operations Limited", "ABC"),
+                            ("A Tiny Records Release; ℗ 2021 Someone, under exclusive licence to Big", "Tiny Records"),
+                            ("℗ 2024 Tiny Records marketed and distributed by Big", "Tiny Records"),
+                            ("℗ 1981 Tiny Productions Inc. Marketed by Big Company, a Bigger Company", "Tiny Productions Inc"),
+                            ('℗ 2022 Tiny Records "distributed by Big"', "Tiny Records"),
+                            ("℗ 1982, 2001, 2008 Tiny Productions", "Tiny Productions"),
+                            ("℗ 2006 / 2007 Tiny GmbH", "Tiny GmbH")):
+            with self.subTest(line):
+                self.assertEqual(apple.label_of(line), label)
+
+    def test_what_belongs_to_the_label_stays(self):
+        for line, label in (("℗ 2014 Tiny (Overseas) Ltd", "Tiny (Overseas) Ltd"), ("℗ 2023 1234567 Records", "1234567 Records"),
+                            ("℗ 2020 1980 Records", "1980 Records"), ("℗ 2019 Tiny and Many Hats Distribution", "Tiny and Many Hats Distribution"),
+                            ("℗ 2020 Release Records", "Release Records")):
+            with self.subTest(line):
+                self.assertEqual(apple.label_of(line), label)
+
     def test_a_series_is_held_to_the_limit(self):
         now = [0.0]
         apple._calls.clear()

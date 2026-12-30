@@ -24,8 +24,13 @@ _MAX_SONGS = 4                          # how many songs are looked for when the
 _SAME = 0.85                            # from here on two titles count as the same
 _NEAR = 3.0                             # seconds between two lengths of one recording
 _SUFFIX = re.compile(r"\s+-\s+(?:single|ep)\s*$", re.IGNORECASE)
-_RIGHTS_YEAR = re.compile(r"^\s*(?:[℗©]|\([pc]\))?\s*(?:\d{4}\b[\s,]*)?", re.IGNORECASE)
-_LICENSE = re.compile(r"[\s,]+(?:under\s+(?:exclusive\s+)?licen[sc]e|distributed\s+by|a\s+division\s+of)\b.*$", re.IGNORECASE)
+# the line of rights: "This Compilation ℗ 1998, 2009 Label (a division of Group), under exclusive license to Group"
+_RIGHTS_YEAR = re.compile(r"^\s*(?:this\s+compilation\s*)?(?:[℗©]|\([pc]\))?\s*(?:\d{4}\b(?:\s*[,/]\s*\d{4}\b)*[\s,]*)?", re.IGNORECASE)
+_RELEASE_OF = re.compile(r"^\s*an?\s+(\S.*?)\s+release\s*[;,]?\s*[℗©]", re.IGNORECASE)      # "An ABC release; ℗ 2020 Group"
+_ADDED = (r"(?:under\s+(?:exclusive\s+)?licen[sc]e|(?:marketed|distributed)(?:\s+and\s+(?:marketed|distributed))?\s+by"
+          r"|a\s+division\s+of)\b")
+_IN_BRACKETS = re.compile(rf"""\s*(?:\({_ADDED}[^)]*\)|\[{_ADDED}[^\]]*\]|"{_ADDED}[^"]*")""", re.IGNORECASE)
+_LICENSE = re.compile(rf"[\s,]+{_ADDED}.*$", re.IGNORECASE)
 _NO_TITLE = re.compile(r"(?:(?:audio)?\s*(?:track|titel|spur))?\s*\d*", re.IGNORECASE)
 _VARIOUS = {"various artists", "various", "va", "verschiedene interpreten", "verschiedene"}
 _PAGE = re.compile(r"(?:music|itunes)\.apple\.com/([a-z]{2})/album/(?:[^/?#]+/)?(?:id)?(\d+)", re.IGNORECASE)
@@ -73,7 +78,10 @@ def album_title(name) -> str:
 
 def label_of(rights) -> str:
     """The label in a line like "℗ 2014 Label Records"."""
-    return _LICENSE.sub("", _RIGHTS_YEAR.sub("", _text(rights), count=1)).strip(" ,.")
+    line = _text(rights)
+    if release := _RELEASE_OF.match(line):
+        return release.group(1)
+    return _LICENSE.sub("", _IN_BRACKETS.sub("", _RIGHTS_YEAR.sub("", line, count=1))).strip(" ,.")
 
 
 def store() -> str:
