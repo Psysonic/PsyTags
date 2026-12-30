@@ -23,6 +23,7 @@ from mutagen.mp3 import MP3
 from mutagen.mp4 import MP4, MP4Cover, MP4FreeForm
 
 from . import longpath
+from .i18n import tr
 
 SUPPORTED_EXTENSIONS = (
     "aac aif aifc aiff ape dsf flac m4a m4b mp2 mp3 mp4 mpc oga ogg opus "
@@ -480,9 +481,35 @@ def _read_mp4(f: MP4, td: TagData) -> None:
 # ---------------------------------------------------------------------------
 # Writing
 
+def no_sound_text() -> str:
+    return tr("Die Datei enthält keinen Ton")
+
+
+def without_sound(path: str) -> bool:
+    """True for an empty file and one that holds nothing but tags, as a copy that broke off
+    leaves behind. Other damage is not looked for."""
+    path = longpath.io(path)
+    size = os.path.getsize(path)
+    if size == 0:
+        return True
+    with open(path, "rb") as fh:
+        head = fh.read(10)
+        if len(head) < 10 or head[:3] != b"ID3":
+            return False
+        start = 10 + (head[6] << 21 | head[7] << 14 | head[8] << 7 | head[9])
+        if size - start > 1 << 20:              # far more than the tags that can follow
+            return False
+        fh.seek(start)
+        rest = fh.read().lstrip(b"\0")
+    return not rest or rest.startswith(b"APETAGEX") or (len(rest) == 128 and rest.startswith(b"TAG"))
+
+
 def write(path: str, fields: dict[str, list[str]], covers: list[Cover] | None,
           id3_version: int = 3, write_id3v1: bool = False) -> None:
-    """Replace the tag of ``path`` with ``fields`` (and ``covers`` if not None)."""
+    """Replace the tag of ``path`` with ``fields`` (and ``covers`` if not None). A file without
+    sound is refused: with tags it would look like a song."""
+    if _again(lambda: without_sound(path), path):
+        raise ValueError(no_sound_text())
     _again(lambda: _write(path, fields, covers, id3_version, write_id3v1), path)
 
 

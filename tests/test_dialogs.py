@@ -254,8 +254,10 @@ class ResultOrderTests(unittest.TestCase):
 
     def test_columns_can_still_be_sorted_by_hand(self):
         d = self._dialog()
-        self.assertTrue(d.tree.isSortingEnabled())
-        d.tree.sortByColumn(1, Qt.SortOrder.AscendingOrder)
+        # sorted by the dialog itself on a click on a heading, not by Qt (macOS crash, see a11y.paused)
+        self.assertTrue(d.tree.header().sectionsClickable())
+        self.assertTrue(d.tree.header().isSortIndicatorShown())
+        d.tree.header().setSortIndicator(1, Qt.SortOrder.AscendingOrder)
         self.assertEqual(self._albums(d)[0], "Anderes")
 
     def test_a_sorting_from_last_time_does_not_change_the_order(self):

@@ -56,6 +56,9 @@ EN_MORE: dict[str, str] = {
     # tag sources
     "&Zurück": "&Back", "&Weiter": "&Next",
     "Menge der Moods": "Number of moods",
+    "Die Datei enthält keinen Ton": "The file contains no sound",
+    "{1} Dateien ohne Ton, in der Liste rot; PsyTags schreibt keine Tags hinein":
+        "{1} files without sound, red in the list; PsyTags writes no tags to them",
     "Grafikkarte nutzen": "Use graphics card",
     "Schneller. Ohne passende Grafikkarte rechnet der Prozessor.": "Faster. Without a suitable card, the processor does the work.",
     "Rechnet auf der Grafikkarte": "Running on the graphics card",

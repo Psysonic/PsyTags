@@ -209,10 +209,21 @@ class ResultsDialog(QDialog):
         self._jobs = []
         remember(self, "ts_results/" + source.name.replace("/", "_"))
         # Only now: the search order (best edition on top) must survive the filling and a remembered sorting.
-        self.tree.header().setSortIndicator(-1, Qt.SortOrder.AscendingOrder)
-        self.tree.setSortingEnabled(True)
+        # A click on a heading sorts here and not inside Qt, where macOS can crash (see a11y.paused).
+        header = self.tree.header()
+        header.setSortIndicator(-1, Qt.SortOrder.AscendingOrder)
+        header.setSectionsClickable(True)
+        header.setSortIndicatorShown(True)
+        header.sortIndicatorChanged.connect(self._sort)
         if rows:
             self.tree.setCurrentItem(self.tree.topLevelItem(0))
+
+    def _sort(self, column: int, order: Qt.SortOrder) -> None:
+        if column < 0:
+            return
+        from ..a11y import paused
+        with paused():
+            self.tree.sortItems(column, order)
 
     def _show_subtitle(self) -> None:
         self.subtitle_label.setText(" · ".join(p for p in (self._lead, self._hits, self._note) if p))
