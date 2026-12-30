@@ -4,6 +4,8 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-30
+
 ### Added
 
 - Two ways to tag albums that neither MusicBrainz nor Discogs knows, both under "Search manually" in the right-click menu. "Apple Music …" searches Apple's catalog, by the album title and, if that finds nothing, by the songs and their lengths; it gives text only, no covers, and the automatic never asks it. "Paste track list …" reads a track list you copied from a web page, shows what it understood and matches it to your files; from a whole album page, or the page of a single song without a list, it also takes title, artist and release date. Both show the result in the usual window before anything is written. Contributed by @psyabit in #128.
