@@ -31,7 +31,6 @@ log = logging.getLogger(__name__)
 
 SAMPLE_RATE, FRAME, HOP, BANDS, PATCH, PATCH_HOP = 16000, 512, 256, 96, 128, 62
 BATCH = 64
-log = logging.getLogger(__name__)
 
 
 class MoodLevel(NamedTuple):
@@ -277,7 +276,17 @@ SONG_MEMORY_GB = 0.6             # what a song holds while the model runs on the
 
 
 def _memory_gb() -> float | None:
-    """The memory of the computer, where the system tells it (macOS, Linux)."""
+    """The memory of the computer, or None where the system does not tell it."""
+    if sys.platform == "win32":
+        import ctypes
+
+        class Status(ctypes.Structure):         # MEMORYSTATUSEX
+            _fields_ = [("length", ctypes.c_uint32), ("load", ctypes.c_uint32), ("total", ctypes.c_uint64),
+                        ("others", ctypes.c_uint64 * 6)]
+        status = Status(length=ctypes.sizeof(Status))
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return None
+        return status.total / 2 ** 30
     try:
         return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2 ** 30
     except (AttributeError, ValueError, OSError):

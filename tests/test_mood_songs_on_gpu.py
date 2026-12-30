@@ -1,4 +1,5 @@
 """More songs at once when the model runs on the graphics card."""
+import sys
 import threading
 import unittest
 from unittest import mock
@@ -29,6 +30,10 @@ class SongThreadsTest(unittest.TestCase):
     def test_the_memory_is_read_from_the_system(self):
         memory = ma._memory_gb()
         self.assertTrue(memory is None or memory > 0.1)
+
+    @unittest.skipUnless(sys.platform == "win32", "asks Windows")
+    def test_windows_tells_its_memory_too(self):
+        self.assertGreater(ma._memory_gb() or 0, 0.1)
 
 
 class WindowTest(unittest.TestCase):
