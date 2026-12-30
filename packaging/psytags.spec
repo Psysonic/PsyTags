@@ -150,7 +150,7 @@ if MAC:
         info_plist={
             "CFBundleDisplayName": "PsyTags",
             "CFBundleShortVersionString": __version__,
-            "LSMinimumSystemVersion": "13.0",
+            "LSMinimumSystemVersion": "14.4",
             "NSHighResolutionCapable": True,
             "NSHumanReadableCopyright": "GPL-3.0-or-later",
         },
