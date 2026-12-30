@@ -293,7 +293,7 @@ class RemoteControl(QObject):
         with w._undo_group(label):
             written = w._write(label, tracks, mutate)
         errors = list(w._group_errors)
-        w.panel.load(w.view.selected_tracks())
+        w._show_written(tracks)
         return {"files": len(tracks), "written": written, "errors": errors}
 
     def cmd_apply_release(self, w, release_id: str, folder: str) -> dict:

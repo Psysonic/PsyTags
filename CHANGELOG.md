@@ -6,6 +6,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- Writing tags, renaming, cleaning up old folders, undo and redo run beside the window, several files at once when tags are written. PsyTags stays usable meanwhile: other songs can be selected, edited in the tag panel or the list and saved, while only the songs being written wait, together with what concerns the whole list (loading folders, undo, runs over all albums). A button in the status bar stops the run after the files being worked on. When a network drive leaves a file without an answer for 15 seconds, the status bar names it. Before, the window stood still until the drive answered, on a hanging NFS share for good. Contributed by @psyabit in #125.
 - With "Use the graphics card" on, the mood analysis works on up to eight songs at once instead of four: the model on the graphics card takes one song after the other and is quick, while reading, decoding and the spectrum of several songs go on beside it. The number follows the cores and the memory of the computer. Each run notes in the log how long it took. Contributed by @psyabit in #124.
 - The mood analysis computes the spectrum of several songs without them waiting for each other. On an Apple M3 Max, 24 local songs take 2.8 instead of 4.5 seconds with the same moods and styles; from a network drive the reading limits the gain. Contributed by @psyabit in #127.
 - New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
