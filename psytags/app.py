@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import sys
 
+from PySide6.QtCore import QCoreApplication
 from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication
 
@@ -91,6 +92,21 @@ def _start_server(current):
     return server
 
 
+def keep_qt_paths_private() -> None:
+    """The package points Qt at its own plugins through the environment, which every program
+    started from here inherits. A player with a Qt of its own then loads our plugins, which do
+    not fit, and fails to start. Our Qt has read the paths once the QApplication exists."""
+    bundle = getattr(sys, "_MEIPASS", "")
+    if not bundle:
+        return
+    QCoreApplication.libraryPaths()
+    inside = os.path.normcase(os.path.join(os.path.abspath(bundle), ""))
+    for key in ("QT_PLUGIN_PATH", "QML2_IMPORT_PATH"):
+        paths = [p for p in os.environ.get(key, "").split(os.pathsep) if p]
+        if paths and all(os.path.normcase(os.path.abspath(p)).startswith(inside) for p in paths):
+            del os.environ[key]
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv if argv is None else argv
     if sys.platform == "win32":
@@ -101,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
         except (AttributeError, OSError):
             pass
     app = QApplication(argv)
+    keep_qt_paths_private()
     app.setApplicationName(config.APP)
     app.setOrganizationName(config.APP)
     app.setDesktopFileName("psytags")

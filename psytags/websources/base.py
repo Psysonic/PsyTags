@@ -5,6 +5,13 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 
+# What marks an album as tagged: the release at the source it came from, or that its track list was
+# pasted. One of them at a time counts, so every source empties the others.
+MUSICBRAINZ_MARK, DISCOGS_MARK, APPLE_MARK = "MUSICBRAINZ_ALBUMID", "DISCOGS_RELEASE_ID", "APPLE_ALBUM_ID"
+LIST_MARK = "TRACKLIST_SOURCE"
+MARKS = {MUSICBRAINZ_MARK: "MusicBrainz", DISCOGS_MARK: "Discogs", APPLE_MARK: "Apple Music", LIST_MARK: "Titelliste"}
+
+
 @dataclass
 class Album:
     fields: dict[str, list[str]] = field(default_factory=dict)  # per-track lists or 1 common value

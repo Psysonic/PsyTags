@@ -827,5 +827,8 @@
   "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Csak kérésre: jobb kattintással vagy az összesítőben. Az ujjlenyomatok ezen a gépen készülnek; csak ezek mennek az AcoustID-hez.",
   "Main type": "Fő típus",
   "Additional types": "További típusok",
-  "Not a MusicBrainz type": "Nem MusicBrainz-típus"
+  "Not a MusicBrainz type": "Nem MusicBrainz-típus",
+  "Running on the graphics card": "A videokártya számol",
+  "Running on the processor": "A processzor számol",
+  "Graphics card unavailable, using the processor": "A videokártya nem használható, a processzor számol"
 }

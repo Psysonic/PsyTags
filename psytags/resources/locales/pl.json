@@ -862,5 +862,8 @@
   "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Tylko na żądanie: prawym przyciskiem lub w podsumowaniu. Odciski powstają na tym komputerze; tylko one trafiają do AcoustID.",
   "Main type": "Typ główny",
   "Additional types": "Typy dodatkowe",
-  "Not a MusicBrainz type": "To nie jest typ MusicBrainz"
+  "Not a MusicBrainz type": "To nie jest typ MusicBrainz",
+  "Running on the graphics card": "Oblicza karta graficzna",
+  "Running on the processor": "Oblicza procesor",
+  "Graphics card unavailable, using the processor": "Karta graficzna niedostępna, oblicza procesor"
 }

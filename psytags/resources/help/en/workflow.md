@@ -31,4 +31,4 @@ Each step can also run alone, from the bar at the top or with the [keyboard shor
 
 **All** under **Tags** leaves out only albums done in this session; after a restart all of them are open again. If albums already have tags from MusicBrainz or Discogs, PsyTags first asks whether to fetch them again. This step analyzes no moods. As in the automatic run, only clear matches are tagged; the summary shows the result afterwards.
 
-In the file list, the right side of each album row shows the state of album, cover, genres and moods. A yellow **Discogs** means: tagged, but from there instead of MusicBrainz.
+In the file list, the right side of each album row shows the state of album, cover, genres and moods. A yellow **Discogs**, **Apple Music** or **Track list** means: tagged, but from there instead of MusicBrainz.

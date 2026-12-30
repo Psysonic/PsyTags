@@ -9,6 +9,7 @@ from unittest import mock
 import numpy as np
 
 from psytags import genremood, moodanalysis as ma
+from psytags.i18n import tr
 
 
 def _values(**kw):
@@ -80,6 +81,16 @@ class FeatureTests(unittest.TestCase):
         fb = ma.filterbank()
         centre = int(fb[peak].argmax()) * 31.25
         self.assertLess(abs(centre - 1000), 120)
+
+    def test_the_frames_are_those_of_a_plain_loop(self):
+        n = 4096 + 300                                  # more than one chunk
+        y = np.random.default_rng(1).normal(0, 0.1, (n - 1) * ma.HOP + 100 + ma.FRAME // 2).astype(np.float32)
+        mel = ma.melspec(y)
+        self.assertEqual(mel.shape, (n, ma.BANDS))
+        padded = np.concatenate([np.zeros(ma.FRAME // 2, dtype=np.float32), y])
+        for i in (0, 1, 4095, 4096, n - 1):
+            power = np.abs(np.fft.rfft(padded[i * ma.HOP:i * ma.HOP + ma.FRAME] * ma._WINDOW)) ** 2
+            np.testing.assert_allclose(mel[i], np.log10(1 + 10000 * (ma._FB @ power)), rtol=1e-4, atol=1e-5)
 
     def test_patches(self):
         p = ma.patches(np.zeros((300, 96), dtype=np.float32))
@@ -317,3 +328,65 @@ class DeviceTests(unittest.TestCase):
         self.backend, self.gpu, self.cpu = "webgpu", _Session(WEBGPU), _Session(CPU, delay=0.02)
         a = ma.Analyzer("models", use_gpu=True)
         self.assertTrue(a.on_gpu)
+
+    def test_the_device_is_named_and_logged(self):
+        with self.assertLogs("psytags.moodanalysis", "INFO") as log:
+            a = ma.Analyzer("models", use_gpu=True)
+        self.assertEqual(a.device_text(), tr("Rechnet auf der Grafikkarte"))
+        self.assertIn("graphics card (dml)", log.output[-1])
+
+    def test_switched_off_names_the_processor(self):
+        with self.assertLogs("psytags.moodanalysis", "INFO") as log:
+            a = ma.Analyzer("models")
+        self.assertEqual(a.device_text(), tr("Rechnet auf dem Prozessor"))
+        self.assertIn("switched off", log.output[-1])
+
+    def test_a_card_that_fails_to_start_is_named_with_its_reason_in_the_log(self):
+        self.gpu_fails_to_start = True
+        with self.assertLogs("psytags.moodanalysis", "WARNING") as log:
+            a = ma.Analyzer("models", use_gpu=True)
+        self.assertEqual(a.device_text(), tr("Grafikkarte nicht nutzbar, der Prozessor rechnet"))
+        self.assertIn("no device", log.output[0])
+
+    def test_a_card_that_fails_during_the_run_is_named_too(self):
+        self.gpu.fail = True
+        a = ma.Analyzer("models", use_gpu=True)
+        with self.assertLogs("psytags.moodanalysis", "WARNING") as log:
+            a.song_values("a.mp3")
+        self.assertEqual(a.device_text(), tr("Grafikkarte nicht nutzbar, der Prozessor rechnet"))
+        self.assertIn("device removed", log.output[0])
+
+    def test_a_slower_card_is_no_failure(self):
+        self.backend, self.gpu = "webgpu", _Session(WEBGPU, delay=0.02)
+        with self.assertLogs("psytags.moodanalysis", "INFO") as log:
+            a = ma.Analyzer("models", use_gpu=True)
+        self.assertEqual(a.device_text(), tr("Rechnet auf dem Prozessor"))
+        self.assertIn("faster", log.output[-1])
+
+
+class ProgressTests(unittest.TestCase):
+    """The progress window says what does the work, also after a change during the run."""
+
+    def test_the_hint_follows_the_device(self):
+        from psytags.ui import mainwindow
+        shown, texts = [], ["card", "card", "processor"]
+        changed = threading.Event()
+
+        def set_hint(text):
+            shown.append(text)
+            if text == "processor":
+                changed.set()
+        dlg = mock.MagicMock()
+        dlg.stop.is_set.return_value = False
+        dlg.set_hint.side_effect = set_hint
+        analyzer = mock.MagicMock()
+        # the song lasts until the window has followed, however slow the machine is
+        analyzer.moods.side_effect = lambda *_a: changed.wait(30) and None
+        analyzer.device_text.side_effect = lambda: texts.pop(0) if len(texts) > 1 else texts[0]
+        win = mock.MagicMock()
+        win._background.side_effect = lambda _text, job: job()
+        win.opts.mood_level = "normal"
+        with mock.patch.object(ma, "ensure_models"), mock.patch.object(ma, "Analyzer", return_value=analyzer), \
+                mock.patch.object(mainwindow, "_StayingProgress", return_value=dlg):
+            mainwindow.MainWindow.analyze_moods(win, [mock.MagicMock(path="a.mp3")])
+        self.assertEqual(shown, ["card", "processor"])

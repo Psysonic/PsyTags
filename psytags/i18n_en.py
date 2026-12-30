@@ -56,8 +56,14 @@ EN_MORE: dict[str, str] = {
     # tag sources
     "&Zurück": "&Back", "&Weiter": "&Next",
     "Menge der Moods": "Number of moods",
+    "Die Datei enthält keinen Ton": "The file contains no sound",
+    "{1} Dateien ohne Ton, in der Liste rot; PsyTags schreibt keine Tags hinein":
+        "{1} files without sound, red in the list; PsyTags writes no tags to them",
     "Grafikkarte nutzen": "Use graphics card",
     "Schneller. Ohne passende Grafikkarte rechnet der Prozessor.": "Faster. Without a suitable card, the processor does the work.",
+    "Rechnet auf der Grafikkarte": "Running on the graphics card",
+    "Rechnet auf dem Prozessor": "Running on the processor",
+    "Grafikkarte nicht nutzbar, der Prozessor rechnet": "Graphics card unavailable, using the processor",
     "Wenige": "Few",
     "Viele": "Many",
     "Programm": "Program",
@@ -136,6 +142,25 @@ EN_MORE: dict[str, str] = {
     "Schließt PsyTags.": "Closes PsyTags.",
     "Dateien laden … {1} von {2}": "Loading files … {1} of {2}",
     "Tags schreiben … {1} von {2}": "Writing tags … {1} of {2}",
+    "Tags schreiben": "Writing tags",
+    "Rückgängig machen": "Undoing",
+    "Wiederherstellen": "Redoing",
+    "Abgebrochen: {1} Dateien nicht geschrieben": "Stopped: {1} files not written",
+    "Abgebrochen: {1} Dateien nicht umbenannt": "Stopped: {1} files not renamed",
+    "Ordner anpassen": "Adjusting folders",
+    "Alte Ordner aufräumen": "Cleaning up old folders",
+    "CUE-Sheets anlegen": "Creating cue sheets",
+    "Cover ablegen": "Saving covers",
+    "Alben zusammenführen": "Bringing albums together",
+    "Erst wenn die Dateien geschrieben sind": "Only once the files are written",
+    "Diese Songs werden gerade geschrieben – einen Moment": "These songs are being written – one moment",
+    "abgebrochen": "stopped",
+    "Das Laufwerk hat noch nicht geantwortet, vielleicht wird die Datei später fertig":
+        "The drive has not answered yet, the file may still be finished later",
+    "Hört nach den Dateien auf, die gerade bearbeitet werden": "Stops after the files being worked on",
+    "Das Laufwerk antwortet nicht: {1}": "The drive does not answer: {1}",
+    "{1} … {2} von {3}": "{1} … {2} of {3}",
+    "Das Laufwerk antwortet nicht: {1} – warten oder abbrechen": "The drive does not answer: {1} – wait or stop",
     "Sollen die vorhandenen Cover bleiben?": "Keep the covers that are already there?",
     "(ohne Datei)": "(no file)",
     "(je Datei lassen)": "(leave as is)",
@@ -809,4 +834,30 @@ EN_MORE: dict[str, str] = {
     'Haupttyp': 'Main type',
     'Zusätze': 'Additional types',
     'Kein Typ von MusicBrainz': 'Not a MusicBrainz type',
+    # Apple Music and pasted track lists
+    'Apple Music: kurze Pause, höchstens 20 Anfragen pro Minute': 'Apple Music: short pause, at most 20 requests a minute',
+    'Apple Music hat keine lesbare Antwort geliefert': 'Apple Music did not send a readable answer',
+    'Apple Music: Suche': 'Apple Music: search',
+    'Apple Music: Album-Daten': 'Apple Music: album data',
+    'Adresse einer Albumseite von Apple Music': 'Address of an album page on Apple Music',
+    'Albumseite von Apple Music einfügen, dann lädt PsyTags genau dieses Album.':
+        'Paste an album page of Apple Music and PsyTags loads exactly this album.',
+    'Suche nur von Hand, für Alben, die sonst keine Quelle kennt': 'Search by hand only, for albums no other source knows',
+    'Von Apple kommen nur Texte, keine Cover.': 'Apple provides text only, no covers.',
+    'Titelliste': 'Track list',
+    'Apple Music': 'Apple Music',
+    'Apple-Music-Album': 'Apple Music album',
+    'Das Album auf Apple Music': 'The album on Apple Music',
+    'Titelliste einfügen …': 'Paste track list …',
+    'Titelliste einfügen': 'Paste track list',
+    'Markieren Sie auf der Webseite alles vom Titel des Albums oder Songs bis zur Zeile „released …“ '
+    'und fügen Sie es hier ein. Die Titelliste allein geht auch. PsyTags ruft die Seite nicht selbst ab. '
+    'Geschrieben wird erst nach dem nächsten Fenster.':
+        'On the web page, select everything from the title of the album or song to the line “released …” '
+        'and paste it here. The track list alone works too. PsyTags does not load the page itself. '
+        'Nothing is written before the next window.',
+    'Kopierte Titelliste': 'Copied track list',
+    'Erkannte Titel': 'Recognized titles',
+    'Zeilen lauten „Interpret - Titel“': 'Lines read “artist - title”',
+    '{1} Titel erkannt, {2} Dateien markiert': '{1} titles recognized, {2} files selected',
 }

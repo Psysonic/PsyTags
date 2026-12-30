@@ -848,5 +848,8 @@
   "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Μόνο όταν το ζητήσετε: με δεξί κλικ ή στη σύνοψη. Τα αποτυπώματα δημιουργούνται σε αυτόν τον υπολογιστή· μόνο αυτά πηγαίνουν στο AcoustID.",
   "Main type": "Κύριος τύπος",
   "Additional types": "Πρόσθετοι τύποι",
-  "Not a MusicBrainz type": "Δεν είναι τύπος του MusicBrainz"
+  "Not a MusicBrainz type": "Δεν είναι τύπος του MusicBrainz",
+  "Running on the graphics card": "Υπολογισμός στην κάρτα γραφικών",
+  "Running on the processor": "Υπολογισμός στον επεξεργαστή",
+  "Graphics card unavailable, using the processor": "Η κάρτα γραφικών δεν είναι διαθέσιμη, χρήση του επεξεργαστή"
 }

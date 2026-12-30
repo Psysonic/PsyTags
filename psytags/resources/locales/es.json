@@ -848,5 +848,8 @@
   "Only when you ask: by right-click or in the summary. The fingerprints are made on this computer; only they go to AcoustID.": "Solo cuando lo pidas: con clic derecho o en el resumen. Las huellas se crean en este equipo; solo ellas van a AcoustID.",
   "Main type": "Tipo principal",
   "Additional types": "Tipos adicionales",
-  "Not a MusicBrainz type": "No es un tipo de MusicBrainz"
+  "Not a MusicBrainz type": "No es un tipo de MusicBrainz",
+  "Running on the graphics card": "Calcula la tarjeta gráfica",
+  "Running on the processor": "Calcula el procesador",
+  "Graphics card unavailable, using the processor": "Tarjeta gráfica no disponible, calcula el procesador"
 }

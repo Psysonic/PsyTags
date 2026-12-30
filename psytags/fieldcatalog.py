@@ -67,6 +67,8 @@ CATALOG: tuple[CatalogField, ...] = (
                  IDS, link="https://musicbrainz.org/artist/{}"),
     CatalogField("DISCOGS_RELEASE_ID", "Discogs-Ausgabe", "Die genaue CD oder Platte auf Discogs", IDS,
                  link="https://www.discogs.com/release/{}"),
+    CatalogField("APPLE_ALBUM_ID", "Apple-Music-Album", "Das Album auf Apple Music", IDS,
+                 link="https://music.apple.com/album/{}"),
     CatalogField("ISRC", "ISRC", "Weltweite Kennung einer Aufnahme", IDS),
     CatalogField("ASIN", "Amazon-Kennung (ASIN)", "Die Nummer des Albums bei Amazon", IDS),
     CatalogField("ARTISTSORT", "Interpret zum Sortieren", "z. B. „Band, The“ statt „The Band“", SORTING),
@@ -102,7 +104,7 @@ def label(name: str, field: str) -> str:
 
 
 def link(field: str, value: str) -> str:
-    """The page of an ID on MusicBrainz or Discogs; "" for another field or no single plain ID."""
+    """The page of an ID on MusicBrainz, Discogs or Apple Music; "" for another field or no single plain ID."""
     entry = find(field)
     value = value.strip()
     if entry is None or not entry.link or not re.fullmatch(r"[0-9A-Za-z-]+", value):

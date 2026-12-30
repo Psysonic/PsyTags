@@ -4,6 +4,35 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-30
+
+### Added
+
+- Two ways to tag albums that neither MusicBrainz nor Discogs knows, both under "Search manually" in the right-click menu. "Apple Music …" searches Apple's catalog, by the album title and, if that finds nothing, by the songs and their lengths; it gives text only, no covers, and the automatic never asks it. "Paste track list …" reads a track list you copied from a web page, shows what it understood and matches it to your files; from a whole album page, or the page of a single song without a list, it also takes title, artist and release date. Both show the result in the usual window before anything is written. Contributed by @psyabit in #128.
+
+### Changed
+
+- Writing tags, renaming, cleaning up old folders, undo and redo run beside the window, several files at once when tags are written. PsyTags stays usable meanwhile: other songs can be selected, edited in the tag panel or the list and saved, while only the songs being written wait, together with what concerns the whole list (loading folders, undo, runs over all albums). A button in the status bar stops the run after the files being worked on. When a network drive leaves a file without an answer for 15 seconds, the status bar names it. Before, the window stood still until the drive answered, on a hanging NFS share for good. Contributed by @psyabit in #125.
+- With "Use the graphics card" on, the mood analysis works on up to eight songs at once instead of four: the model on the graphics card takes one song after the other and is quick, while reading, decoding and the spectrum of several songs go on beside it. The number follows the cores and the memory of the computer. Each run notes in the log how long it took. Contributed by @psyabit in #124.
+- The mood analysis computes the spectrum of several songs without them waiting for each other. On an Apple M3 Max, 24 local songs take 2.8 instead of 4.5 seconds with the same moods and styles; from a network drive the reading limits the gain. Contributed by @psyabit in #127.
+- New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
+- The progress window of the mood analysis shows whether the graphics card or the processor does the work, and when the graphics card cannot be used. The reason is in the log. Prompted by a report from moldavia on Discord.
+- Building the packages no longer stops on slow Macs: a test of the mood analysis waits for the progress window instead of a fixed time.
+- Version 1.8.0 instead of 1.7.1, because this release adds features.
+- What's New has the highlights of 1.8.0.
+
+### Fixed
+
+- An album tagged from Apple Music or from a pasted track list counts as tagged: its row in the list shows a yellow "Apple Music" or "Track list" instead of the red "Album", also after loading the folder again. The files keep a mark for it (APPLE_ALBUM_ID, TRACKLIST_SOURCE). Contributed by @psyabit in #128.
+- The label of an album from Apple Music comes without the additions in Apple's line of rights, such as "(a division of …)", "marketed and distributed by …" or further years. For "An ABC release; ℗ 2020 …" it is "ABC".
+- PsyTags no longer writes tags to files without sound, such as empty ones left behind by a copy that broke off: with tags they looked like real songs. They are red in the list with the reason as a tooltip, and after loading a folder the status bar says how many there are. Contributed by @psyabit in #126.
+- PsyTags could crash on macOS when the search results were sorted by a click on a column heading while a program that reads the screen was running, such as a screen reader or a window manager. This was a crash inside Qt; the results are now sorted with its accessibility updates paused. Contributed by @psyabit in #123.
+- The Linux packages no longer bring an old libstdc++ along. On newer systems, such as Ubuntu 24.04, it kept graphics drivers like Mesa's for AMD cards from loading, and the mood analysis stayed on the processor without saying so. Not tested on a real graphics card yet.
+- Separators placed side by side in the naming scheme all end up in the name: "Track", ".", "Space", "Title" gives "01. Title". Before, only the longest of them was kept, so the space after the dot was missing. Reported by wadada on Discord.
+- "Play" (F4) starts players that are built with Qt, such as Audacious. Before, they stopped with "no Qt platform plugin could be initialized", because PsyTags passed the path of its own Qt plugins on to them.
+- On Windows, "Play" (F4) opens an album or several songs in the same player as a single song. Before, they opened in the program set for playlists, often another one.
+- PsyTags starts again when a crash of the computer has damaged its file for columns or tag panel fields: it uses the defaults and keeps the damaged file beside it. Before, it stopped with "Unhandled exception in script". These files are now written completely before they replace the old ones.
+
 ## [1.7.0] - 2026-12-15
 
 ### Added
@@ -12,7 +41,7 @@ Every version has its own section. The section of the version in `psytags/__init
 - Renaming can name albums with one CD differently from albums with several, for instance without the disc number: tick "Name albums with one CD differently" in the Rename window and switch between "Several CDs" and "One CD" to edit each set of building blocks. Without the tick one scheme applies to all albums, as before. Both schemes and the folder settings can also be set under Options → Automatic → Rename. Contributed by @psyabit in #104.
 - PsyTags keeps a log: errors and crashes go to "psytags.log" and "psytags-crash.log" in its settings folder, for instance files it cannot write and albums the automatic run fails on. The help page "Troubleshooting" says where to find them. API keys in addresses and the address of an own MusicBrainz server are left out. If the system refuses the crash trace, as seen on a Mac with Apple silicon, PsyTags starts without it. Contributed by @psyabit in #102.
 - An own MusicBrainz server, such as a mirror run with musicbrainz-docker, can be entered under Options → Automatic → Tags → MusicBrainz server. PsyTags then asks it instead of musicbrainz.org, without the pause of one second between requests that musicbrainz.org needs, and fetches several editions of an album at once. The progress window and the help mention the limit of one request per second only for musicbrainz.org. Contributed by @psyabit in #99.
-- The mood analysis can use the graphics card ("Use graphics card" in Options › Automatic › Moods, on by default): through DirectML on Windows, through WebGPU on Linux (Vulkan) and on Macs with Apple silicon from macOS 14 (Metal); Intel Macs stay on the processor, because ONNX Runtime no longer supports them. It is about three to five times faster. On Linux and macOS a short comparison when the models load keeps the processor if it is faster, as with a software Vulkan driver; without a suitable card, or if the card fails during a run, the processor takes over and the run goes on.
+- The mood analysis can use the graphics card ("Use graphics card" in Options › Automatic › Moods, on by default). On Windows, through DirectML, it is about three times as fast. On Linux (WebGPU over Vulkan) and on Macs with Apple silicon from macOS 14 (WebGPU over Metal) it is built in but has not been tested on a real graphics card yet. In the Linux packages of 1.7.0 an old system library can keep the graphics driver of a newer system from loading; the processor then does the work. Intel Macs stay on the processor, because ONNX Runtime no longer supports them. On Linux and macOS a short comparison when the models load keeps the processor if it is faster, as with a software Vulkan driver; without a suitable card, or if the card fails during a run, the processor takes over and the run goes on.
 
 ### Changed
 

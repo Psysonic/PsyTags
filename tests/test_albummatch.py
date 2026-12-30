@@ -618,11 +618,31 @@ class _FakeTrack:
         self.data = SimpleNamespace(fields=dict(self._saved.fields), covers=list(self._saved.covers))
 
 
+class _InlineBusy:
+    """The files written right away, as the window's file threads would."""
+    active = False
+    depth = 0
+
+    def each(self, _label, items, fn, **_kw):
+        done = []
+        for item in items:
+            try:
+                fn(item)
+                done.append((item, None))
+            except Exception as e:      # noqa: BLE001 - handed back like the real one does
+                done.append((item, e))
+        return done
+
+    def call(self, _label, fn):
+        return fn()
+
+
 class UndoGroupTests(unittest.TestCase):
     def _win(self):
         from unittest import mock
         from psytags.undo import UndoStack
-        return mock.MagicMock(_group_rec=None, _group_errors=[], undo=UndoStack())
+        return mock.MagicMock(_group_rec=None, _group_errors=[], _group_depth=0, undo=UndoStack(), busy=_InlineBusy(),
+                              _held=lambda _tracks: False)
 
     def _fill(self, t, name, value):
         t.data.fields[name] = [value]

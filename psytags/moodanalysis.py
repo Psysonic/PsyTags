@@ -8,6 +8,7 @@ The models (CC BY-NC-SA 4.0, Music Technology Group, UPF) are downloaded on firs
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import shutil
 import subprocess
@@ -25,6 +26,8 @@ import numpy as np
 from . import longpath
 from .i18n import tr
 from .websources import http
+
+log = logging.getLogger(__name__)
 
 SAMPLE_RATE, FRAME, HOP, BANDS, PATCH, PATCH_HOP = 16000, 512, 256, 96, 128, 62
 BATCH = 64
@@ -161,12 +164,13 @@ def melspec(y: np.ndarray) -> np.ndarray | None:
     n = 1 + (len(y) - FRAME) // HOP
     if n < PATCH:
         return None
+    # a view instead of a Python loop over the frames, which made songs in other threads wait
+    frames = np.lib.stride_tricks.sliding_window_view(y, FRAME)[::HOP]
     out = np.empty((n, BANDS), dtype=np.float32)
     for start in range(0, n, 4096):                # chunks keep the memory peak small
-        idx = range(start, min(n, start + 4096))
-        frames = np.stack([y[i * HOP:i * HOP + FRAME] for i in idx]) * _WINDOW
-        power = np.abs(np.fft.rfft(frames, axis=1)) ** 2
-        out[start:start + len(idx)] = np.log10(1 + 10000 * (power @ _FB.T))
+        chunk = frames[start:start + 4096] * _WINDOW
+        power = np.abs(np.fft.rfft(chunk, axis=1)) ** 2
+        out[start:start + len(chunk)] = np.log10(1 + 10000 * (power @ _FB.T))
     return out
 
 
@@ -267,11 +271,45 @@ def decode(path: str) -> np.ndarray:
     return np.frombuffer(p.stdout, dtype=np.float32)
 
 
-def song_threads(cpus: int | None = None) -> int:
-    """Songs analyzed at once. Each one holds about 600 MB while it runs, so a small
-    computer analyzes two at a time and a large one four."""
+GPU_SONGS = 8                    # songs at once when the model runs on the graphics card
+SONG_MEMORY_GB = 0.6             # what a song holds while the model runs on the processor
+
+
+def _memory_gb() -> float | None:
+    """The memory of the computer, or None where the system does not tell it."""
+    if sys.platform == "win32":
+        import ctypes
+
+        class Status(ctypes.Structure):         # MEMORYSTATUSEX
+            _fields_ = [("length", ctypes.c_uint32), ("load", ctypes.c_uint32), ("total", ctypes.c_uint64),
+                        ("others", ctypes.c_uint64 * 6)]
+        status = Status(length=ctypes.sizeof(Status))
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return None
+        return status.total / 2 ** 30
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2 ** 30
+    except (AttributeError, ValueError, OSError):
+        return None
+
+
+def song_threads(cpus: int | None = None, on_gpu: bool = False, memory_gb: float | None = None) -> int:
+    """Songs analyzed at once. On the processor each one holds about 600 MB while it runs,
+    so a small computer analyzes two at a time and a large one four. On the graphics card
+    the model takes one song after the other and is quick; reading, decoding and the
+    spectrum take the time, so more songs run at once: up to one per core but one, at most
+    eight. As the processor takes over when the graphics card fails, the memory still has
+    to hold all of them there, with room to spare."""
     cpus = cpus or os.cpu_count() or 2
-    return 1 if cpus < 2 else min(4, max(2, cpus // 2))
+    if cpus < 2:
+        return 1
+    if not on_gpu:
+        return min(4, max(2, cpus // 2))
+    songs = min(GPU_SONGS, max(2, cpus - 1))
+    memory_gb = memory_gb if memory_gb is not None else _memory_gb()
+    if memory_gb:
+        songs = min(songs, max(2, int(memory_gb / 2 / SONG_MEMORY_GB)))
+    return songs
 
 
 def model_threads(cpus: int | None = None) -> int:
@@ -357,6 +395,7 @@ def _gpu_is_faster(gpu: tuple, cpu: tuple) -> bool:
         start = time.perf_counter()
         _run_model(effnet, head, ps)
         took.append(time.perf_counter() - start)
+    log.info("One batch takes %.3f s on the graphics card, %.3f s on the processor", *took)
     return took[0] < took[1]
 
 
@@ -373,16 +412,39 @@ class Analyzer:
         _ffmpeg()
         self._lock = threading.Lock()
         self.on_gpu = False
+        self._gpu_failed = False
         self._cpu = _sessions(folder, None)
         self.effnet, self.head = self._cpu
-        backend = gpu_backend() if use_gpu else None
-        if backend:
-            try:
-                gpu = _sessions(folder, backend)
-                if _runs_on_gpu(gpu[0]) and (backend == "dml" or _gpu_is_faster(gpu, self._cpu)):
-                    (self.effnet, self.head), self.on_gpu = gpu, True
-            except Exception:
-                pass
+        if use_gpu:
+            self._start_gpu(folder)
+        else:
+            log.info("Moods run on the processor: the graphics card is switched off")
+
+    def _start_gpu(self, folder: str) -> None:
+        backend = gpu_backend()
+        if not backend:
+            log.info("Moods run on the processor: no suitable graphics card")
+            return
+        try:
+            gpu = _sessions(folder, backend)
+            if not _runs_on_gpu(gpu[0]):
+                log.info("Moods run on the processor: the models do not run on the graphics card (%s)", backend)
+            elif backend != "dml" and not _gpu_is_faster(gpu, self._cpu):
+                log.info("Moods run on the processor: it is faster than the graphics card (%s)", backend)
+            else:
+                (self.effnet, self.head), self.on_gpu = gpu, True
+                log.info("Moods run on the graphics card (%s)", backend)
+        except Exception as error:
+            self._gpu_failed = True
+            log.warning("Moods run on the processor: the graphics card (%s) does not start: %s", backend, error)
+
+    def device_text(self) -> str:
+        """What does the work, for the progress window; it can change during a run."""
+        if self.on_gpu:
+            return tr("Rechnet auf der Grafikkarte")
+        if self._gpu_failed:
+            return tr("Grafikkarte nicht nutzbar, der Prozessor rechnet")
+        return tr("Rechnet auf dem Prozessor")
 
     def song_values(self, path: str) -> np.ndarray | None:
         """Mean activation per class, or None if the audio is too short."""
@@ -395,8 +457,10 @@ class Analyzer:
                 if self.on_gpu:
                     try:
                         return _run_model(self.effnet, self.head, ps)
-                    except Exception:
+                    except Exception as error:
                         (self.effnet, self.head), self.on_gpu = self._cpu, False
+                        self._gpu_failed = True
+                        log.warning("The graphics card failed during the run, the processor takes over: %s", error)
         return _run_model(self.effnet, self.head, ps)
 
     def moods(self, path: str, level: str = "normal") -> list[str] | None:
@@ -419,6 +483,7 @@ def analyze_files(paths: Sequence[str], moods_of: Callable[[str], list[str] | No
     after ``should_stop`` the songs already finished are still returned."""
     workers = workers or song_threads()
     result = AnalysisResult()
+    started = time.monotonic()
     lock = threading.Lock()
     done = [0]
 
@@ -444,4 +509,5 @@ def analyze_files(paths: Sequence[str], moods_of: Callable[[str], list[str] | No
 
     with ThreadPoolExecutor(workers) as ex:
         list(ex.map(work, paths))
+    log.info("Moods: %d songs in %.1f s, %d at once", done[0], time.monotonic() - started, workers)
     return result

@@ -32,11 +32,19 @@ class Recorder:
     def __init__(self, label: str):
         self.op = Operation(label)
         self._before: dict[int, tuple] = {}
+        self.errors: list[str] = []             # what could not be written in this step
 
     def before(self, track) -> None:
         if id(track) not in self._before:
             self._before[id(track)] = (track, track.path, copy.deepcopy(track._saved.fields),
                                        list(track._saved.covers), getattr(track, "album_link", None))
+
+    def split(self, track) -> Recorder:
+        """A recorder of its own for ``track``, whose file is finished later than the others."""
+        other = Recorder(self.op.label)
+        if id(track) in self._before:
+            other._before[id(track)] = self._before.pop(id(track))
+        return other
 
     def finish(self) -> Operation | None:
         for track, path, fields, covers, link in self._before.values():
@@ -67,6 +75,11 @@ class UndoStack:
     def can_redo(self) -> bool:
         return bool(self.redo_ops)
 
+    @staticmethod
+    def _drop(ops: list[Operation], op: Operation) -> None:
+        """Take out ``op`` itself: another step may have been added while it was applied."""
+        ops[:] = [o for o in ops if o is not op]
+
     def undo(self, opts) -> Operation | None:
         """Undo the last operation. On error the stacks stay unchanged and
         already reverted files are restored before the exception propagates."""
@@ -74,7 +87,7 @@ class UndoStack:
             return None
         op = self.undo_ops[-1]
         _apply(op, opts, forward=False)
-        self.undo_ops.pop()
+        self._drop(self.undo_ops, op)
         self.redo_ops.append(op)
         return op
 
@@ -83,7 +96,7 @@ class UndoStack:
             return None
         op = self.redo_ops[-1]
         _apply(op, opts, forward=True)
-        self.redo_ops.pop()
+        self._drop(self.redo_ops, op)
         self.undo_ops.append(op)
         return op
 

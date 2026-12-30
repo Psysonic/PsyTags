@@ -23,4 +23,4 @@ Das Modell ist nicht unfehlbar. Es erkennt Stimmungen im Klang und kennt keine T
 
 ## Grafikkarte
 
-Die Analyse nutzt die Grafikkarte und ist damit drei- bis fünfmal so schnell wie mit dem Prozessor. Unter Linux braucht sie dafür Vulkan, unter macOS einen Mac mit Apple-Chip ab macOS 14; Macs mit Intel-Prozessor rechnen immer mit dem Prozessor. Ohne passende Grafikkarte rechnet der Prozessor; unter Linux und macOS prüft PsyTags beim Laden der Modelle kurz, was schneller ist. Abschalten lässt sich das unter **Optionen → Automatik → Moods** mit **Grafikkarte nutzen**.
+Die Analyse nutzt die Grafikkarte, unter Windows ist sie damit etwa dreimal so schnell. Unter Linux braucht sie dafür Vulkan, unter macOS einen Mac mit Apple-Chip ab macOS 14; Macs mit Intel-Prozessor rechnen immer mit dem Prozessor. Ohne passende Grafikkarte rechnet der Prozessor; unter Linux und macOS prüft PsyTags beim Laden der Modelle kurz, was schneller ist. Was gerade rechnet, steht im Fortschrittsfenster. Abschalten lässt sich das unter **Optionen → Automatik → Moods** mit **Grafikkarte nutzen**.

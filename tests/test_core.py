@@ -132,12 +132,13 @@ class TagWriteTests(unittest.TestCase):
         d = tempfile.mkdtemp()
         try:
             p = os.path.join(d, "a.mp3")
-            open(p, "wb").close()
+            with open(p, "wb") as fh:
+                fh.write(b"\xff\xfb\x90\x00" + bytes(413))      # one frame: files without sound are refused
             t = id3.ID3()
             t.add(id3.WXXX(encoding=3, desc="Homepage", url="https://x.example"))
             t.save(p)
             td = tags.TagData()
-            tags._read_id3(id3.ID3(p), td)          # file has no audio frames
+            tags._read_id3(id3.ID3(p), td)          # one frame is too short for MP3()
             self.assertEqual(td.fields.get("WWWHOMEPAGE"), ["https://x.example"])
             tags.write(p, td.fields, None)
             frames = id3.ID3(p)

@@ -4,13 +4,45 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-30
+
+PsyTags 1.8.0 keeps working while it saves, and tags albums that MusicBrainz and Discogs don't know.
+
+### Keep working while PsyTags saves
+
+Saving tags, renaming and undo no longer hold up the window. While one album is being written, you can pick the next one, edit it and save it. Only the songs being written wait. "Cancel" in the status bar stops a long run, and if a network drive stops answering, PsyTags names the file it is waiting for. Contributed by @psyabit.
+
+### Tags from Apple Music
+
+For albums that are neither on MusicBrainz nor on Discogs: right-click → Search manually → Apple Music. If the title finds nothing, PsyTags looks for the songs and compares their lengths. Apple provides text only, no covers, and the automatic run never asks it. Contributed by @psyabit.
+
+### Paste a track list
+
+Some albums only exist on a web page, on Bandcamp for instance. Copy the page or just its track list, paste it under Search manually → Paste track list, and PsyTags matches it to your files. You see the result before anything is written. Contributed by @psyabit.
+
+### Improvements
+
+- The mood analysis works on more songs at the same time. Contributed by @psyabit.
+- The progress window of the mood analysis shows whether the graphics card or the processor is at work. Prompted by a report from moldavia on Discord.
+- New wordmark, with the tag inside the "g".
+
+### Fixes
+
+- On newer Linux systems such as Ubuntu 24.04, PsyTags kept the graphics driver from loading and analyzed moods on the processor. That is fixed, but not yet tested on a real graphics card.
+- Files without sound, such as leftovers of a copy that broke off, no longer get tags. They are red in the list. Contributed by @psyabit.
+- Sorting the search results could crash PsyTags on macOS while a screen reader or a window manager was running. Contributed by @psyabit.
+- Several separators in a row in the naming scheme all end up in the file name. Reported by wadada on Discord.
+- "Play" (F4) starts Audacious and other Qt players again.
+- On Windows, "Play" (F4) opens albums in the same player as single songs.
+- PsyTags starts again after a computer crash has damaged its column settings.
+
 ## [1.7.0] - 2026-12-14
 
 PsyTags 1.7.0 analyzes moods on the graphics card, works with your own MusicBrainz server and names single CDs their own way.
 
 ### Moods on the graphics card
 
-The mood analysis now runs on the graphics card and is about three to five times faster, on Windows, Linux and Macs with Apple silicon (macOS 14 or later). Without a suitable card, or if the card drops out during a run, the processor takes over and the run goes on. The switch is "Use graphics card" under Options → Automatic → Moods.
+The mood analysis can now run on the graphics card. On Windows it is about three times as fast. On Linux and on Macs with Apple silicon (macOS 14 or later) it is built in but not yet tested on a real graphics card. Without a suitable card, or if the card drops out during a run, the processor takes over and the run goes on. The switch is "Use graphics card" under Options → Automatic → Moods.
 
 ### Your own MusicBrainz server
 

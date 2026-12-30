@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import configparser
+import logging
 import os
 import re
 from dataclasses import dataclass, field, asdict
@@ -68,11 +69,25 @@ def _read_sections(path: str) -> list[dict[str, str]]:
         return []
     cp = configparser.RawConfigParser(strict=False, interpolation=None)
     cp.optionxform = str
-    with open(path, encoding="utf-8-sig") as fh:
-        cp.read_file(fh)
+    try:
+        with open(path, encoding="utf-8-sig") as fh:
+            cp.read_file(fh)
+    except (configparser.Error, UnicodeDecodeError):    # such as only zeros after a crash of the system
+        _set_aside(path)
+        return []
     secs = [s for s in cp.sections() if s.startswith("#")]
     secs.sort(key=lambda s: int(s[1:]) if s[1:].isdecimal() else 0)
     return [{k: _unescape(v) for k, v in cp.items(s)} for s in secs]
+
+
+def _set_aside(path: str) -> None:
+    """Keep a file that cannot be read under another name; the defaults apply instead."""
+    log = logging.getLogger("psytags")
+    log.warning("Damaged settings file, using the defaults: %s", os.path.basename(path))
+    try:
+        os.replace(path, path + ".damaged")
+    except OSError as error:
+        log.warning("Could not set the file aside: %s", error)
 
 
 def _ini_escape(v) -> str:
@@ -93,8 +108,13 @@ def _write_sections(path: str, items: list[dict]) -> None:
         lines.append(f"[#{i}]")
         lines += [f"{k}={_ini_escape(v)}" for k, v in it.items()]
         lines.append("")
-    with open(path, "w", encoding="utf-8-sig", newline="\r\n") as fh:
+    path = os.path.realpath(path)                       # a link stays a link
+    part = path + ".part"
+    with open(part, "w", encoding="utf-8-sig", newline="\r\n") as fh:
         fh.write("\n".join(lines))
+        fh.flush()
+        os.fsync(fh.fileno())                           # complete on the disk before the old file goes
+    os.replace(part, path)
 
 
 @dataclass
