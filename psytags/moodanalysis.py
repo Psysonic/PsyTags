@@ -164,12 +164,13 @@ def melspec(y: np.ndarray) -> np.ndarray | None:
     n = 1 + (len(y) - FRAME) // HOP
     if n < PATCH:
         return None
+    # a view instead of a Python loop over the frames, which made songs in other threads wait
+    frames = np.lib.stride_tricks.sliding_window_view(y, FRAME)[::HOP]
     out = np.empty((n, BANDS), dtype=np.float32)
     for start in range(0, n, 4096):                # chunks keep the memory peak small
-        idx = range(start, min(n, start + 4096))
-        frames = np.stack([y[i * HOP:i * HOP + FRAME] for i in idx]) * _WINDOW
-        power = np.abs(np.fft.rfft(frames, axis=1)) ** 2
-        out[start:start + len(idx)] = np.log10(1 + 10000 * (power @ _FB.T))
+        chunk = frames[start:start + 4096] * _WINDOW
+        power = np.abs(np.fft.rfft(chunk, axis=1)) ** 2
+        out[start:start + len(chunk)] = np.log10(1 + 10000 * (power @ _FB.T))
     return out
 
 
