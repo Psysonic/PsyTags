@@ -10,6 +10,9 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Changed
 
+- Writing tags, renaming, cleaning up old folders, undo and redo run beside the window, several files at once when tags are written. PsyTags stays usable meanwhile: other songs can be selected, edited in the tag panel or the list and saved, while only the songs being written wait, together with what concerns the whole list (loading folders, undo, runs over all albums). A button in the status bar stops the run after the files being worked on. When a network drive leaves a file without an answer for 15 seconds, the status bar names it. Before, the window stood still until the drive answered, on a hanging NFS share for good. Contributed by @psyabit in #125.
+- With "Use the graphics card" on, the mood analysis works on up to eight songs at once instead of four: the model on the graphics card takes one song after the other and is quick, while reading, decoding and the spectrum of several songs go on beside it. The number follows the cores and the memory of the computer. Each run notes in the log how long it took. Contributed by @psyabit in #124.
+- The mood analysis computes the spectrum of several songs without them waiting for each other. On an Apple M3 Max, 24 local songs take 2.8 instead of 4.5 seconds with the same moods and styles; from a network drive the reading limits the gain. Contributed by @psyabit in #127.
 - New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
 - The progress window of the mood analysis shows whether the graphics card or the processor does the work, and when the graphics card cannot be used. The reason is in the log. Prompted by a report from moldavia on Discord.
 - Building the packages no longer stops on slow Macs: a test of the mood analysis waits for the progress window instead of a fixed time.
@@ -17,6 +20,8 @@ Every version has its own section. The section of the version in `psytags/__init
 ### Fixed
 
 - An album tagged from Apple Music or from a pasted track list counts as tagged: its row in the list shows a yellow "Apple Music" or "Track list" instead of the red "Album", also after loading the folder again. The files keep a mark for it (APPLE_ALBUM_ID, TRACKLIST_SOURCE).
+- PsyTags no longer writes tags to files without sound, such as empty ones left behind by a copy that broke off: with tags they looked like real songs. They are red in the list with the reason as a tooltip, and after loading a folder the status bar says how many there are. Contributed by @psyabit in #126.
+- PsyTags could crash on macOS when the search results were sorted by a click on a column heading while a program that reads the screen was running, such as a screen reader or a window manager. This was a crash inside Qt; the results are now sorted with its accessibility updates paused. Contributed by @psyabit in #123.
 - The Linux packages no longer bring an old libstdc++ along. On newer systems, such as Ubuntu 24.04, it kept graphics drivers like Mesa's for AMD cards from loading, and the mood analysis stayed on the processor without saying so. Not tested on a real graphics card yet.
 - Separators placed side by side in the naming scheme all end up in the name: "Track", ".", "Space", "Title" gives "01. Title". Before, only the longest of them was kept, so the space after the dot was missing. Reported by wadada on Discord.
 - "Play" (F4) starts players that are built with Qt, such as Audacious. Before, they stopped with "no Qt platform plugin could be initialized", because PsyTags passed the path of its own Qt plugins on to them.

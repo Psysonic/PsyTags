@@ -100,6 +100,7 @@ class FileListModel(QAbstractTableModel):
         super().__init__(parent)
         self.all: list[Track] = []
         self.rows: list[Track] = []
+        self.locked = lambda _track: False      # the window says which songs are being written
         self.columns = [c for c in columns if c.enabled]
         self.all_columns = columns
         self.sort_keys: list[tuple[int, bool]] = []     # (column, descending)
@@ -159,6 +160,8 @@ class FileListModel(QAbstractTableModel):
                     self._file_icon = self._icon.icon(QFileIconProvider.IconType.File)
                 return self._file_icon
             return None
+        if role == Qt.ItemDataRole.ToolTipRole and t.error:
+            return t.error
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             return self.text(r, c)
         if role == Qt.ItemDataRole.EditRole:
@@ -173,7 +176,8 @@ class FileListModel(QAbstractTableModel):
 
     def flags(self, index):
         f = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsDragEnabled
-        if index.column() > 0 and self.columns[index.column() - 1].field.strip():
+        if index.column() > 0 and self.columns[index.column() - 1].field.strip() \
+                and not self.locked(self.rows[index.row()]):
             f |= Qt.ItemFlag.ItemIsEditable
         return f
 

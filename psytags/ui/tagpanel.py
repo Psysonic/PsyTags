@@ -586,6 +586,19 @@ class TagPanel(QWidget):
             out[name] = None if v in ("", blank_text()) else v
         return out
 
+    def take_inputs(self) -> tuple:
+        """The inputs are being written and no longer count as typed; see ``give_back``."""
+        taken = [c for c in self.combos.values() if c.dirty], self.covers_dirty
+        self.clear_dirty()
+        return taken
+
+    def give_back(self, taken: tuple) -> None:
+        """The inputs could not be written: they count as typed again."""
+        combos, covers = taken
+        for c in combos:
+            c.dirty = True
+        self.covers_dirty = self.covers_dirty or covers
+
     def clear_dirty(self) -> None:
         for c in self.combos.values():
             c.dirty = False

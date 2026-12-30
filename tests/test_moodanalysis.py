@@ -82,6 +82,16 @@ class FeatureTests(unittest.TestCase):
         centre = int(fb[peak].argmax()) * 31.25
         self.assertLess(abs(centre - 1000), 120)
 
+    def test_the_frames_are_those_of_a_plain_loop(self):
+        n = 4096 + 300                                  # more than one chunk
+        y = np.random.default_rng(1).normal(0, 0.1, (n - 1) * ma.HOP + 100 + ma.FRAME // 2).astype(np.float32)
+        mel = ma.melspec(y)
+        self.assertEqual(mel.shape, (n, ma.BANDS))
+        padded = np.concatenate([np.zeros(ma.FRAME // 2, dtype=np.float32), y])
+        for i in (0, 1, 4095, 4096, n - 1):
+            power = np.abs(np.fft.rfft(padded[i * ma.HOP:i * ma.HOP + ma.FRAME] * ma._WINDOW)) ** 2
+            np.testing.assert_allclose(mel[i], np.log10(1 + 10000 * (ma._FB @ power)), rtol=1e-4, atol=1e-5)
+
     def test_patches(self):
         p = ma.patches(np.zeros((300, 96), dtype=np.float32))
         self.assertEqual(p.shape, (3, 128, 96))        # starts at 0, 62, 124
