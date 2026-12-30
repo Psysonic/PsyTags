@@ -23,6 +23,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- PsyTags can no longer freeze for good while files are written, loaded or analyzed in the background. Python could clean up closed windows on one of those threads, which then waited for the window while the window waited for it. Seen on Macs with Apple silicon.
 - An album tagged from Apple Music or from a pasted track list counts as tagged: its row in the list shows a yellow "Apple Music" or "Track list" instead of the red "Album", also after loading the folder again. The files keep a mark for it (APPLE_ALBUM_ID, TRACKLIST_SOURCE). Contributed by @psyabit in #128.
 - The label of an album from Apple Music comes without the additions in Apple's line of rights, such as "(a division of …)", "marketed and distributed by …" or further years. For "An ABC release; ℗ 2020 …" it is "ABC".
 - PsyTags no longer writes tags to files without sound, such as empty ones left behind by a copy that broke off: with tags they looked like real songs. They are red in the list with the reason as a tooltip, and after loading a folder the status bar says how many there are. Contributed by @psyabit in #126.
