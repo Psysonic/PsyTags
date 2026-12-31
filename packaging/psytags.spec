@@ -115,12 +115,13 @@ a = Analysis(
     excludes=EXCLUDES,
 )
 # Fontconfig reads the configuration of the running system; one from the build machine
-# rejects newer files ("invalid attribute 'xsi:nil'"). FreeType goes with it. Every desktop
-# Linux has both, so the package uses the system's, as AppImages usually do.
+# rejects newer files ("invalid attribute 'xsi:nil'"). FreeType goes with it, and Expat,
+# which fontconfig reads its files with: a newer fontconfig does not load with an older Expat.
+# Every desktop Linux has them, so the package uses the system's, as AppImages usually do.
 # The same goes for libstdc++ and libgcc: the Vulkan drivers of a newer system need its newer
 # version, and with the older one of the build machine the graphics card cannot be used.
 if sys.platform.startswith("linux"):
-    SYSTEM_LIBS = ("libfontconfig.so", "libfreetype.so", "libstdc++.so", "libgcc_s.so")
+    SYSTEM_LIBS = ("libfontconfig.so", "libfreetype.so", "libexpat.so", "libstdc++.so", "libgcc_s.so")
     a.binaries = [b for b in a.binaries if not os.path.basename(b[0]).startswith(SYSTEM_LIBS)]
 
 icon = mac_icon() if MAC else os.path.join(root, "packaging", "psytags.ico")
