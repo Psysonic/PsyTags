@@ -4,6 +4,15 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-31
+
+PsyTags 1.8.1 starts again on Arch, EndeavourOS and other Linux systems with the newest font library.
+
+### Fixes
+
+- After a system update at the end of December, PsyTags no longer started on Arch and EndeavourOS. It works again, without any workaround. Reported by Engel on Discord.
+- PsyTags for macOS needs macOS 14.4 or newer. The download page and the app now say so; before, they said macOS 13.
+
 ## [1.8.0] - 2026-12-30
 
 PsyTags 1.8.0 keeps working while it saves, and tags albums that MusicBrainz and Discogs don't know.

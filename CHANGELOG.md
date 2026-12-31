@@ -4,6 +4,13 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-31
+
+### Fixed
+
+- PsyTags starts again on Linux systems with fontconfig 2.19, such as Arch and EndeavourOS. The package brought an older Expat along, with which the fontconfig of the system does not load ("undefined symbol: XML_GetCurrentLineNumber64"). It now uses the one of the system. Reported by Engel on Discord.
+- The macOS packages state the version they need: macOS 14.4 or newer, the minimum of Qt 6.12, instead of macOS 13. On an older macOS the system now says so when PsyTags is opened.
+
 ## [1.8.0] - 2026-12-30
 
 ### Added
@@ -18,6 +25,7 @@ Every version has its own section. The section of the version in `psytags/__init
 - New PsyTags wordmark in the top bar, the setup, the About dialog and the README: the tag now sits inside the "g".
 - The progress window of the mood analysis shows whether the graphics card or the processor does the work, and when the graphics card cannot be used. The reason is in the log. Prompted by a report from moldavia on Discord.
 - Building the packages no longer stops on slow Macs: a test of the mood analysis waits for the progress window instead of a fixed time.
+- The package for Apple silicon is built on macOS 26, because computers with macOS 15 are often not available for hours. The package itself stays the same.
 - Version 1.8.0 instead of 1.7.1, because this release adds features.
 - What's New has the highlights of 1.8.0.
 
