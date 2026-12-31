@@ -38,12 +38,13 @@ contents:
   - src: psytags/resources/icon-256.png
     dst: /usr/share/icons/hicolor/256x256/apps/psytags.png
 
-# Fontconfig, FreeType, libstdc++ and libgcc come from the system (see psytags.spec), Qt needs the rest.
+# Fontconfig, FreeType, Expat, libstdc++ and libgcc come from the system (see psytags.spec), Qt needs the rest.
 overrides:
   deb:
     depends:
       - libfontconfig1
       - libfreetype6
+      - libexpat1
       - libstdc++6
       - libgcc-s1
       - libegl1
@@ -59,6 +60,7 @@ overrides:
     depends:
       - libfontconfig.so.1()(64bit)
       - libfreetype.so.6()(64bit)
+      - libexpat.so.1()(64bit)
       - libstdc++.so.6()(64bit)
       - libgcc_s.so.1()(64bit)
       - libEGL.so.1()(64bit)

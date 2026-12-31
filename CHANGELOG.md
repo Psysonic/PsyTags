@@ -6,6 +6,7 @@ Every version has its own section. The section of the version in `psytags/__init
 
 ### Fixed
 
+- PsyTags starts again on Linux systems with fontconfig 2.19, such as Arch and EndeavourOS. The package brought an older Expat along, with which the fontconfig of the system does not load ("undefined symbol: XML_GetCurrentLineNumber64"). It now uses the one of the system. Reported by Engel on Discord.
 - The macOS packages state the version they need: macOS 14.4 or newer, the minimum of Qt 6.12, instead of macOS 13. On an older macOS the system now says so when PsyTags is opened.
 
 ## [1.8.0] - 2026-12-30

@@ -21,7 +21,8 @@ class SystemLibsTests(unittest.TestCase):
                 self.assertTrue(name.startswith(system_libs()))
 
     def test_the_fonts_of_the_system_are_used(self):
-        for name in ("libfontconfig.so.1", "libfreetype.so.6"):
+        # Expat too: a newer fontconfig needs functions an older one in the package does not have
+        for name in ("libfontconfig.so.1", "libfreetype.so.6", "libexpat.so.1"):
             with self.subTest(name):
                 self.assertTrue(name.startswith(system_libs()))
 
