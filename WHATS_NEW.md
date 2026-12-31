@@ -4,6 +4,8 @@ The highlights of each version for people who use PsyTags, ordered by how much t
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-31
+
 PsyTags 1.8.1 starts again on Arch, EndeavourOS and other Linux systems with the newest font library.
 
 ### Fixes
